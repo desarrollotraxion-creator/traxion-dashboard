@@ -1,0 +1,1992 @@
+<!-- Chosen Palette: Carbono & Ámbar (Dark theme with high-contrast amber/emerald/crimson indicators) -->
+<!-- Application Structure Plan: Interactive WMS Operational Audit Dashboard designed for rapid warehouse floor execution with isolated SKU-level Incidence Alerting. Top dynamic Alert Banner triggers when incidences exist. Five KPI summary cards provide real-time metrics across active trips, LPNs, SKUs, box volume, and active incidences. Expandable Trip and LPN containers remain visually neutral with compact informational badges, while strong crimson borders and danger-glow animations apply exclusively to the individual SKU row that has an incidence, preventing false alarm across healthy SKUs in the same pallet. Metadata (Cliente, Destino, Semáforo, Estatus Tráfico) resolves primarily from 1_VIAJES_ACTIVOS in the authorized WMS spreadsheet with fallback enrichment from COMPACTO. -->
+<!-- Visualization & Content Choices:
+  - Urgent Incidence Alert Banner -> Inform/Alert -> Dynamic HTML/CSS banner -> Appears automatically when incidences > 0 with one-click filter jump -> Immediate supervisor escalation without distorting individual pallet views.
+  - KPI Summary Cards -> Inform -> Dynamic HTML/CSS metric cards with tabular monospace numbers -> Real-time updates on sync, audit toggle, or incidence report -> Immediate visibility of shift progress and discrepancies.
+  - Isolated SKU-Level Highlighting in Hierarchy -> Organize/Alert -> Nested interactive HTML cards with Tailwind CSS -> Trip and LPN containers stay neutral with small count pills; only the specific SKU with an incidence receives red highlight and glow -> Prevents operators from confusing healthy SKUs with damaged/missing ones inside the same LPN.
+  - Incidence Modal -> Interact/Capture -> Focused HTML modal form -> Captures incidence type, affected boxes (Col K), physical boxes (Col L), and notes (Col P) -> Direct PUT sync to Google Sheets.
+  - Data Table View -> Compare/Organize -> Responsive HTML table -> Highlights only the affected SKU row -> Mirrors exact Google Sheets '2_DETALLE_AUDITORIA' columns (A:S).
+  - NO SVG graphics used. NO Mermaid JS used.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="es" data-theme="traxion-slate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAXIÓN WMS | Auditoría Operativa & Alertas Izel V2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root, [data-theme="traxion-slate"] {
+      --bg-canvas: #0B0F17; --bg-surface: #151C28; --bg-surface-alt: #1E2838;
+      --border-color: #2D3A4F; --text-primary: #F1F5F9; --text-secondary: #94A3B8;
+      --accent-primary: #C0D838; --accent-contrast: #0B0F17; --header-bg: #0D131F;
+    }
+    [data-theme="nordic-ice"] {
+      --bg-canvas: #1A1E29; --bg-surface: #222838; --bg-surface-alt: #2D354A;
+      --border-color: #3B455E; --text-primary: #ECEFF4; --text-secondary: #A3BE8C;
+      --accent-primary: #88C0D0; --accent-contrast: #1A1E29; --header-bg: #151821;
+    }
+    [data-theme="cyber-slate"] {
+      --bg-canvas: #0D1117; --bg-surface: #161B22; --bg-surface-alt: #21262D;
+      --border-color: #30363D; --text-primary: #C9D1D9; --text-secondary: #8B949E;
+      --accent-primary: #58A6FF; --accent-contrast: #0D1117; --header-bg: #010409;
+    }
+    [data-theme="carbono"] {
+      --bg-canvas: #0F1115; --bg-surface: #1A1D24; --bg-surface-alt: #222630;
+      --border-color: #2A2F3A; --text-primary: #F8FAFC; --text-secondary: #94A3B8;
+      --accent-primary: #F59E0B; --accent-contrast: #0F1115; --header-bg: #14171D;
+    }
+    [data-theme="acero"] {
+      --bg-canvas: #0B132B; --bg-surface: #1C2541; --bg-surface-alt: #243054;
+      --border-color: #3A506B; --text-primary: #FFFFFF; --text-secondary: #93C5FD;
+      --accent-primary: #3B82F6; --accent-contrast: #FFFFFF; --header-bg: #080E21;
+    }
+    [data-theme="grafito"] {
+      --bg-canvas: #111827; --bg-surface: #1F2937; --bg-surface-alt: #283548;
+      --border-color: #374151; --text-primary: #F8FAFC; --text-secondary: #9CA3AF;
+      --accent-primary: #10B981; --accent-contrast: #0F1115; --header-bg: #0B0F19;
+    }
+    [data-theme="soft-light"] {
+      --bg-canvas: #E2E8F0; --bg-surface: #FFFFFF; --bg-surface-alt: #F1F5F9;
+      --border-color: #CBD5E1; --text-primary: #1E293B; --text-secondary: #64748B;
+      --accent-primary: #0284C7; --accent-contrast: #FFFFFF; --header-bg: #0F172A;
+    }
+    [data-theme="claro"] {
+      --bg-canvas: #F8FAFC; --bg-surface: #FFFFFF; --bg-surface-alt: #F1F5F9;
+      --border-color: #E2E8F0; --text-primary: #0F172A; --text-secondary: #475569;
+      --accent-primary: #2563EB; --accent-contrast: #FFFFFF; --header-bg: #0F172A;
+    }
+    body { background-color: var(--bg-canvas); color: var(--text-primary); font-family: 'Montserrat', sans-serif; -webkit-font-smoothing: antialiased; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .themed-card { background-color: var(--bg-surface); border-color: var(--border-color); }
+    .themed-surface-alt { background-color: var(--bg-surface-alt); border-color: var(--border-color); }
+    .themed-input { background-color: var(--bg-surface-alt); border-color: var(--border-color); color: var(--text-primary); }
+    .btn-accent { background-color: var(--accent-primary); color: var(--accent-contrast); }
+    .traxion-accent-bar { height: 4px; background: linear-gradient(90deg, var(--accent-primary), #10B981, var(--accent-primary)); }
+    @keyframes skuDangerGlow {
+      0%, 100% { border-color: #ef4444; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35); }
+      50% { border-color: #dc2626; box-shadow: 0 0 12px 2px rgba(220, 38, 38, 0.55); }
+    }
+    .animate-sku-danger { animation: skuDangerGlow 1.6s ease-in-out infinite; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+  <input type="file" id="file-input" accept=".csv, .txt, .xlsx, .xls" class="hidden" />
+
+  <div class="traxion-accent-bar w-full"></div>
+
+  <header style="background-color: var(--header-bg); border-color: var(--border-color);" class="text-white border-b sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex flex-col items-center justify-center pr-3 border-r border-slate-700/80 shrink-0 select-none">
+          <span class="font-black text-lg sm:text-xl tracking-[0.25em] text-[#C0D838] leading-none">TRAXIÓN</span>
+          <span class="font-bold text-[8px] tracking-[0.32em] text-[#C0D838] mt-1 leading-none">VIDA EN MOVIMIENTO</span>
+        </div>
+        <div class="flex items-center gap-2 truncate">
+          <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white truncate">Auditoría Operativa Izel</h1>
+          <span id="connection-pill" class="inline-flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+            <span id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="connection-text">BÓVEDA 🔒</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+        <button id="btn-open-vault" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-600 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+          <span class="text-amber-400">🛡️</span>
+          <span id="vault-btn-label">API JSON</span>
+        </button>
+
+        <select id="theme-selector" class="bg-slate-800 border border-slate-700 text-white text-xs font-bold rounded-lg px-2 py-1.5 cursor-pointer">
+          <option value="traxion-slate">⚡ Traxión Obsidian (Verde Lima)</option>
+          <option value="nordic-ice">❄️ Nordic Dark (Azul Ártico)</option>
+          <option value="cyber-slate">💻 Cyber Slate (GitHub Dark)</option>
+          <option value="carbono">🎨 Carbono & Ámbar</option>
+          <option value="acero">🎨 Acero & Cobalto</option>
+          <option value="grafito">🎨 Grafito & Esmeralda</option>
+          <option value="soft-light">⛅ Gris Suave (Descanso Diurno)</option>
+          <option value="claro">☀️ Blanco Alto Contraste</option>
+        </select>
+
+        <div class="hidden xl:flex items-center gap-2 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1 text-xs">
+          <span class="text-[#C0D838]">👤</span>
+          <input type="text" id="input-auditor-name" list="auditor-catalog-list" value="MARTIN" class="w-24 bg-transparent text-white font-semibold uppercase text-xs focus:outline-none" />
+          <datalist id="auditor-catalog-list"></datalist>
+          <span class="text-slate-600">|</span>
+          <span id="current-shift-badge" class="font-mono text-[11px] text-slate-300">1° TURNO</span>
+        </div>
+
+        <button id="btn-upload-file-header" class="btn-accent px-3 py-1.5 text-xs font-extrabold rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-sm">
+          <span>📤</span>
+          <span class="hidden sm:inline">Cargar Archivo</span>
+        </button>
+
+        <button id="btn-fetch-sheet" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Sincronizar Prioridades y Viajes">
+          <span class="text-[#C0D838]" id="icon-sync-refresh">🔄</span>
+          <span class="hidden md:inline">Sincronizar</span>
+        </button>
+
+        <button id="btn-clean-data" class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 rounded-lg transition cursor-pointer" title="Limpiar tablero">
+          <span>🗑️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-4">
+    <p class="text-xs opacity-75 leading-relaxed">
+      Panel operativo de control y validación WMS sincronizado con <strong class="font-mono text-amber-400">2_DETALLE_AUDITORIA</strong> y <strong class="font-mono text-emerald-400">1_VIAJES_ACTIVOS</strong>. Cada incidencia se resalta exclusivamente sobre la partida SKU afectada para evitar confusiones con el resto del pallet.
+    </p>
+
+    <div id="incidence-alert-banner" class="hidden rounded-xl border border-rose-500/80 bg-rose-950/50 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🚨</span>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs sm:text-sm font-black uppercase tracking-wide text-rose-200">Alerta Operativa: Partidas SKU con Incidencia</span>
+            <span id="banner-incidence-badge" class="bg-rose-600 text-white font-mono text-[11px] font-black px-2 py-0.5 rounded">0 PARTIDAS</span>
+          </div>
+          <p id="banner-incidence-detail" class="text-xs text-rose-200/90 mt-0.5">Se detectaron diferencias físicas o daños pendientes de atención.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+        <button id="btn-open-bitacora" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-xs font-bold rounded-lg transition cursor-pointer">
+          📋 Ver Bitácora
+        </button>
+        <button id="btn-banner-filter-incidences" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold rounded-lg transition cursor-pointer shadow">
+          Ver Solo SKUs Afectados
+        </button>
+        <button id="btn-banner-clear-filter" class="hidden px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg border border-slate-600 cursor-pointer">
+          Mostrar Todo
+        </button>
+      </div>
+    </div>
+
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="themed-card rounded-xl border p-4 flex items-start justify-between shadow-xs">
+        <div>
+          <span class="text-xs font-semibold opacity-70">Viajes Activos</span>
+          <div id="kpi-total-trips" class="text-2xl sm:text-3xl font-black font-mono tabular-nums mt-1">0</div>
+          <span class="text-xs opacity-75 mt-1 block"><strong id="kpi-trips-completed" class="text-emerald-500 font-bold">0</strong> completados</span>
+        </div>
+        <div class="w-9 h-9 rounded-lg themed-surface-alt border flex items-center justify-center shrink-0 text-base">🚛</div>
+      </div>
+      <div class="themed-card rounded-xl border p-4 flex items-start justify-between shadow-xs">
+        <div class="w-full pr-2">
+          <span class="text-xs font-semibold opacity-70">Total Pallets (LPNs)</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-total-lpns" class="text-2xl sm:text-3xl font-black font-mono tabular-nums">0</span>
+            <span id="kpi-lpns-pct" class="text-xs font-mono font-bold text-emerald-500 tabular-nums">0%</span>
+          </div>
+          <span class="text-xs opacity-75 mt-1 block"><strong id="kpi-lpns-audited" class="text-emerald-500 font-bold">0</strong> de <span id="kpi-lpns-target">0</span> auditados</span>
+        </div>
+        <div class="w-9 h-9 rounded-lg themed-surface-alt border flex items-center justify-center shrink-0 text-base">📚</div>
+      </div>
+      <div class="themed-card rounded-xl border p-4 flex items-start justify-between shadow-xs">
+        <div class="w-full pr-2">
+          <span class="text-xs font-semibold opacity-70">Partidas SKU</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-total-skus" class="text-2xl sm:text-3xl font-black font-mono tabular-nums">0</span>
+            <span id="kpi-skus-pct" class="text-xs font-mono font-bold text-sky-400 tabular-nums">0%</span>
+          </div>
+          <span class="text-xs opacity-75 mt-1 block truncate"><strong id="kpi-skus-audited" class="text-emerald-500 font-bold">0</strong> validados</span>
+        </div>
+        <div class="w-9 h-9 rounded-lg themed-surface-alt border flex items-center justify-center shrink-0 text-base">📦</div>
+      </div>
+      <div class="themed-card rounded-xl border p-4 flex items-start justify-between shadow-xs">
+        <div>
+          <span class="text-xs font-semibold opacity-70">Total Cajas</span>
+          <div id="kpi-total-boxes" class="text-2xl sm:text-3xl font-black font-mono tabular-nums mt-1">0</div>
+          <span class="text-xs opacity-75 mt-1 block">Volumen en piso</span>
+        </div>
+        <div class="w-9 h-9 rounded-lg themed-surface-alt border flex items-center justify-center shrink-0 text-base">📊</div>
+      </div>
+      <div id="kpi-incidence-card" class="themed-card rounded-xl border p-4 flex items-start justify-between shadow-xs col-span-2 md:col-span-1 transition">
+        <div>
+          <span class="text-xs font-semibold opacity-70">SKUs con Incidencia</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-total-incidences" class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-rose-400">0</span>
+            <span id="kpi-affected-boxes-badge" class="text-[11px] font-mono font-bold text-rose-300">0 cjs</span>
+          </div>
+          <span class="text-xs opacity-75 mt-1 block">Partidas específicas</span>
+        </div>
+        <div class="w-9 h-9 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 text-base">⚠️</div>
+      </div>
+    </section>
+
+    <section class="themed-card rounded-xl border p-3 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-xs">
+      <div class="relative flex-1 max-w-md">
+        <span class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50 text-xs">🔍</span>
+        <input type="text" id="filter-input" placeholder="Buscar por viaje, cliente, incidencia, LPN, SKU..." class="themed-input border w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm rounded-lg focus:outline-none transition" />
+        <button id="clear-filter-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 justify-between sm:justify-end">
+        <div class="inline-flex rounded-lg themed-surface-alt border p-0.5 text-xs font-semibold">
+          <button id="filter-status-all" class="btn-accent px-2.5 py-1 rounded-md font-bold cursor-pointer">Todos</button>
+          <button id="filter-status-pending" class="px-2.5 py-1 rounded-md opacity-75 hover:opacity-100 cursor-pointer">Pendientes</button>
+          <button id="filter-status-audited" class="px-2.5 py-1 rounded-md opacity-75 hover:opacity-100 cursor-pointer">Auditados</button>
+          <button id="filter-status-incidences" class="px-2.5 py-1 rounded-md text-rose-400 font-bold cursor-pointer flex items-center gap-1">
+            <span>⚠️ Incidencias</span>
+            <span id="filter-incidences-count" class="bg-rose-500/20 text-rose-300 px-1.5 rounded font-mono text-[10px]">0</span>
+          </button>
+        </div>
+
+        <div class="inline-flex rounded-lg themed-surface-alt border p-0.5 text-xs font-semibold">
+          <button id="tab-cards" class="btn-accent px-2.5 py-1 rounded-md font-bold flex items-center gap-1.5 cursor-pointer">
+            <span>🗂️</span><span>Viajes</span>
+          </button>
+          <button id="tab-table" class="px-2.5 py-1 rounded-md opacity-75 hover:opacity-100 flex items-center gap-1.5 cursor-pointer">
+            <span>📋</span><span>Tabla</span>
+          </button>
+        </div>
+
+        <button id="btn-send-directly" class="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition cursor-pointer shadow-xs">Sincronizar Sheet</button>
+      </div>
+    </section>
+
+    <section id="cards-view-wrapper" class="w-full flex flex-col gap-3"></section>
+
+    <section id="table-view-wrapper" class="hidden themed-card border rounded-xl shadow-xs overflow-hidden">
+      <div class="p-3 themed-surface-alt border-b flex justify-between items-center">
+        <span class="text-xs font-extrabold uppercase">Detalle de Auditoría por SKU (2_DETALLE_AUDITORIA • A:S)</span>
+        <span id="table-row-count-badge" class="text-[11px] font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded font-mono">0 filas</span>
+      </div>
+      <div class="overflow-x-auto max-h-[700px]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead style="background-color: var(--header-bg);" class="text-white uppercase text-[11px] font-bold tracking-wider sticky top-0 z-10">
+            <tr>
+              <th class="px-3 py-3 w-12 text-center">#</th>
+              <th class="px-3 py-3 w-24">TURNO (B)</th>
+              <th class="px-3 py-3 w-24">AUDITOR (Q)</th>
+              <th class="px-3 py-3 w-32">SHIPMENT (D)</th>
+              <th class="px-3 py-3 w-36">LPN (E)</th>
+              <th class="px-3 py-3 w-28">SKU (F)</th>
+              <th class="px-4 py-3 min-w-[180px]">DESCRIPCIÓN (G)</th>
+              <th class="px-3 py-3 w-20 text-center">SIST (J)</th>
+              <th class="px-3 py-3 w-20 text-center">AFEC (K)</th>
+              <th class="px-3 py-3 w-48">INCIDENCIA / OBS (P)</th>
+              <th class="px-3 py-3 w-44 text-center">ACCIONES / ESTADO (N)</th>
+            </tr>
+          </thead>
+          <tbody id="table-summary-body" class="divide-y divide-slate-700/40"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="incidence-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="themed-card border-2 border-rose-500/70 rounded-2xl max-w-md w-full p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚠️</span>
+          <div>
+            <h3 class="text-sm font-black uppercase text-rose-400">Reporte de Incidencia por SKU</h3>
+            <p id="inc-modal-subtitle" class="text-[11px] font-mono opacity-75">VIAJE • LPN • SKU</p>
+          </div>
+        </div>
+        <button id="btn-close-incidence-modal" class="opacity-60 hover:opacity-100 cursor-pointer text-sm font-bold">✕</button>
+      </div>
+
+      <div class="themed-surface-alt border rounded-xl p-3 text-xs flex justify-between items-center">
+        <div>
+          <span class="opacity-70 block text-[10px] uppercase font-bold">Producto Afectado</span>
+          <span id="inc-modal-desc" class="font-bold">Descripción del SKU</span>
+        </div>
+        <div class="text-right shrink-0 pl-3">
+          <span class="opacity-70 block text-[10px] uppercase font-bold">Cajas Sistema</span>
+          <span id="inc-modal-sys-boxes" class="font-mono font-black text-base text-sky-400">0</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold uppercase opacity-80 block mb-1">Tipo de Incidencia (Clasificación):</label>
+        <select id="inc-type-select" class="themed-input border w-full px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">
+          <option value="FALTANTE DE CAJAS">📉 Faltante de Cajas (Diferencia física negativa)</option>
+          <option value="SOBRANTE DE CAJAS">📈 Sobrante de Cajas (Excedente en pallet)</option>
+          <option value="PRODUCTO DAÑADO / MOJADO">💥 Producto Dañado / Golpeado / Mojado</option>
+          <option value="SKU CRUZADO / CAMBIADO">🔀 SKU Cruzado / Material Incorrecto</option>
+          <option value="ETIQUETA / LPN ILEGIBLE">🏷️ Etiqueta / LPN Dañado o Ilegible</option>
+          <option value="CADUCIDAD / LOTE INVÁLIDO">📅 Caducidad Corta / Lote Inválido</option>
+          <option value="OTRA INCIDENCIA">⚠️ Otra Incidencia Operativa</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] font-bold uppercase opacity-80 block mb-1">Cajas Afectadas (Col. K):</label>
+          <input type="number" id="inc-affected-boxes" min="0" step="1" value="1" class="themed-input border w-full px-3 py-2 rounded-lg text-sm font-mono font-black text-rose-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold uppercase opacity-80 block mb-1">Cajas Físicas OK (Col. L):</label>
+          <input type="number" id="inc-physical-boxes" min="0" step="1" value="0" class="themed-input border w-full px-3 py-2 rounded-lg text-sm font-mono font-black text-emerald-400" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold uppercase opacity-80 block mb-1">Detalle / Observaciones para Tráfico (Col. P):</label>
+        <div class="flex flex-wrap gap-1.5 mb-2">
+          <button type="button" data-inc-chip="Caja dañada / aplastada" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-semibold text-slate-200 cursor-pointer">+ Caja dañada</button>
+          <button type="button" data-inc-chip="Faltante físico en tarima" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-semibold text-slate-200 cursor-pointer">+ Faltante en tarima</button>
+          <button type="button" data-inc-chip="Etiqueta LPN ilegible" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-semibold text-slate-200 cursor-pointer">+ Etiqueta ilegible</button>
+          <button type="button" data-inc-chip="SKU cruzado en armado" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-semibold text-slate-200 cursor-pointer">+ SKU cruzado</button>
+        </div>
+        <textarea id="inc-notes-input" rows="2" placeholder="Ej. 2 cajas aplastadas en cama inferior, se solicita cambio..." class="themed-input border w-full px-3 py-2 rounded-lg text-xs"></textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button id="btn-clear-incidence" class="hidden px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-emerald-400 cursor-pointer">
+          ✅ Resolver / Limpiar
+        </button>
+        <button id="btn-save-incidence" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase cursor-pointer shadow-lg">
+          🚨 Registrar Incidencia en este SKU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="bitacora-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="themed-card border-2 border-amber-500/60 rounded-2xl max-w-4xl w-full p-5 shadow-2xl flex flex-col gap-4 max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📋</span>
+          <div>
+            <h3 class="text-sm font-black uppercase text-amber-400">Bitácora de Incidencias (3_BITACORA_INCIDENCIAS)</h3>
+            <p class="text-[11px] opacity-75">Historial de reportes activos y tiempos de liberación</p>
+          </div>
+        </div>
+        <button id="btn-close-bitacora-modal" class="opacity-60 hover:opacity-100 cursor-pointer text-sm font-bold">✕</button>
+      </div>
+      <div class="overflow-auto flex-1 border border-slate-700/60 rounded-xl">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead style="background-color: var(--header-bg);" class="text-white uppercase text-[10px] font-bold sticky top-0">
+            <tr>
+              <th class="px-3 py-2">Folio</th>
+              <th class="px-3 py-2">Reporte</th>
+              <th class="px-3 py-2">Shipment / LPN / SKU</th>
+              <th class="px-3 py-2">Tipo</th>
+              <th class="px-3 py-2 text-center">Cajas</th>
+              <th class="px-3 py-2">Auditor</th>
+              <th class="px-3 py-2">Liberación / Min</th>
+            </tr>
+          </thead>
+          <tbody id="bitacora-table-body" class="divide-y divide-slate-700/40"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="vault-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="themed-card border-2 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black uppercase">Bóveda API Google Sheets</h3>
+        <button id="btn-close-vault" class="opacity-60 hover:opacity-100 cursor-pointer">✕</button>
+      </div>
+      <div>
+        <label class="text-[11px] font-bold uppercase opacity-70 block mb-1">ID de Google Sheets:</label>
+        <input id="vault-sheet-id" class="themed-input border w-full px-3 py-2 rounded-lg text-xs font-mono" />
+      </div>
+      <div>
+        <label class="text-[11px] font-bold uppercase opacity-70 block mb-1">PIN de Seguridad:</label>
+        <input type="password" id="vault-pin-input" maxlength="8" placeholder="••••••" class="themed-input border w-full px-3 py-2 rounded-lg text-center font-mono text-lg tracking-widest" />
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="checkbox" id="vault-remember-pin" class="rounded accent-amber-500 cursor-pointer" checked />
+        <label for="vault-remember-pin" class="text-xs select-none cursor-pointer opacity-80">Recordar sesión en este equipo (No volver a pedir PIN)</label>
+      </div>
+      <div id="vault-json-upload-box" class="hidden">
+        <label class="text-[11px] font-bold uppercase opacity-70 block mb-1">Archivo Credencial (.json):</label>
+        <input type="file" id="vault-json-file" accept=".json" class="text-xs w-full themed-input border rounded-lg p-1.5" />
+      </div>
+      <button id="btn-vault-submit" class="btn-accent w-full py-2.5 rounded-xl text-xs font-black uppercase cursor-pointer shadow">Desbloquear Sesión</button>
+      <button id="btn-vault-new-json" class="text-[11px] underline opacity-75 hover:opacity-100 cursor-pointer text-center">Cargar / Reemplazar archivo .JSON</button>
+    </div>
+  </div>
+
+  <script>
+    const PRIORITY_SHEET_ID = "1zgXdaqo2jEEqj45rGX4-tYwVODWOyAaApV7LSmo51Ss";
+
+    function normalizeShipmentKey(raw) {
+      return String(raw || "")
+        .replace(/[^0-9A-Za-z]/g, "")
+        .replace(/^0+/, "")
+        .trim()
+        .toUpperCase();
+    }
+
+    const DBService = (() => {
+      const SPREADSHEET_ID_KEY = "traxion_spreadsheet_id_v2";
+      const VAULT_STORAGE_KEY = "traxion_encrypted_vault_v2";
+      const VAULT_SAVED_PIN_KEY = "traxion_saved_vault_pin_v2";
+      const CACHE_KEY = "traxion_wms_cache_v2";
+      const SHEET_TAB = "2_DETALLE_AUDITORIA";
+
+      let unlockedCredentials = null;
+      let cachedAccessToken = null;
+      let tokenExpirationEpoch = 0;
+
+      const hasVaultSaved = () => Boolean(localStorage.getItem(VAULT_STORAGE_KEY));
+      const isVaultUnlocked = () => Boolean(unlockedCredentials);
+      const getSavedPin = () => localStorage.getItem(VAULT_SAVED_PIN_KEY);
+      const setSavedPin = (pin) => {
+        if (pin) localStorage.setItem(VAULT_SAVED_PIN_KEY, pin);
+        else localStorage.removeItem(VAULT_SAVED_PIN_KEY);
+      };
+
+      async function deriveAesKey(pin, saltBytes) {
+        const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), { name: "PBKDF2" }, false, ["deriveKey"]);
+        return await crypto.subtle.deriveKey({ name: "PBKDF2", salt: saltBytes, iterations: 100000, hash: "SHA-256" }, keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      }
+
+      function bytesToBase64(bytes) {
+        let bin = ""; for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function base64ToBytes(b64) {
+        const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function saveEncryptedCredentials(jsonString, pin) {
+        const parsed = JSON.parse(jsonString);
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const aesKey = await deriveAesKey(pin, salt);
+        const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, new TextEncoder().encode(JSON.stringify(parsed)));
+        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify({ salt: bytesToBase64(salt), iv: bytesToBase64(iv), cipher: bytesToBase64(new Uint8Array(cipherBuf)) }));
+        unlockedCredentials = parsed; cachedAccessToken = null;
+        return parsed.client_email;
+      }
+
+      async function unlockVaultWithPin(pin) {
+        const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+        if (!raw) throw new Error("No hay llave guardada.");
+        const vault = JSON.parse(raw);
+        try {
+          const aesKey = await deriveAesKey(pin, base64ToBytes(vault.salt));
+          const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBytes(vault.iv) }, aesKey, base64ToBytes(vault.cipher));
+          unlockedCredentials = JSON.parse(new TextDecoder().decode(plainBuf));
+          return unlockedCredentials.client_email;
+        } catch (e) { throw new Error("PIN incorrecto."); }
+      }
+
+      const setSpreadsheetId = (id) => localStorage.setItem(SPREADSHEET_ID_KEY, id.trim());
+      const getSpreadsheetId = () => localStorage.getItem(SPREADSHEET_ID_KEY) || "1B0gHWoXuoCpqYVu_LKnY7fAikZUGSVqBppOB3-WGJkU";
+
+      function base64UrlEncode(input) {
+        const bytes = typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
+        let bin = ""; for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      async function importPrivateKey(pem) {
+        const clean = pem.replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").replace(/\s+/g, "");
+        const bin = atob(clean); const der = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) der[i] = bin.charCodeAt(i);
+        return await crypto.subtle.importKey("pkcs8", der.buffer, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+      }
+
+      async function getAccessToken() {
+        if (!unlockedCredentials) throw new Error("Bóveda bloqueada.");
+        const now = Math.floor(Date.now() / 1000);
+        if (cachedAccessToken && now < tokenExpirationEpoch - 60) return cachedAccessToken;
+
+        const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+        const claims = base64UrlEncode(JSON.stringify({ iss: unlockedCredentials.client_email, scope: "https://www.googleapis.com/auth/spreadsheets", aud: "https://oauth2.googleapis.com/token", exp: now + 3600, iat: now }));
+        const unsigned = `${header}.${claims}`;
+        const key = await importPrivateKey(unlockedCredentials.private_key);
+        const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+        const jwt = `${unsigned}.${base64UrlEncode(sig)}`;
+
+        const resp = await fetch("https://oauth2.googleapis.com/token", {
+          method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: jwt })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error_description || "Error OAuth2.");
+        cachedAccessToken = data.access_token; tokenExpirationEpoch = now + (data.expires_in || 3600);
+        return cachedAccessToken;
+      }
+
+      async function fetchAllData() {
+        const token = await getAccessToken();
+        const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent(SHEET_TAB + "!A2:S")}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const json = await resp.json();
+        if (!resp.ok) throw new Error(json.error?.message || "Error leyendo Sheets.");
+        return (json.values || []).map((cells, idx) => ({ rowIndex: idx + 2, cells }));
+      }
+
+      async function fetchAuthorizedAuditors() {
+        try {
+          const token = await getAccessToken();
+          const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent("4_CONFIG_CATALOGOS!A2:I")}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!resp.ok) return [];
+          const json = await resp.json();
+          return (json.values || [])
+            .filter(r => String(r[8] || "SI").trim().toUpperCase() === "SI" && String(r[0] || "").trim())
+            .map(r => String(r[0]).trim().toUpperCase());
+        } catch (e) { return []; }
+      }
+
+      async function fetchExistingUniqueIds() {
+        const token = await getAccessToken();
+        const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent(SHEET_TAB + "!A2:A")}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!resp.ok) return new Set();
+        const json = await resp.json();
+        const set = new Set();
+        (json.values || []).forEach(r => { if (r[0]) set.add(String(r[0]).trim()); });
+        return set;
+      }
+
+      async function fetchPrioritySheet() {
+        const pMap = new Map();
+        const token = await getAccessToken();
+
+        try {
+          const respLocal = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent("1_VIAJES_ACTIVOS!A2:K")}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (respLocal.ok) {
+            const jsonLocal = await respLocal.json();
+            const rowsLocal = jsonLocal.values || [];
+            rowsLocal.forEach(r => {
+              const shKey = normalizeShipmentKey(r[0]);
+              if (!shKey) return;
+              const semIcon = String(r[9] || "🟢").trim();
+              let weight = 3;
+              if (semIcon.includes("🔴")) weight = 1;
+              else if (semIcon.includes("🟠") || semIcon.includes("🟡")) weight = 2;
+
+              const cajasTotales = parseFloat(r[6]) || 0;
+              const cajasArmadas = parseFloat(r[7]) || 0;
+
+              pMap.set(shKey, {
+                weight,
+                semaforo: semIcon || "🟢",
+                cliente: String(r[1] || "").trim() || "SIN CLIENTE",
+                destino: String(r[2] || "").trim() || "--",
+                estatusTrafico: String(r[10] || r[8] || "EN PROCESO").trim(),
+                cajasTotales: cajasTotales,
+                cajasArmadas: cajasArmadas
+              });
+            });
+          }
+        } catch (e) {}
+
+        try {
+          const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${PRIORITY_SHEET_ID}/values/COMPACTO!A1:Z500`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (resp.ok) {
+            const json = await resp.json();
+            const rows = json.values || [];
+            let headerRowIndex = -1;
+            for (let hIdx = 0; hIdx < Math.min(5, rows.length); hIdx++) {
+              const upperRow = (rows[hIdx] || []).map(h => String(h).toUpperCase().trim());
+              if (upperRow.includes("SHIPMENT")) {
+                headerRowIndex = hIdx;
+                break;
+              }
+            }
+
+            if (headerRowIndex !== -1) {
+              const headers = rows[headerRowIndex].map(h => String(h).toUpperCase().trim());
+              const idxShip = headers.indexOf("SHIPMENT");
+              const idxSem = headers.findIndex(h => h.includes("SEMAFORO") || h.includes("SEMÁFORO"));
+              const idxCli = headers.indexOf("CLIENTE");
+              const idxDest = headers.indexOf("DESTINO");
+              const idxTraf = headers.findIndex(h => h.includes("ESTATUS PLAN") || h.includes("ESTATUS") || h.includes("TRAFICO"));
+              const idxTotCajas = headers.indexOf("TOTAL RESTOS") !== -1 ? headers.indexOf("TOTAL RESTOS") : 15;
+
+              for (let i = headerRowIndex + 1; i < rows.length; i++) {
+                const r = rows[i];
+                const shKey = normalizeShipmentKey(r[idxShip]);
+                if (!shKey) continue;
+                const semVal = idxSem !== -1 ? String(r[idxSem] || "") : "";
+                let weight = 3, semaforoIcon = "🟢";
+                const semStr = semVal.toUpperCase();
+                if (semStr.includes("ATRASADO") || semStr.includes("CRITICO") || semStr.includes("URGENTE") || semStr.includes("ROJO")) {
+                  weight = 1; semaforoIcon = "🔴";
+                } else if (semStr.includes("RIESGO") || semStr.includes("ATENCION") || semStr.includes("NARANJA")) {
+                  weight = 2; semaforoIcon = "🟠";
+                }
+
+                const existing = pMap.get(shKey) || {};
+                const cliVal = idxCli !== -1 ? String(r[idxCli] || "").trim() : "";
+                const destVal = idxDest !== -1 ? String(r[idxDest] || "").trim() : "";
+
+                pMap.set(shKey, {
+                  weight,
+                  semaforo: semaforoIcon,
+                  cliente: cliVal || existing.cliente || "SIN CLIENTE",
+                  destino: destVal || existing.destino || "--",
+                  estatusTrafico: idxTraf !== -1 ? (String(r[idxTraf] || "").trim() || existing.estatusTrafico || "EN PROCESO") : (existing.estatusTrafico || "EN PROCESO"),
+                  cajasTotales: parseFloat(r[idxTotCajas]) || existing.cajasTotales || 0,
+                  cajasArmadas: existing.cajasArmadas || 0
+                });
+              }
+            }
+          }
+        } catch (e) {}
+
+        return pMap;
+      }
+
+      async function updateRowWithIncidence(rowIndex, statusStr, auditorName, timestampStr, physicalBoxes, affectedBoxes, incidenceStr, resolutionDateStr = null) {
+        const token = await getAccessToken();
+        const data = [
+          {
+            range: `${SHEET_TAB}!K${rowIndex}:L${rowIndex}`,
+            values: [[affectedBoxes, physicalBoxes]]
+          },
+          {
+            range: `${SHEET_TAB}!N${rowIndex}:Q${rowIndex}`,
+            values: [[statusStr, timestampStr, incidenceStr || "Sin incidencias", auditorName]]
+          }
+        ];
+        if (resolutionDateStr !== null) {
+          data.push({
+            range: `${SHEET_TAB}!S${rowIndex}`,
+            values: [[resolutionDateStr]]
+          });
+        }
+        const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values:batchUpdate`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ valueInputOption: "USER_ENTERED", data })
+        });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.error?.message || "Error actualizando fila en Sheet.");
+        }
+      }
+
+      async function batchUpdateAuditRows(updates) {
+        if (!updates.length) return;
+        const token = await getAccessToken();
+        const data = [];
+        updates.forEach(u => {
+          data.push({
+            range: `${SHEET_TAB}!K${u.rowIndex}:L${u.rowIndex}`,
+            values: [[u.affectedBoxes, u.physicalBoxes]]
+          });
+          data.push({
+            range: `${SHEET_TAB}!N${u.rowIndex}:Q${u.rowIndex}`,
+            values: [[u.statusStr, u.timestampStr, u.incidenceStr || "Sin incidencias", u.auditorName]]
+          });
+        });
+        const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values:batchUpdate`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ valueInputOption: "USER_ENTERED", data })
+        });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.error?.message || "Error en actualización masiva de Sheet.");
+        }
+      }
+
+      async function appendIncidenceLog(folio, timestampStr, tripId, lpnCode, skuCode, incType, affectedBoxes, auditorName, notes) {
+        try {
+          const token = await getAccessToken();
+          await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent("3_BITACORA_INCIDENCIAS!A1")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ values: [[folio, timestampStr, tripId, lpnCode, skuCode, incType, affectedBoxes, auditorName, "", "", notes || ""]] })
+          });
+        } catch (e) {}
+      }
+
+      async function fetchIncidenceLog() {
+        const token = await getAccessToken();
+        const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent("3_BITACORA_INCIDENCIAS!A2:K")}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!resp.ok) throw new Error("No se pudo leer 3_BITACORA_INCIDENCIAS.");
+        const json = await resp.json();
+        return (json.values || []).map((cells, idx) => ({ rowIndex: idx + 2, cells }));
+      }
+
+      async function resolveIncidenceLog(tripId, lpnCode, skuCode, resolutionStr) {
+        try {
+          const rows = await fetchIncidenceLog();
+          const target = rows.slice().reverse().find(r =>
+            String(r.cells[2] || "").trim() === tripId &&
+            String(r.cells[3] || "").trim() === lpnCode &&
+            String(r.cells[4] || "").trim() === skuCode &&
+            !String(r.cells[8] || "").trim()
+          );
+          if (!target) return;
+
+          let diffMin = 0;
+          const reportMatch = String(target.cells[1] || "").match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})/);
+          if (reportMatch) {
+            const reportDate = new Date(Number(reportMatch[3]), Number(reportMatch[2]) - 1, Number(reportMatch[1]), Number(reportMatch[4]), Number(reportMatch[5]), Number(reportMatch[6]));
+            diffMin = Math.max(0, Math.round((Date.now() - reportDate.getTime()) / 60000));
+          }
+
+          const token = await getAccessToken();
+          await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent(`3_BITACORA_INCIDENCIAS!I${target.rowIndex}:J${target.rowIndex}`)}?valueInputOption=USER_ENTERED`, {
+            method: "PUT",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ values: [[resolutionStr, diffMin]] })
+          });
+        } catch (e) {}
+      }
+
+      async function notifyMesaControl(rowIndex, timestampStr) {
+        const token = await getAccessToken();
+        const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent(`${SHEET_TAB}!R${rowIndex}`)}?valueInputOption=USER_ENTERED`, {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ values: [[timestampStr]] })
+        });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.error?.message || "Error guardando notificación en Sheet.");
+        }
+      }
+
+      async function appendNewRows(matrix, chunkSize = 500) {
+        if (!matrix.length) return 0;
+        const token = await getAccessToken();
+        for (let i = 0; i < matrix.length; i += chunkSize) {
+          const chunk = matrix.slice(i, i + chunkSize);
+          const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${getSpreadsheetId()}/values/${encodeURIComponent(SHEET_TAB + "!A1")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+            method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ values: chunk })
+          });
+          const resJson = await resp.json();
+          if (!resp.ok) throw new Error(resJson.error?.message || "Error insertando filas.");
+        }
+        return matrix.length;
+      }
+
+      function saveLocalCache(tripsMap) {
+        const arr = [];
+        tripsMap.forEach((t, tripId) => {
+          const lpns = [];
+          t.lpns.forEach((l, lpnCode) => {
+            const skus = [];
+            l.skus.forEach((s, skuCode) => skus.push({ skuCode, ...s }));
+            lpns.push({ lpnCode, totalBoxes: l.totalBoxes, operator: l.operator, skus });
+          });
+          arr.push({ tripId, lpns });
+        });
+        localStorage.setItem(CACHE_KEY, JSON.stringify(arr));
+      }
+
+      function loadLocalCache() {
+        const map = new Map();
+        try {
+          JSON.parse(localStorage.getItem(CACHE_KEY) || "[]").forEach(t => {
+            const lpns = new Map();
+            t.lpns.forEach(l => {
+              const skus = new Map();
+              l.skus.forEach(s => { const { skuCode, ...rest } = s; skus.set(skuCode, rest); });
+              lpns.set(l.lpnCode, { totalBoxes: l.totalBoxes, operator: l.operator, skus });
+            });
+            map.set(t.tripId, { tripClean: t.tripId, lpns });
+          });
+        } catch (e) {}
+        return map;
+      }
+
+      return { hasVaultSaved, isVaultUnlocked, getSavedPin, setSavedPin, saveEncryptedCredentials, unlockVaultWithPin, setSpreadsheetId, getSpreadsheetId, fetchAllData, fetchPrioritySheet, fetchAuthorizedAuditors, fetchExistingUniqueIds, updateRowWithIncidence, batchUpdateAuditRows, appendIncidenceLog, fetchIncidenceLog, resolveIncidenceLog, notifyMesaControl, appendNewRows, saveLocalCache, loadLocalCache };
+    })();
+
+    let groupedTrips = DBService.loadLocalCache();
+    let expandedTrips = new Set();
+    let expandedLpns = new Set();
+    let currentFilter = "";
+    let currentStatusFilter = "all";
+    let shipmentPriorityMap = new Map();
+    let activeIncidenceTarget = null;
+
+    const inputAuditorName = document.getElementById("input-auditor-name");
+    inputAuditorName.value = localStorage.getItem("traxion_auditor_name") || "MARTIN";
+    inputAuditorName.addEventListener("input", () => localStorage.setItem("traxion_auditor_name", inputAuditorName.value.trim().toUpperCase()));
+
+    function updateVaultPill() {
+      const dot = document.getElementById("connection-dot");
+      const text = document.getElementById("connection-text");
+      if (DBService.isVaultUnlocked()) {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        text.textContent = "CONECTADO 🔓";
+      } else {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        text.textContent = "BÓVEDA 🔒";
+      }
+    }
+
+    function getCurrentShift(date = new Date()) {
+      const h = date.getHours();
+      if (h >= 6 && h < 14) return "1° TURNO";
+      if (h >= 14 && h < 22) return "2° TURNO";
+      return "3° TURNO";
+    }
+
+    function formatAuditDateTime(date = new Date()) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    function formatIncidenceFolio(skuCode, date = new Date()) {
+      const pad = n => String(n).padStart(2, "0");
+      const stamp = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+      return `INC-${stamp}-${skuCode}`;
+    }
+
+    function formatNumber(num) { return isNaN(num) ? "0" : Number(num).toLocaleString("es-MX"); }
+    function escapeHtml(str) { return !str ? "" : String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function showNotification(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-2xl text-xs font-bold bg-slate-900 text-white border ${type === "success" ? "border-emerald-400" : (type === "error" ? "border-rose-500" : "border-amber-400")}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function parseQuantity(rawQty) {
+      if (rawQty === undefined || rawQty === null) return 0;
+      const parsed = parseFloat(String(rawQty).trim().replace(/,/g, ""));
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    function parseAuditStatusFromCells(cells) {
+      const idUnico = String(cells[0] || "").trim();
+      const turno = String(cells[1] || "").trim() || getCurrentShift();
+      const trip = String(cells[3] || "").replace(/\|/g, "").trim();
+      const lpn = String(cells[4] || "").trim();
+      const sku = String(cells[5] || "").trim();
+      const desc = String(cells[6] || "").trim();
+      const operator = String(cells[8] || "").trim();
+      const boxes = parseQuantity(cells[9]);
+      const colK = parseQuantity(cells[10]);
+      const physicalBoxes = cells[11] !== undefined && cells[11] !== "" ? parseQuantity(cells[11]) : boxes;
+      const statusText = String(cells[13] || "").trim().toUpperCase();
+      const timestampAudit = String(cells[14] || "").trim();
+      const incidenceText = String(cells[15] || "").trim();
+      const auditor = String(cells[16] || "").trim();
+      const notifiedAt = String(cells[17] || "").trim();
+
+      const isExplicitAudited = statusText.includes("AUDITADO") || statusText.includes("CON INCIDENCIA") || statusText === "OK" || statusText === "COMPLETADO" || statusText === "VALIDADO" || statusText === "TERMINADO";
+      const isPending = statusText === "PENDIENTE" || statusText === "";
+      const hasInc = statusText.includes("INCIDENCIA") || colK > 0 || (incidenceText && incidenceText.toLowerCase() !== "sin incidencias" && incidenceText.toUpperCase() !== "OK");
+
+      return {
+        idUnico, turno, trip, lpn, sku, desc, operator, boxes, physicalBoxes, colK,
+        isAudited: isExplicitAudited && !isPending,
+        hasInc,
+        incidenceText: incidenceText || "Sin incidencias",
+        timestampAudit,
+        auditor,
+        notifiedAt
+      };
+    }
+
+    function updateKPIsAndAlerts() {
+      let totalTrips = groupedTrips.size;
+      let completedTrips = 0;
+      let totalLpns = 0;
+      let auditedLpns = 0;
+      let totalSkus = 0;
+      let auditedSkus = 0;
+      let totalBoxes = 0;
+      let totalIncidences = 0;
+      let totalAffectedBoxes = 0;
+      let affectedDetails = [];
+
+      groupedTrips.forEach((group, tripId) => {
+        let tripPallets = group.lpns.size;
+        let tripAuditedPallets = 0;
+
+        group.lpns.forEach((lpnData, lpnCode) => {
+          totalLpns++;
+          let lpnAllAudited = lpnData.skus.size > 0;
+          lpnData.skus.forEach((s, skuCode) => {
+            totalSkus++;
+            totalBoxes += s.boxes;
+            if (s.hasIncidence || s.affectedBoxes > 0) {
+              totalIncidences++;
+              totalAffectedBoxes += (s.affectedBoxes || 0);
+              affectedDetails.push(`${skuCode} (${lpnCode})`);
+            }
+            if (s.isAudited) {
+              auditedSkus++;
+            } else {
+              lpnAllAudited = false;
+            }
+          });
+          if (lpnAllAudited) {
+            auditedLpns++;
+            tripAuditedPallets++;
+          }
+        });
+
+        if (tripPallets > 0 && tripAuditedPallets === tripPallets) {
+          completedTrips++;
+        }
+      });
+
+      const lpnPct = totalLpns > 0 ? Math.round((auditedLpns / totalLpns) * 100) : 0;
+      const skuPct = totalSkus > 0 ? Math.round((auditedSkus / totalSkus) * 100) : 0;
+
+      document.getElementById("kpi-total-trips").textContent = formatNumber(totalTrips);
+      document.getElementById("kpi-trips-completed").textContent = formatNumber(completedTrips);
+      document.getElementById("kpi-total-lpns").textContent = formatNumber(totalLpns);
+      document.getElementById("kpi-lpns-pct").textContent = `${lpnPct}%`;
+      document.getElementById("kpi-lpns-audited").textContent = formatNumber(auditedLpns);
+      document.getElementById("kpi-lpns-target").textContent = formatNumber(totalLpns);
+      document.getElementById("kpi-total-skus").textContent = formatNumber(totalSkus);
+      document.getElementById("kpi-skus-pct").textContent = `${skuPct}%`;
+      document.getElementById("kpi-skus-audited").textContent = formatNumber(auditedSkus);
+      document.getElementById("kpi-total-boxes").textContent = formatNumber(totalBoxes);
+
+      document.getElementById("kpi-total-incidences").textContent = formatNumber(totalIncidences);
+      document.getElementById("kpi-affected-boxes-badge").textContent = `${formatNumber(totalAffectedBoxes)} cjs`;
+      document.getElementById("filter-incidences-count").textContent = formatNumber(totalIncidences);
+
+      const alertBanner = document.getElementById("incidence-alert-banner");
+      if (totalIncidences > 0) {
+        alertBanner.classList.remove("hidden");
+        document.getElementById("banner-incidence-badge").textContent = `${totalIncidences} SKU(S) • ${totalAffectedBoxes} CAJAS`;
+        const previewList = affectedDetails.slice(0, 4).join(", ") + (affectedDetails.length > 4 ? ` +${affectedDetails.length - 4} más` : "");
+        document.getElementById("banner-incidence-detail").textContent = `SKUs afectados: ${previewList}. Solo el SKU marcado en rojo presenta discrepancia.`;
+      } else {
+        alertBanner.classList.add("hidden");
+      }
+
+      document.getElementById("btn-banner-clear-filter").classList.toggle("hidden", currentStatusFilter !== "incidences");
+    }
+
+    function renderAllViews() {
+      updateKPIsAndAlerts();
+      renderCardsView();
+      renderTableView();
+    }
+
+    function matchesFilters(tripId, lpnCode, skuCode, s, semInfo) {
+      if (currentStatusFilter === "pending" && s.isAudited) return false;
+      if (currentStatusFilter === "audited" && !s.isAudited) return false;
+      if (currentStatusFilter === "incidences" && !s.hasIncidence && s.affectedBoxes <= 0) return false;
+
+      const q = currentFilter.trim().toLowerCase();
+      if (!q) return true;
+
+      return (
+        tripId.toLowerCase().includes(q) ||
+        lpnCode.toLowerCase().includes(q) ||
+        skuCode.toLowerCase().includes(q) ||
+        (s.desc && s.desc.toLowerCase().includes(q)) ||
+        (s.incidence && s.incidence.toLowerCase().includes(q)) ||
+        (semInfo && semInfo.cliente && semInfo.cliente.toLowerCase().includes(q)) ||
+        (semInfo && semInfo.destino && semInfo.destino.toLowerCase().includes(q))
+      );
+    }
+
+    function renderCardsView() {
+      const wrapper = document.getElementById("cards-view-wrapper");
+      if (!wrapper) return;
+      try {
+        wrapper.innerHTML = "";
+        const query = currentFilter.trim().toLowerCase();
+        const tripList = [];
+
+        groupedTrips.forEach((group, tripId) => {
+          const cleanTripKey = normalizeShipmentKey(tripId);
+          const semInfo = shipmentPriorityMap.get(cleanTripKey) || {
+            weight: 3,
+            semaforo: "🟢",
+            cliente: "SIN ASIGNAR EN CATÁLOGO",
+            destino: "",
+            estatusTrafico: "EN PROCESO",
+            cajasTotales: 0,
+            cajasArmadas: 0
+          };
+
+          let totalPallets = 0, auditedPallets = 0, totalBoxes = 0, auditedBoxes = 0, tripIncidences = 0;
+          const filteredLpns = new Map();
+
+          group.lpns.forEach((lpnData, lpnCode) => {
+            const matchingSkus = new Map();
+            let lpnAllAudited = lpnData.skus.size > 0;
+            let lpnIncidenceCount = 0;
+            let lpnBoxes = 0;
+
+            lpnData.skus.forEach((s, skuCode) => {
+              lpnBoxes += (s.boxes || 0);
+              if (!s.isAudited) lpnAllAudited = false;
+              if (s.hasIncidence || (s.affectedBoxes || 0) > 0) {
+                lpnIncidenceCount++;
+                tripIncidences++;
+              }
+              if (matchesFilters(tripId, lpnCode, skuCode, s, semInfo)) {
+                matchingSkus.set(skuCode, s);
+              }
+            });
+
+            totalPallets++;
+            totalBoxes += lpnBoxes;
+            if (lpnAllAudited) {
+              auditedPallets++;
+              auditedBoxes += lpnBoxes;
+            }
+
+            if (matchingSkus.size > 0) {
+              filteredLpns.set(lpnCode, { ...lpnData, skus: matchingSkus, isAudited: lpnAllAudited, incCount: lpnIncidenceCount, totalBoxes: lpnBoxes });
+            }
+          });
+
+          if (filteredLpns.size === 0) return;
+
+          const isCompleted = totalPallets > 0 && auditedPallets === totalPallets;
+          tripList.push({ tripId, filteredLpns, totalPallets, auditedPallets, totalBoxes, auditedBoxes, tripIncidences, isCompleted, semInfo });
+        });
+
+        tripList.sort((a, b) => {
+          if (b.tripIncidences !== a.tripIncidences) return b.tripIncidences - a.tripIncidences;
+          const wA = (a.semInfo && typeof a.semInfo.weight === "number") ? a.semInfo.weight : 999;
+          const wB = (b.semInfo && typeof b.semInfo.weight === "number") ? b.semInfo.weight : 999;
+          return wA - wB;
+        });
+
+        if (tripList.length === 0) {
+          wrapper.innerHTML = `<div class="themed-card border rounded-xl p-8 text-center text-xs opacity-75">No se encontraron viajes o LPNs con los filtros seleccionados.</div>`;
+          return;
+        }
+
+        tripList.forEach(({ tripId, filteredLpns, totalPallets, auditedPallets, totalBoxes, auditedBoxes, tripIncidences, isCompleted, semInfo }) => {
+          const isTripExpanded = expandedTrips.has(tripId) || query.length > 0 || currentStatusFilter !== "all";
+          const percent = totalPallets > 0 ? Math.round((auditedPallets / totalPallets) * 100) : 0;
+
+          let semBadge = `<span class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">🟢 EN TIEMPO</span>`;
+          if (semInfo.semaforo === "🔴") {
+            semBadge = `<span class="inline-flex items-center gap-1 bg-rose-500/20 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">🔴 CRÍTICO</span>`;
+          } else if (semInfo.semaforo === "🟠") {
+            semBadge = `<span class="inline-flex items-center gap-1 bg-amber-500/20 text-amber-400 border border-amber-500/40 px-2 py-0.5 rounded text-[10px] font-bold">🟠 ATENCIÓN</span>`;
+          }
+
+          const tripIncPill = tripIncidences > 0
+            ? `<span class="inline-flex items-center gap-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">⚠️ ${tripIncidences} SKU con incidencia</span>`
+            : "";
+
+          const destinoLabel = (semInfo && semInfo.destino && semInfo.destino !== "--") ? ` (${escapeHtml(semInfo.destino)})` : "";
+
+          // Métricas de cajas armadas y avance para saber si el viaje está al 100% armado
+          const safeTotales = (semInfo && typeof semInfo.cajasTotales === "number" && semInfo.cajasTotales > 0) ? semInfo.cajasTotales : (totalBoxes || 0);
+          const hasArmadasInfo = semInfo && typeof semInfo.cajasArmadas === "number" && semInfo.cajasArmadas > 0;
+          const armadasCajas = hasArmadasInfo ? semInfo.cajasArmadas : (totalBoxes || 0);
+          const armadasPercent = safeTotales > 0 ? Math.min(100, Math.round((armadasCajas / safeTotales) * 100)) : 100;
+          const isArmado100 = armadasPercent >= 100;
+
+          let cajasBadge = "";
+          if (safeTotales > 0) {
+            cajasBadge = isArmado100
+              ? `<span class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-mono font-black px-2.5 py-0.5 rounded-full" title="Viaje armado al 100%">📦 100% ARMADO (${formatNumber(armadasCajas)}/${formatNumber(safeTotales)} cjs)</span>`
+              : `<span class="inline-flex items-center gap-1 bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full" title="Avance de armado">📦 ARMADO: ${armadasPercent}% (${formatNumber(armadasCajas)}/${formatNumber(safeTotales)} cjs)</span>`;
+          } else {
+            cajasBadge = `<span class="inline-flex items-center gap-1 bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">📦 ${formatNumber(totalBoxes || 0)} cjs</span>`;
+          }
+
+        const card = document.createElement("div");
+        card.className = `themed-card w-full rounded-xl border p-4 shadow-xs transition ${isCompleted ? "border-emerald-500/60 bg-emerald-500/5" : ""}`;
+
+        let lpnsHtml = "";
+        if (isTripExpanded) {
+          lpnsHtml = `<div class="mt-3 pt-3 border-t border-slate-700/50 flex flex-col gap-2">`;
+          filteredLpns.forEach((lpnData, lpnCode) => {
+            const isLpnExpanded = expandedLpns.has(lpnCode) || query.length > 0 || lpnData.incCount > 0;
+            const lpnStatusBadge = lpnData.isAudited
+              ? (lpnData.incCount > 0
+                ? `<span class="bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold px-2 py-0.5 rounded">✅ RESTO AUDITADO OK</span>`
+                : `<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded">✅ AUDITADO 100%</span>`)
+              : `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold px-2 py-0.5 rounded">⏳ PENDIENTE</span>`;
+
+            const lpnIncPill = lpnData.incCount > 0
+              ? `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-bold px-2 py-0.5 rounded">⚠️ ${lpnData.incCount} SKU con incidencia</span>`
+              : "";
+
+            let skusHtml = "";
+            if (isLpnExpanded) {
+              skusHtml = `<div class="mt-2.5 pl-3 sm:pl-4 border-l-2 border-slate-700 flex flex-col gap-2">`;
+              lpnData.skus.forEach((s, skuCode) => {
+                const hasInc = s.hasIncidence || s.affectedBoxes > 0;
+                const skuStatusBtn = s.isAudited
+                  ? `<button data-action="toggle-sku" data-trip="${escapeHtml(tripId)}" data-lpn="${escapeHtml(lpnCode)}" data-sku="${escapeHtml(skuCode)}" class="px-2.5 py-1 rounded bg-emerald-600/20 border border-emerald-500 text-emerald-300 text-[10px] font-bold hover:bg-emerald-600 hover:text-white transition cursor-pointer">✅ Auditado</button>`
+                  : `<button data-action="toggle-sku" data-trip="${escapeHtml(tripId)}" data-lpn="${escapeHtml(lpnCode)}" data-sku="${escapeHtml(skuCode)}" class="btn-accent px-2.5 py-1 rounded text-[10px] font-extrabold hover:opacity-90 transition cursor-pointer">Marcar Auditado</button>`;
+
+                const incBtn = hasInc
+                  ? `<button data-action="open-incidence" data-trip="${escapeHtml(tripId)}" data-lpn="${escapeHtml(lpnCode)}" data-sku="${escapeHtml(skuCode)}" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-black transition cursor-pointer">⚠️ Editar Incidencia (${s.affectedBoxes} cjs)</button>`
+                  : `<button data-action="open-incidence" data-trip="${escapeHtml(tripId)}" data-lpn="${escapeHtml(lpnCode)}" data-sku="${escapeHtml(skuCode)}" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-rose-600 border border-slate-600 hover:border-rose-500 text-slate-300 hover:text-white text-[10px] font-bold transition cursor-pointer">⚠️ Incidencia</button>`;
+
+                const notifyBtn = hasInc
+                  ? (s.notifiedAt
+                    ? `<span class="px-2 py-1 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-mono font-bold">🔔 Mesa: ${escapeHtml(s.notifiedAt)}</span>`
+                    : `<button data-action="notify-mesa" data-trip="${escapeHtml(tripId)}" data-lpn="${escapeHtml(lpnCode)}" data-sku="${escapeHtml(skuCode)}" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-black transition cursor-pointer">🔔 Notificar Mesa</button>`)
+                  : "";
+
+                const incBannerInsideSku = hasInc
+                  ? `<div class="mt-1.5 px-2.5 py-1 rounded bg-rose-950/90 border border-rose-500/60 text-[11px] text-rose-200 font-bold flex items-center gap-1.5"><span>🚨</span><span>INCIDENCIA EN ESTE SKU: ${escapeHtml(s.incidence)}</span></div>`
+                  : "";
+
+                const skuCardStyle = hasInc
+                  ? "border-2 border-rose-500 bg-rose-950/35 animate-sku-danger"
+                  : (s.isAudited ? "themed-surface-alt border border-emerald-500/35" : "themed-surface-alt border");
+
+                skusHtml += `
+                  <div class="${skuCardStyle} rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        ${hasInc ? `<span class="bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider">SKU CON INCIDENCIA</span>` : ''}
+                        <span class="font-mono font-bold ${hasInc ? 'text-rose-200' : 'text-sky-400'}">${escapeHtml(skuCode)}</span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">${s.boxes} cjs sist.</span>
+                        ${hasInc ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-rose-600 text-white font-bold">-${s.affectedBoxes} afec. / ${s.physicalBoxes} fís.</span>` : ''}
+                      </div>
+                      <p class="text-[11px] opacity-85 truncate mt-0.5">${escapeHtml(s.desc || "Sin descripción")}</p>
+                      ${incBannerInsideSku}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                      ${notifyBtn}
+                      ${incBtn}
+                      ${skuStatusBtn}
+                    </div>
+                  </div>
+                `;
+              });
+              skusHtml += `</div>`;
+            }
+
+            lpnsHtml += `
+              <div class="themed-surface-alt border ${lpnData.isAudited && lpnData.incCount === 0 ? 'border-emerald-500/40' : ''} rounded-lg p-3">
+                <div class="flex items-center justify-between flex-wrap gap-2 cursor-pointer" data-action="toggle-lpn" data-lpn="${escapeHtml(lpnCode)}">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="text-xs opacity-70">${isLpnExpanded ? '▼' : '▶'}</span>
+                    <span class="font-mono font-black text-xs sm:text-sm">${escapeHtml(lpnCode)}</span>
+                    ${lpnStatusBadge}
+                    ${lpnIncPill}
+                    <span class="text-[11px] opacity-75 font-mono">(${lpnData.skus.size} SKUs • ${lpnData.totalBoxes} cajas)</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${!lpnData.isAudited ? `<button data-action="audit-entire-lpn" data-trip="${escapeHtml(tripId)}" data-lpn="${escapeHtml(lpnCode)}" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer">Auditar Pallet Completo</button>` : ''}
+                  </div>
+                </div>
+                ${skusHtml}
+              </div>
+            `;
+          });
+          lpnsHtml += `</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between cursor-pointer select-none flex-wrap gap-2" data-action="toggle-trip" data-trip="${escapeHtml(tripId)}">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-xs opacity-70">${isTripExpanded ? '▼' : '▶'}</span>
+              <span class="text-base">🚛</span>
+              <span class="font-mono font-black text-sm">VIAJE: ${escapeHtml(tripId)}</span>
+              ${tripIncPill}
+              ${semBadge}
+              <span class="text-xs font-bold opacity-85">${escapeHtml(semInfo.cliente)}${destinoLabel}</span>
+              ${cajasBadge}
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold ${isCompleted ? 'text-emerald-400' : 'text-amber-400'}">Pallets Auditados: ${auditedPallets}/${totalPallets} (${percent}%)</span>
+            </div>
+          </div>
+          <div class="mt-2.5 w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700">
+            <div class="bg-gradient-to-r from-amber-500 to-emerald-500 h-2 rounded-full transition-all duration-300" style="width: ${percent}%"></div>
+          </div>
+          ${lpnsHtml}
+        `;
+        wrapper.appendChild(card);
+      });
+      } catch (err) {
+        console.error("Error en renderCardsView:", err);
+        wrapper.innerHTML = `<div class="p-6 text-center text-xs text-rose-400">Error al mostrar viajes: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderTableView() {
+      const tbody = document.getElementById("table-summary-body");
+      if (!tbody) return;
+      try {
+        tbody.innerHTML = "";
+        let count = 0;
+
+        groupedTrips.forEach((group, tripId) => {
+          const cleanTripKey = normalizeShipmentKey(tripId);
+          const semInfo = shipmentPriorityMap.get(cleanTripKey);
+
+          group.lpns.forEach((lData, lpn) => {
+            lData.skus.forEach((s, sku) => {
+              if (!matchesFilters(tripId, lpn, sku, s, semInfo)) return;
+              count++;
+              const hasInc = s.hasIncidence || (s.affectedBoxes || 0) > 0;
+              const tr = document.createElement("tr");
+              tr.className = hasInc ? "bg-rose-950/45 text-rose-100 border-l-4 border-l-rose-500" : (s.isAudited ? "bg-emerald-500/5" : "");
+              tr.innerHTML = `
+                <td class="px-3 py-2 text-center font-mono">${s.rowIndex || count}</td>
+                <td class="px-3 py-2">${escapeHtml(s.turno || getCurrentShift())}</td>
+                <td class="px-3 py-2 font-bold">${escapeHtml(s.auditor || inputAuditorName.value)}</td>
+                <td class="px-3 py-2 font-mono text-sky-400 font-bold">${escapeHtml(tripId)}</td>
+                <td class="px-3 py-2 font-mono">${escapeHtml(lpn)}</td>
+                <td class="px-3 py-2 font-mono font-bold ${hasInc ? 'text-rose-300' : ''}">${escapeHtml(sku)}</td>
+                <td class="px-3 py-2">${escapeHtml(s.desc || "-")}</td>
+                <td class="px-3 py-2 text-center font-mono">${s.boxes}</td>
+                <td class="px-3 py-2 text-center font-mono font-bold ${hasInc ? 'text-rose-400' : 'opacity-60'}">${s.affectedBoxes || 0}</td>
+                <td class="px-3 py-2 ${hasInc ? 'text-rose-300 font-bold' : 'opacity-70'}">${hasInc ? '🚨 ' : ''}${escapeHtml(s.incidence || "Sin incidencias")}</td>
+                <td class="px-3 py-2 text-center">
+                  <div class="flex items-center justify-center gap-1">
+                    <button data-action="open-incidence" data-trip="${escapeHtml(tripId)}" data-lpn="${escapeHtml(lpn)}" data-sku="${escapeHtml(sku)}" class="px-2 py-0.5 rounded ${hasInc ? 'bg-rose-600 text-white' : 'bg-slate-800 text-slate-300 border border-slate-600 hover:border-rose-500'} text-[10px] font-bold cursor-pointer" title="Reportar / Editar Incidencia">⚠️</button>
+                    <button data-action="toggle-sku" data-trip="${escapeHtml(tripId)}" data-lpn="${escapeHtml(lpn)}" data-sku="${escapeHtml(sku)}" class="px-2 py-0.5 rounded ${s.isAudited ? 'bg-emerald-600 text-white' : 'themed-surface-alt border hover:border-amber-400'} text-[10px] font-bold cursor-pointer">
+                      ${s.isAudited ? 'AUDITADO' : 'PENDIENTE'}
+                    </button>
+                  </div>
+                </td>
+              `;
+              tbody.appendChild(tr);
+            });
+          });
+        });
+        const badge = document.getElementById("table-row-count-badge");
+        if (badge) badge.textContent = `${count} filas`;
+      } catch (err) {
+        console.error("Error en renderTableView:", err);
+      }
+    }
+
+    function openIncidenceModal(tripId, lpnCode, skuCode) {
+      const tGroup = groupedTrips.get(tripId);
+      if (!tGroup) return;
+      const lGroup = tGroup.lpns.get(lpnCode);
+      if (!lGroup) return;
+      const skuObj = lGroup.skus.get(skuCode);
+      if (!skuObj) return;
+
+      activeIncidenceTarget = { tripId, lpnCode, skuCode };
+
+      document.getElementById("inc-modal-subtitle").textContent = `${tripId} • ${lpnCode} • ${skuCode}`;
+      document.getElementById("inc-modal-desc").textContent = skuObj.desc || "Sin descripción";
+      document.getElementById("inc-modal-sys-boxes").textContent = skuObj.boxes;
+
+      const defaultAffected = skuObj.affectedBoxes > 0 ? skuObj.affectedBoxes : 1;
+      document.getElementById("inc-affected-boxes").value = defaultAffected;
+
+      if (skuObj.hasIncidence && skuObj.incidence && skuObj.incidence !== "Sin incidencias") {
+        const parts = skuObj.incidence.split(":");
+        const typeSelect = document.getElementById("inc-type-select");
+        const matchedOpt = Array.from(typeSelect.options).find(o => parts[0].toUpperCase().includes(o.value));
+        if (matchedOpt) typeSelect.value = matchedOpt.value;
+        document.getElementById("inc-notes-input").value = parts.length > 1 ? parts.slice(1).join(":").trim() : skuObj.incidence;
+        document.getElementById("inc-physical-boxes").value = skuObj.physicalBoxes !== undefined ? skuObj.physicalBoxes : Math.max(0, skuObj.boxes - defaultAffected);
+        document.getElementById("btn-clear-incidence").classList.remove("hidden");
+      } else {
+        document.getElementById("inc-type-select").selectedIndex = 0;
+        document.getElementById("inc-notes-input").value = "";
+        document.getElementById("inc-physical-boxes").value = Math.max(0, skuObj.boxes - defaultAffected);
+        document.getElementById("btn-clear-incidence").classList.add("hidden");
+      }
+
+      document.getElementById("incidence-modal").classList.remove("hidden");
+    }
+
+    function recalculatePhysicalBoxes() {
+      if (!activeIncidenceTarget) return;
+      const { tripId, lpnCode, skuCode } = activeIncidenceTarget;
+      const skuObj = groupedTrips.get(tripId)?.lpns.get(lpnCode)?.skus.get(skuCode);
+      if (!skuObj) return;
+      const afec = Math.max(0, parseQuantity(document.getElementById("inc-affected-boxes").value));
+      const incType = document.getElementById("inc-type-select").value;
+      if (incType === "SOBRANTE DE CAJAS") {
+        document.getElementById("inc-physical-boxes").value = skuObj.boxes + afec;
+      } else {
+        document.getElementById("inc-physical-boxes").value = Math.max(0, skuObj.boxes - afec);
+      }
+    }
+
+    document.getElementById("inc-affected-boxes").addEventListener("input", recalculatePhysicalBoxes);
+    document.getElementById("inc-type-select").addEventListener("change", recalculatePhysicalBoxes);
+
+    document.querySelectorAll("[data-inc-chip]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const notesEl = document.getElementById("inc-notes-input");
+        const chipText = btn.getAttribute("data-inc-chip");
+        notesEl.value = notesEl.value.trim() ? `${notesEl.value.trim()}, ${chipText}` : chipText;
+      });
+    });
+
+    document.getElementById("btn-save-incidence").addEventListener("click", async () => {
+      if (!activeIncidenceTarget) return;
+      const { tripId, lpnCode, skuCode } = activeIncidenceTarget;
+      const skuObj = groupedTrips.get(tripId)?.lpns.get(lpnCode)?.skus.get(skuCode);
+      if (!skuObj) return;
+
+      const incType = document.getElementById("inc-type-select").value;
+      const affected = Math.max(0, parseQuantity(document.getElementById("inc-affected-boxes").value));
+      const physical = Math.max(0, parseQuantity(document.getElementById("inc-physical-boxes").value));
+      const notes = document.getElementById("inc-notes-input").value.trim();
+      const fullIncidenceText = notes ? `${incType}: ${notes}` : incType;
+
+      const auditor = inputAuditorName.value.trim().toUpperCase() || "MARTIN";
+      const nowStr = formatAuditDateTime();
+
+      skuObj.hasIncidence = true;
+      skuObj.affectedBoxes = affected;
+      skuObj.physicalBoxes = physical;
+      skuObj.incidence = fullIncidenceText;
+      skuObj.isAudited = true;
+      skuObj.auditor = auditor;
+      skuObj.timestampAudit = nowStr;
+
+      document.getElementById("incidence-modal").classList.add("hidden");
+      DBService.saveLocalCache(groupedTrips);
+      renderAllViews();
+
+      if (DBService.isVaultUnlocked() && skuObj.rowIndex) {
+        try {
+          const folio = formatIncidenceFolio(skuCode);
+          await DBService.updateRowWithIncidence(skuObj.rowIndex, "CON INCIDENCIA", auditor, nowStr, physical, affected, fullIncidenceText, "");
+          await DBService.appendIncidenceLog(folio, nowStr, tripId, lpnCode, skuCode, incType, affected, auditor, notes || fullIncidenceText);
+          showNotification(`🚨 Incidencia registrada en SKU ${skuCode} (${folio})`, "error");
+        } catch (err) {
+          showNotification(`Error guardando incidencia en Sheet: ${err.message}`, "error");
+        }
+      } else {
+        showNotification(`🚨 Incidencia guardada localmente en SKU ${skuCode}`, "error");
+      }
+    });
+
+    document.getElementById("btn-clear-incidence").addEventListener("click", async () => {
+      if (!activeIncidenceTarget) return;
+      const { tripId, lpnCode, skuCode } = activeIncidenceTarget;
+      const skuObj = groupedTrips.get(tripId)?.lpns.get(lpnCode)?.skus.get(skuCode);
+      if (!skuObj) return;
+
+      const auditor = inputAuditorName.value.trim().toUpperCase() || "MARTIN";
+      const nowStr = formatAuditDateTime();
+
+      skuObj.hasIncidence = false;
+      skuObj.affectedBoxes = 0;
+      skuObj.physicalBoxes = skuObj.boxes;
+      skuObj.incidence = "Sin incidencias";
+      skuObj.isAudited = true;
+      skuObj.auditor = auditor;
+      skuObj.timestampAudit = nowStr;
+
+      document.getElementById("incidence-modal").classList.add("hidden");
+      DBService.saveLocalCache(groupedTrips);
+      renderAllViews();
+
+      if (DBService.isVaultUnlocked() && skuObj.rowIndex) {
+        try {
+          await DBService.updateRowWithIncidence(skuObj.rowIndex, "AUDITADO", auditor, nowStr, skuObj.boxes, 0, "Sin incidencias", nowStr);
+          await DBService.resolveIncidenceLog(tripId, lpnCode, skuCode, nowStr);
+          showNotification(`✅ Incidencia resuelta y liberada en SKU ${skuCode}`, "success");
+        } catch (err) {
+          showNotification(`Error actualizando Sheet: ${err.message}`, "error");
+        }
+      }
+    });
+
+    document.getElementById("btn-close-incidence-modal").addEventListener("click", () => {
+      document.getElementById("incidence-modal").classList.add("hidden");
+    });
+
+    async function handleAuditSku(tripId, lpnCode, skuCode, forceAudit = null) {
+      const tGroup = groupedTrips.get(tripId);
+      if (!tGroup) return;
+      const lGroup = tGroup.lpns.get(lpnCode);
+      if (!lGroup) return;
+      const skuObj = lGroup.skus.get(skuCode);
+      if (!skuObj) return;
+
+      const prevState = { isAudited: skuObj.isAudited, auditor: skuObj.auditor, timestampAudit: skuObj.timestampAudit };
+      const nextState = forceAudit !== null ? forceAudit : !skuObj.isAudited;
+      const newStatusStr = nextState ? (skuObj.hasIncidence ? "CON INCIDENCIA" : "AUDITADO") : "PENDIENTE";
+      const auditor = inputAuditorName.value.trim().toUpperCase() || "MARTIN";
+      const nowStr = nextState ? formatAuditDateTime() : "";
+
+      skuObj.isAudited = nextState;
+      skuObj.auditor = nextState ? auditor : "";
+      skuObj.timestampAudit = nowStr;
+
+      DBService.saveLocalCache(groupedTrips);
+      renderAllViews();
+
+      if (DBService.isVaultUnlocked() && skuObj.rowIndex) {
+        try {
+          await DBService.updateRowWithIncidence(skuObj.rowIndex, newStatusStr, auditor, nowStr, skuObj.physicalBoxes, skuObj.affectedBoxes || 0, skuObj.incidence);
+          showNotification(`LPN ${lpnCode} / SKU ${skuCode} actualizado a ${newStatusStr}`, "success");
+        } catch (err) {
+          skuObj.isAudited = prevState.isAudited;
+          skuObj.auditor = prevState.auditor;
+          skuObj.timestampAudit = prevState.timestampAudit;
+          DBService.saveLocalCache(groupedTrips);
+          renderAllViews();
+          showNotification(`Error guardando en Sheet (revertido): ${err.message}`, "error");
+        }
+      }
+    }
+
+    async function handleAuditEntireLpn(tripId, lpnCode) {
+      const tGroup = groupedTrips.get(tripId);
+      if (!tGroup) return;
+      const lGroup = tGroup.lpns.get(lpnCode);
+      if (!lGroup) return;
+
+      const auditor = inputAuditorName.value.trim().toUpperCase() || "MARTIN";
+      const nowStr = formatAuditDateTime();
+      const snapshots = [];
+      const batchUpdates = [];
+
+      for (const [skuCode, s] of lGroup.skus.entries()) {
+        if (!s.isAudited) {
+          snapshots.push({ s, prev: { isAudited: s.isAudited, auditor: s.auditor, timestampAudit: s.timestampAudit } });
+          s.isAudited = true;
+          s.auditor = auditor;
+          s.timestampAudit = nowStr;
+          if (s.rowIndex) {
+            batchUpdates.push({
+              rowIndex: s.rowIndex,
+              statusStr: s.hasIncidence ? "CON INCIDENCIA" : "AUDITADO",
+              auditorName: auditor,
+              timestampStr: nowStr,
+              physicalBoxes: s.physicalBoxes,
+              affectedBoxes: s.affectedBoxes || 0,
+              incidenceStr: s.incidence
+            });
+          }
+        }
+      }
+
+      if (!snapshots.length) return;
+      DBService.saveLocalCache(groupedTrips);
+      renderAllViews();
+
+      if (DBService.isVaultUnlocked() && batchUpdates.length > 0) {
+        try {
+          await DBService.batchUpdateAuditRows(batchUpdates);
+          showNotification(`Pallet ${lpnCode} marcado como AUDITADO (${batchUpdates.length} SKUs)`, "success");
+        } catch (err) {
+          snapshots.forEach(({ s, prev }) => {
+            s.isAudited = prev.isAudited;
+            s.auditor = prev.auditor;
+            s.timestampAudit = prev.timestampAudit;
+          });
+          DBService.saveLocalCache(groupedTrips);
+          renderAllViews();
+          showNotification(`Error actualizando pallet en Sheet (revertido): ${err.message}`, "error");
+        }
+      } else {
+        showNotification(`Pallet ${lpnCode} marcado como AUDITADO`, "success");
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+
+      if (action === "toggle-trip") {
+        const tripId = target.dataset.trip;
+        if (expandedTrips.has(tripId)) expandedTrips.delete(tripId);
+        else expandedTrips.add(tripId);
+        renderCardsView();
+      } else if (action === "toggle-lpn") {
+        const lpnCode = target.dataset.lpn;
+        if (expandedLpns.has(lpnCode)) expandedLpns.delete(lpnCode);
+        else expandedLpns.add(lpnCode);
+        renderCardsView();
+      } else if (action === "toggle-sku") {
+        e.stopPropagation();
+        handleAuditSku(target.dataset.trip, target.dataset.lpn, target.dataset.sku);
+      } else if (action === "audit-entire-lpn") {
+        e.stopPropagation();
+        handleAuditEntireLpn(target.dataset.trip, target.dataset.lpn);
+      } else if (action === "open-incidence") {
+        e.stopPropagation();
+        openIncidenceModal(target.dataset.trip, target.dataset.lpn, target.dataset.sku);
+      } else if (action === "notify-mesa") {
+        e.stopPropagation();
+        handleNotifyMesa(target.dataset.trip, target.dataset.lpn, target.dataset.sku);
+      }
+    });
+
+    async function handleNotifyMesa(tripId, lpnCode, skuCode) {
+      const skuObj = groupedTrips.get(tripId)?.lpns.get(lpnCode)?.skus.get(skuCode);
+      if (!skuObj) return;
+      const nowStr = formatAuditDateTime();
+      skuObj.notifiedAt = nowStr;
+      DBService.saveLocalCache(groupedTrips);
+      renderAllViews();
+
+      if (DBService.isVaultUnlocked() && skuObj.rowIndex) {
+        try {
+          await DBService.notifyMesaControl(skuObj.rowIndex, nowStr);
+          showNotification(`🔔 Mesa de Control notificada para SKU ${skuCode}`, "success");
+        } catch (err) {
+          showNotification(`Error notificando en Sheet: ${err.message}`, "error");
+        }
+      }
+    }
+
+    document.getElementById("btn-open-bitacora").addEventListener("click", async () => {
+      if (!DBService.isVaultUnlocked()) {
+        document.getElementById("vault-modal").classList.remove("hidden");
+        return;
+      }
+      const tbody = document.getElementById("bitacora-table-body");
+      tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-6 text-center opacity-70">Cargando bitácora...</td></tr>`;
+      document.getElementById("bitacora-modal").classList.remove("hidden");
+      try {
+        const rows = await DBService.fetchIncidenceLog();
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-6 text-center opacity-70">No hay registros en 3_BITACORA_INCIDENCIAS.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows.slice().reverse().map(({ cells }) => {
+          const resolved = Boolean(String(cells[8] || "").trim());
+          return `
+            <tr class="${resolved ? 'bg-emerald-500/5' : 'bg-rose-950/30 text-rose-100'}">
+              <td class="px-3 py-2 font-mono font-bold">${escapeHtml(cells[0] || "-")}</td>
+              <td class="px-3 py-2 font-mono text-[11px]">${escapeHtml(cells[1] || "-")}</td>
+              <td class="px-3 py-2 font-mono">${escapeHtml(cells[2] || "")} • ${escapeHtml(cells[3] || "")} • <strong>${escapeHtml(cells[4] || "")}</strong></td>
+              <td class="px-3 py-2 font-bold">${escapeHtml(cells[5] || "-")}</td>
+              <td class="px-3 py-2 text-center font-mono font-bold text-rose-400">${escapeHtml(cells[6] || "0")}</td>
+              <td class="px-3 py-2">${escapeHtml(cells[7] || "-")}</td>
+              <td class="px-3 py-2 font-mono text-[11px]">${resolved ? `✅ ${escapeHtml(cells[8])} (${escapeHtml(cells[9] || "0")} min)` : '<span class="text-rose-400 font-bold">⏳ ABIERTA</span>'}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-6 text-center text-rose-400">${escapeHtml(err.message)}</td></tr>`;
+      }
+    });
+
+    document.getElementById("btn-close-bitacora-modal").addEventListener("click", () => {
+      document.getElementById("bitacora-modal").classList.add("hidden");
+    });
+
+    let isFetchingSheet = false;
+    async function fetchExistingFromSheet(silent = false) {
+      if (isFetchingSheet) return;
+      if (!DBService.isVaultUnlocked()) {
+        if (!silent) document.getElementById("vault-modal").classList.remove("hidden");
+        return;
+      }
+      isFetchingSheet = true;
+      if (!silent) showNotification("Sincronizando prioridades, auditorías e incidencias...", "info");
+      try {
+        const [pMap, rows, authorizedAuditors] = await Promise.all([
+          DBService.fetchPrioritySheet(),
+          DBService.fetchAllData(),
+          DBService.fetchAuthorizedAuditors()
+        ]);
+        shipmentPriorityMap = pMap;
+        const catalogList = document.getElementById("auditor-catalog-list");
+        if (catalogList && authorizedAuditors.length > 0) {
+          catalogList.innerHTML = authorizedAuditors.map(a => `<option value="${escapeHtml(a)}">`).join("");
+        }
+        groupedTrips.clear();
+
+        let auditedCount = 0;
+        let incidenceCount = 0;
+
+        rows.forEach(({ rowIndex, cells }) => {
+          const parsed = parseAuditStatusFromCells(cells);
+          if (!parsed.trip || !parsed.lpn || !parsed.sku) return;
+
+          if (!groupedTrips.has(parsed.trip)) groupedTrips.set(parsed.trip, { tripClean: parsed.trip, lpns: new Map() });
+          const tGroup = groupedTrips.get(parsed.trip);
+          if (!tGroup.lpns.has(parsed.lpn)) tGroup.lpns.set(parsed.lpn, { skus: new Map(), totalBoxes: 0, operator: parsed.operator });
+          const lGroup = tGroup.lpns.get(parsed.lpn);
+
+          if (parsed.isAudited) auditedCount++;
+          if (parsed.hasInc) incidenceCount++;
+
+          lGroup.skus.set(parsed.sku, {
+            idUnico: parsed.idUnico,
+            turno: parsed.turno,
+            rowIndex,
+            desc: parsed.desc,
+            boxes: parsed.boxes,
+            physicalBoxes: parsed.physicalBoxes,
+            affectedBoxes: parsed.colK,
+            isAudited: parsed.isAudited,
+            hasIncidence: parsed.hasInc,
+            incidence: parsed.incidenceText,
+            timestampAudit: parsed.timestampAudit,
+            auditor: parsed.auditor,
+            notifiedAt: parsed.notifiedAt
+          });
+          lGroup.totalBoxes += parsed.boxes;
+        });
+
+        DBService.saveLocalCache(groupedTrips);
+        renderAllViews();
+        if (!silent) {
+          if (incidenceCount > 0) {
+            showNotification(`⚠️ Sincronizado: ${auditedCount} auditadas y ${incidenceCount} SKU(s) con incidencia.`, "error");
+          } else {
+            showNotification(`Sincronización completa: ${auditedCount} partidas auditadas sin incidencias.`, "success");
+          }
+        }
+      } catch (err) {
+        if (!silent) showNotification(err.message, "error");
+      } finally {
+        isFetchingSheet = false;
+      }
+    }
+
+    const filterInput = document.getElementById("filter-input");
+    const clearFilterBtn = document.getElementById("clear-filter-btn");
+    filterInput.addEventListener("input", () => {
+      currentFilter = filterInput.value;
+      clearFilterBtn.classList.toggle("hidden", !currentFilter);
+      renderAllViews();
+    });
+    clearFilterBtn.addEventListener("click", () => {
+      filterInput.value = "";
+      currentFilter = "";
+      clearFilterBtn.classList.add("hidden");
+      renderAllViews();
+    });
+
+    const statusBtns = {
+      all: document.getElementById("filter-status-all"),
+      pending: document.getElementById("filter-status-pending"),
+      audited: document.getElementById("filter-status-audited"),
+      incidences: document.getElementById("filter-status-incidences")
+    };
+
+    function setStatusFilter(key) {
+      currentStatusFilter = key;
+      Object.values(statusBtns).forEach(b => {
+        b.classList.remove("btn-accent", "font-bold");
+        b.classList.add("opacity-75");
+      });
+      const activeBtn = statusBtns[key];
+      if (activeBtn) {
+        activeBtn.classList.add("btn-accent", "font-bold");
+        activeBtn.classList.remove("opacity-75");
+      }
+      renderAllViews();
+    }
+
+    Object.entries(statusBtns).forEach(([key, btn]) => {
+      btn.addEventListener("click", () => setStatusFilter(key));
+    });
+
+    document.getElementById("btn-banner-filter-incidences").addEventListener("click", () => setStatusFilter("incidences"));
+    document.getElementById("btn-banner-clear-filter").addEventListener("click", () => setStatusFilter("all"));
+
+    const tabCards = document.getElementById("tab-cards");
+    const tabTable = document.getElementById("tab-table");
+    const cardsWrapper = document.getElementById("cards-view-wrapper");
+    const tableWrapper = document.getElementById("table-view-wrapper");
+
+    tabCards.addEventListener("click", () => {
+      tabCards.classList.add("btn-accent", "font-bold");
+      tabCards.classList.remove("opacity-75");
+      tabTable.classList.remove("btn-accent", "font-bold");
+      tabTable.classList.add("opacity-75");
+      cardsWrapper.classList.remove("hidden");
+      tableWrapper.classList.add("hidden");
+    });
+
+    tabTable.addEventListener("click", () => {
+      tabTable.classList.add("btn-accent", "font-bold");
+      tabTable.classList.remove("opacity-75");
+      tabCards.classList.remove("btn-accent", "font-bold");
+      tabCards.classList.add("opacity-75");
+      tableWrapper.classList.remove("hidden");
+      cardsWrapper.classList.add("hidden");
+    });
+
+    document.getElementById("theme-selector").addEventListener("change", (e) => {
+      const selectedTheme = e.target.value;
+      document.documentElement.setAttribute("data-theme", selectedTheme);
+      localStorage.setItem("traxion_selected_theme", selectedTheme);
+    });
+
+    document.getElementById("btn-clean-data").addEventListener("click", () => {
+      groupedTrips.clear();
+      DBService.saveLocalCache(groupedTrips);
+      renderAllViews();
+      showNotification("Tablero local limpiado.", "info");
+    });
+
+    document.getElementById("btn-fetch-sheet").addEventListener("click", () => fetchExistingFromSheet(false));
+    document.getElementById("btn-send-directly").addEventListener("click", () => fetchExistingFromSheet(false));
+
+    document.getElementById("btn-open-vault").addEventListener("click", () => {
+      document.getElementById("vault-sheet-id").value = DBService.getSpreadsheetId();
+      document.getElementById("vault-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-vault").addEventListener("click", () => document.getElementById("vault-modal").classList.add("hidden"));
+    document.getElementById("btn-vault-new-json").addEventListener("click", () => {
+      document.getElementById("vault-json-upload-box").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-vault-submit").addEventListener("click", async () => {
+      const pin = document.getElementById("vault-pin-input").value.trim();
+      const remember = document.getElementById("vault-remember-pin").checked;
+      DBService.setSpreadsheetId(document.getElementById("vault-sheet-id").value);
+      try {
+        const fileInput = document.getElementById("vault-json-file");
+        if (!DBService.hasVaultSaved() || (fileInput.files && fileInput.files.length > 0)) {
+          const f = fileInput.files[0];
+          if (!f) throw new Error("Selecciona un archivo .json válido.");
+          await DBService.saveEncryptedCredentials(await f.text(), pin);
+        } else {
+          await DBService.unlockVaultWithPin(pin);
+        }
+        if (remember) {
+          DBService.setSavedPin(pin);
+        } else {
+          DBService.setSavedPin(null);
+        }
+        updateVaultPill();
+        document.getElementById("vault-modal").classList.add("hidden");
+        fetchExistingFromSheet(false);
+      } catch (err) { showNotification(err.message, "error"); }
+    });
+
+    function normalizeHeaderKey(h) {
+      return String(h || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toUpperCase();
+    }
+
+    function buildConsolidatedMatrixFromArrays(rawRows) {
+      if (!rawRows || rawRows.length < 2) return [];
+      const headers = rawRows[0].map(normalizeHeaderKey);
+      const findCol = (...candidates) => {
+        for (const c of candidates) {
+          const idx = headers.indexOf(c);
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      };
+
+      const idxRef = findCol("REFERENCIA");
+      const idxMov = findCol("TIPO MOV.", "TIPO MOV");
+      const idxTrip = findCol("SHIPMENT", "VIAJE", "EMBARQUE");
+      let idxLpn = findCol("LPN", "PALLET", "LPN_ETIQUETA");
+      let idxSku = findCol("SKU", "MATERIAL");
+      let idxDesc = findCol("DESCRIPCION", "DESC");
+      let idxQty = findCol("CAJAS", "CANTIDAD", "QTY", "CAJAS_ESPERADAS");
+      let idxUser = findCol("USUARIO", "AYUDANTE", "OPERADOR");
+
+      // Respaldo posicional estilo v1 para logs WMS Izel (si el encabezado vino partido o con otra codificación)
+      const isPositionalWms = idxTrip === -1 && rawRows.some(r => r && r.length >= 30 && String(r[27] || "").toUpperCase().includes("RECOLECCION PICK:"));
+      const effectiveRef = idxRef !== -1 ? idxRef : (isPositionalWms ? 27 : -1);
+      const effectiveMov = idxMov !== -1 ? idxMov : (isPositionalWms ? 26 : -1);
+      if (isPositionalWms) {
+        if (idxLpn === -1) idxLpn = 2;
+        if (idxSku === -1) idxSku = 8;
+        if (idxQty === -1) idxQty = 21;
+        if (idxUser === -1) idxUser = 29;
+        if (idxDesc === -1) idxDesc = 34;
+      }
+
+      const isWmsLog = effectiveRef !== -1;
+      const consolidated = new Map();
+
+      for (let i = 1; i < rawRows.length; i++) {
+        const row = rawRows[i];
+        if (!row || row.length < 3) continue;
+
+        let trip = "";
+        if (isWmsLog) {
+          if (effectiveMov !== -1) {
+            const movType = String(row[effectiveMov] || "").trim().toUpperCase();
+            if (movType && movType !== "IN") continue;
+          }
+          const refVal = String(row[effectiveRef] || "").trim();
+          if (refVal.toUpperCase().includes("REUBICACION")) continue;
+          const match = refVal.match(/^RECOLECCION\s*PICK\s*:\s*([A-Za-z0-9]+)/i);
+          if (!match) continue;
+          trip = match[1].trim();
+        } else if (idxTrip !== -1) {
+          trip = String(row[idxTrip] || "").trim();
+        }
+
+        const lpn = idxLpn !== -1 ? String(row[idxLpn] || "").trim() : "";
+        if (!lpn || lpn.toUpperCase() === "LPN" || lpn.length < 4) continue;
+        const sku = idxSku !== -1 ? String(row[idxSku] || "").trim() : "";
+        const desc = idxDesc !== -1 ? String(row[idxDesc] || "").trim() : "";
+        const operator = idxUser !== -1 ? String(row[idxUser] || "").trim() : "";
+        const boxes = idxQty !== -1 ? parseQuantity(row[idxQty]) : 0;
+
+        if (!trip || !sku || boxes <= 0) continue;
+
+        const idUnico = `${trip}_${lpn}_${sku}`;
+        const existing = consolidated.get(idUnico);
+        if (existing) {
+          existing.boxes += boxes;
+          if (!existing.desc && desc) existing.desc = desc;
+          if (!existing.operator && operator) existing.operator = operator;
+        } else {
+          consolidated.set(idUnico, { idUnico, trip, lpn, sku, desc, operator, boxes });
+        }
+      }
+
+      const nowStr = formatAuditDateTime();
+      const shift = getCurrentShift();
+      const auditor = inputAuditorName.value.trim().toUpperCase() || "MARTIN";
+      const matrix = [];
+
+      consolidated.forEach(item => {
+        matrix.push([
+          item.idUnico, shift, nowStr, item.trip, item.lpn, item.sku,
+          item.desc, "", item.operator, item.boxes, 0, item.boxes,
+          "", "PENDIENTE", "", "Sin incidencias", auditor, "", ""
+        ]);
+      });
+      return matrix;
+    }
+
+    async function handleParsedRowsUpload(rawRows) {
+      const matrix = buildConsolidatedMatrixFromArrays(rawRows);
+      if (matrix.length === 0) {
+        showNotification("No se encontraron partidas válidas (ej. RECOLECCION PICK + IN) en el archivo.", "error");
+        return;
+      }
+
+      if (!DBService.isVaultUnlocked()) {
+        showNotification("Desbloquea la bóveda primero para subir datos a Sheets.", "error");
+        return;
+      }
+
+      const existingIds = await DBService.fetchExistingUniqueIds();
+      const newRows = matrix.filter(r => !existingIds.has(r[0]));
+      const skippedCount = matrix.length - newRows.length;
+
+      if (newRows.length === 0) {
+        showNotification(`Las ${matrix.length} partidas del archivo ya existían en Google Sheets.`, "info");
+        return;
+      }
+
+      await DBService.appendNewRows(newRows, 500);
+      const skippedMsg = skippedCount > 0 ? ` (${skippedCount} duplicadas omitidas)` : "";
+      showNotification(`${newRows.length} partidas nuevas cargadas a Google Sheets${skippedMsg}.`, "success");
+      await fetchExistingFromSheet(true);
+    }
+
+    const fileInput = document.getElementById("file-input");
+    document.getElementById("btn-upload-file-header").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const isCsvOrTxt = /\.(csv|txt)$/i.test(file.name);
+      showNotification(`Procesando ${file.name}...`, "info");
+
+      if (isCsvOrTxt) {
+        Papa.parse(file, {
+          header: false,
+          skipEmptyLines: "greedy",
+          encoding: "latin1",
+          complete: async (results) => {
+            try {
+              await handleParsedRowsUpload(results.data || []);
+            } catch (err) {
+              showNotification("Error procesando CSV: " + err.message, "error");
+            } finally {
+              fileInput.value = "";
+            }
+          },
+          error: (err) => {
+            showNotification("Error leyendo CSV: " + err.message, "error");
+            fileInput.value = "";
+          }
+        });
+      } else {
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+          try {
+            const data = new Uint8Array(evt.target.result);
+            const wb = XLSX.read(data, { type: "array" });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+            await handleParsedRowsUpload(rawRows);
+          } catch (err) {
+            showNotification("Error procesando Excel: " + err.message, "error");
+          } finally {
+            fileInput.value = "";
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const savedTheme = localStorage.getItem("traxion_selected_theme") || "traxion-slate";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      const themeSelector = document.getElementById("theme-selector");
+      if (themeSelector) themeSelector.value = savedTheme;
+
+      document.getElementById("current-shift-badge").textContent = getCurrentShift();
+      document.getElementById("vault-sheet-id").value = DBService.getSpreadsheetId();
+      renderAllViews();
+
+      const savedPin = DBService.getSavedPin();
+      if (DBService.hasVaultSaved() && savedPin) {
+        try {
+          await DBService.unlockVaultWithPin(savedPin);
+          updateVaultPill();
+          document.getElementById("vault-modal").classList.add("hidden");
+          fetchExistingFromSheet(true);
+          return;
+        } catch (e) {
+          DBService.setSavedPin(null);
+        }
+      }
+
+      updateVaultPill();
+      if (!DBService.hasVaultSaved()) {
+        document.getElementById("vault-json-upload-box").classList.remove("hidden");
+        document.getElementById("vault-modal").classList.remove("hidden");
+      } else {
+        document.getElementById("vault-modal").classList.remove("hidden");
+      }
+    });
+
+    // Auto-actualización periódica en segundo plano cada 5 segundos
+    setInterval(() => {
+      if (DBService.isVaultUnlocked() && document.visibilityState !== "hidden") {
+        fetchExistingFromSheet(true);
+      }
+    }, 5000);
+
+    // Refresco inmediato al regresar a la pestaña del navegador
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && DBService.isVaultUnlocked()) {
+        fetchExistingFromSheet(true);
+      }
+    });
+  </script>
+</body>
+</html>
