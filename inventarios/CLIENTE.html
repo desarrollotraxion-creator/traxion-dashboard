@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAXION | Monitor de Progreso — Inventario Dic 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', 'Calibri', Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: #F4F6F8;
+      color: #1D2939;
+      min-height: 100vh;
+    }
+
+    /* Header Oficial Institucional (#182237 + Línea #C0D838) */
+    .top-header {
+      background-color: #182237;
+      color: #FFFFFF;
+      border-bottom: 4px solid #C0D838;
+      padding: 16px 32px;
+    }
+
+    .header-inner {
+      width: 100%;
+      display: table;
+    }
+
+    .brand-block {
+      display: table-cell;
+      vertical-align: middle;
+    }
+
+    .traxion-logo {
+      display: inline-block;
+      vertical-align: middle;
+      padding-right: 20px;
+      margin-right: 20px;
+      border-right: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .traxion-logo .wordmark {
+      display: block;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #C0D838;
+      line-height: 1;
+    }
+
+    .traxion-logo .tagline {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    .title-block {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .title-block h1 {
+      font-size: 24px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+
+    .meta-row {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #D1D5DB;
+    }
+
+    .meta-item {
+      display: inline-block;
+      margin-right: 12px;
+      vertical-align: middle;
+    }
+
+    .sync-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background-color: #DCFCE7;
+      color: #037A48;
+      margin-right: 12px;
+      vertical-align: middle;
+    }
+
+    .sync-badge.error {
+      background-color: #FEE4E2;
+      color: #D92D20;
+    }
+
+    .header-actions {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .btn {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .btn-accent {
+      background-color: #C0D838;
+      color: #182237;
+      border-color: #C0D838;
+    }
+
+    /* Contenedor Principal (con margen seguro para overscan de TV 50") */
+    .main-container {
+      width: 100%;
+      padding: 22px 32px;
+    }
+
+    /* Tarjeta KPI Global */
+    .kpi-hero-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-top: 4px solid #C0D838;
+      border-radius: 12px;
+      padding: 22px 28px;
+      margin-bottom: 22px;
+      display: table;
+      width: 100%;
+    }
+
+    .kpi-hero-left {
+      display: table-cell;
+      vertical-align: middle;
+      width: 48%;
+    }
+
+    .icon-circle {
+      display: inline-block;
+      width: 58px;
+      height: 58px;
+      line-height: 58px;
+      text-align: center;
+      border-radius: 50%;
+      background-color: #182237;
+      color: #D0E934;
+      font-size: 26px;
+      font-weight: 800;
+      vertical-align: middle;
+      margin-right: 18px;
+    }
+
+    .kpi-hero-text {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .kpi-eyebrow {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #6B7280;
+      margin-bottom: 4px;
+    }
+
+    .kpi-main-number {
+      font-size: 44px;
+      font-weight: 800;
+      color: #1D2939;
+      line-height: 1.05;
+    }
+
+    .kpi-hero-right {
+      display: table-cell;
+      vertical-align: middle;
+      width: 52%;
+      padding-left: 24px;
+    }
+
+    .progress-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1D2939;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+
+    .progress-header-left { float: left; }
+    .progress-header-right { float: right; }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: #037A48;
+      border-radius: 9px;
+    }
+
+    /* Grid 2x2 compatible con Smart TV */
+    .cards-row {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      margin-bottom: 18px;
+    }
+
+    .cards-col {
+      display: table-cell;
+      vertical-align: top;
+      width: 50%;
+    }
+    .cards-col-left { padding-right: 10px; }
+    .cards-col-right { padding-left: 10px; }
+
+    .kpi-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 22px 26px;
+    }
+
+    .card-header {
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .card-header-left { float: left; }
+
+    .card-kpi-value {
+      float: right;
+      font-size: 38px;
+      font-weight: 800;
+      color: #1D2939;
+      line-height: 1;
+    }
+
+    .badge-bodega {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .badge-roja { background-color: #FEE4E2; color: #D92D20; }
+    .badge-naranja { background-color: #FEF3C7; color: #E07A00; }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #1D2939;
+    }
+
+    .mini-track {
+      width: 100%;
+      height: 11px;
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .mini-fill { height: 100%; border-radius: 6px; }
+    .fill-green { background-color: #037A48; }
+    .fill-blue { background-color: #0070C0; }
+
+    .status-table {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    .status-cell {
+      display: table-cell;
+      width: 33.33%;
+      padding: 0 5px;
+    }
+    .status-cell:first-child { padding-left: 0; }
+    .status-cell:last-child { padding-right: 0; }
+
+    .status-item {
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .st-comp { background-color: #DCFCE7; color: #037A48; }
+    .st-proc { background-color: #FEF3C7; color: #E07A00; }
+    .st-pend { background-color: #FEE4E2; color: #D92D20; }
+
+    .status-count {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1D2939;
+      line-height: 1.1;
+    }
+
+    /* Footer Institucional */
+    .footer-confidential {
+      background-color: #182237;
+      color: #D1D5DB;
+      border-top: 3px solid #C0D838;
+      padding: 12px 32px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    /* Modo TV 50" (?tv=1 o botón Modo TV 50") */
+    body.tv-mode .top-header { padding: 14px 40px; }
+    body.tv-mode .main-container { padding: 18px 40px; }
+    body.tv-mode .kpi-main-number { font-size: 50px; }
+    body.tv-mode .card-kpi-value { font-size: 42px; }
+    body.tv-mode .status-count { font-size: 32px; }
+
+    @media (max-width: 900px) {
+      .header-inner, .brand-block, .header-actions,
+      .kpi-hero-card, .kpi-hero-left, .kpi-hero-right,
+      .cards-row, .cards-col {
+        display: block;
+        width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+        text-align: left;
+      }
+      .header-actions { margin-top: 12px; }
+      .btn { margin: 4px 6px 0 0; }
+      .kpi-hero-right { margin-top: 16px; }
+      .cards-col-left { margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="traxion-logo">
+          <span class="wordmark">TRAXION</span>
+          <span class="tagline">VIDA EN MOVIMIENTO</span>
+        </div>
+        <div class="title-block">
+          <h1>Monitor de Progreso — Inventario Dic 2026</h1>
+          <div class="meta-row">
+            <span class="meta-item">Bodega Roja y Bodega Naranja</span>
+            <span class="sync-badge" id="sync-status">Conectando...</span>
+            <span class="meta-item" id="fecha-hora">--/--/---- --:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" onclick="sincronizarDesdeSheet()">Actualizar</button>
+        <button class="btn" onclick="toggleFullscreen()">Pantalla completa</button>
+        <button id="btnTv" class="btn btn-accent" onclick="toggleTvMode()">Modo TV 50"</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="kpi-hero-card">
+      <div class="kpi-hero-left">
+        <div class="icon-circle">&#10003;</div>
+        <div class="kpi-hero-text">
+          <div class="kpi-eyebrow">Avance Total — Ambas Bodegas</div>
+          <div class="kpi-main-number" id="total-ambas-pct">0%</div>
+        </div>
+      </div>
+      <div class="kpi-hero-right">
+        <div class="progress-header">
+          <span class="progress-header-left">Progreso Global Combinado</span>
+          <span class="progress-header-right" id="total-ambas-bar-label">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="total-ambas-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fila 1: Bodega Roja -->
+    <section class="cards-row">
+      <div class="cards-col cards-col-left">
+        <article class="kpi-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="badge-bodega badge-roja">Bodega Roja</span>
+              <h2 class="card-title">Conteo A</h2>
+            </div>
+            <div class="card-kpi-value" id="roja-a-pct">0%</div>
+          </div>
+          <div class="mini-track"><div class="mini-fill fill-green" id="roja-a-bar" style="width: 0%;"></div></div>
+          <div class="status-table">
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-comp">Completados</span><div class="status-count" id="roja-a-comp">0</div></div></div>
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-proc">En Proceso</span><div class="status-count" id="roja-a-proc">0</div></div></div>
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-pend">Pendientes</span><div class="status-count" id="roja-a-pend">0</div></div></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="cards-col cards-col-right">
+        <article class="kpi-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="badge-bodega badge-roja">Bodega Roja</span>
+              <h2 class="card-title">Conteo B</h2>
+            </div>
+            <div class="card-kpi-value" id="roja-b-pct">0%</div>
+          </div>
+          <div class="mini-track"><div class="mini-fill fill-blue" id="roja-b-bar" style="width: 0%;"></div></div>
+          <div class="status-table">
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-comp">Completados</span><div class="status-count" id="roja-b-comp">0</div></div></div>
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-proc">En Proceso</span><div class="status-count" id="roja-b-proc">0</div></div></div>
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-pend">Pendientes</span><div class="status-count" id="roja-b-pend">0</div></div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Fila 2: Bodega Naranja -->
+    <section class="cards-row">
+      <div class="cards-col cards-col-left">
+        <article class="kpi-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="badge-bodega badge-naranja">Bodega Naranja</span>
+              <h2 class="card-title">Conteo A</h2>
+            </div>
+            <div class="card-kpi-value" id="naranja-a-pct">0%</div>
+          </div>
+          <div class="mini-track"><div class="mini-fill fill-green" id="naranja-a-bar" style="width: 0%;"></div></div>
+          <div class="status-table">
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-comp">Completados</span><div class="status-count" id="naranja-a-comp">0</div></div></div>
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-proc">En Proceso</span><div class="status-count" id="naranja-a-proc">0</div></div></div>
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-pend">Pendientes</span><div class="status-count" id="naranja-a-pend">0</div></div></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="cards-col cards-col-right">
+        <article class="kpi-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="badge-bodega badge-naranja">Bodega Naranja</span>
+              <h2 class="card-title">Conteo B</h2>
+            </div>
+            <div class="card-kpi-value" id="naranja-b-pct">0%</div>
+          </div>
+          <div class="mini-track"><div class="mini-fill fill-blue" id="naranja-b-bar" style="width: 0%;"></div></div>
+          <div class="status-table">
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-comp">Completados</span><div class="status-count" id="naranja-b-comp">0</div></div></div>
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-proc">En Proceso</span><div class="status-count" id="naranja-b-proc">0</div></div></div>
+            <div class="status-cell"><div class="status-item"><span class="status-badge st-pend">Pendientes</span><div class="status-count" id="naranja-b-pend">0</div></div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-confidential">
+    Este documento contiene información propiedad de Traxion y Subsidiarias, considerada confidencial y para fines internos, su uso fuera de estas instancias está prohibido y será sancionado en apego al Código de Ética de la Compañía.
+  </footer>
+
+  <script>
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWNHplNYrj2RK0AhPg8JjbdJMD89P-pmNnEglgMS0YFwzgSWmylX9RjQfL2lUxZw/exec";
+    var INTERVALO_MS = 30000;
+    var CARD_IDS = ["roja-a", "roja-b", "naranja-a", "naranja-b"];
+
+    var estadoActual = {
+      "roja-a":    { completados: 0, proceso: 0, pendientes: 0 },
+      "roja-b":    { completados: 0, proceso: 0, pendientes: 0 },
+      "naranja-a": { completados: 0, proceso: 0, pendientes: 0 },
+      "naranja-b": { completados: 0, proceso: 0, pendientes: 0 }
+    };
+
+    function setSyncBadge(texto, esError) {
+      var badge = document.getElementById("sync-status");
+      badge.innerHTML = texto;
+      badge.className = esError ? "sync-badge error" : "sync-badge";
+    }
+
+    function actualizarFechaHora() {
+      var ahora = new Date();
+      document.getElementById("fecha-hora").innerHTML = ahora.toLocaleString();
+    }
+
+    function renderizarDashboard() {
+      var sumaPct = 0;
+      for (var i = 0; i < CARD_IDS.length; i++) {
+        var id = CARD_IDS[i];
+        var d = estadoActual[id];
+        var comp = Math.max(0, Number(d.completados) || 0);
+        var proc = Math.max(0, Number(d.proceso) || 0);
+        var pend = Math.max(0, Number(d.pendientes) || 0);
+        var total = comp + proc + pend;
+        var pct = total > 0 ? Math.round((comp / total) * 100) : 0;
+
+        sumaPct += pct;
+
+        document.getElementById(id + "-pct").innerHTML = pct + "%";
+        document.getElementById(id + "-bar").style.width = pct + "%";
+        document.getElementById(id + "-comp").innerHTML = comp;
+        document.getElementById(id + "-proc").innerHTML = proc;
+        document.getElementById(id + "-pend").innerHTML = pend;
+      }
+
+      var totalGlobal = Math.round(sumaPct / CARD_IDS.length);
+      document.getElementById("total-ambas-pct").innerHTML = totalGlobal + "%";
+      document.getElementById("total-ambas-bar-label").innerHTML = totalGlobal + "%";
+      document.getElementById("total-ambas-bar").style.width = totalGlobal + "%";
+    }
+
+    function sincronizarDesdeSheet() {
+      setSyncBadge("Sincronizando...", false);
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", APPS_SCRIPT_URL + "?t=" + new Date().getTime(), true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              var payload = JSON.parse(xhr.responseText);
+              if (payload.roja) {
+                if (payload.roja.conteoA) estadoActual["roja-a"] = payload.roja.conteoA;
+                if (payload.roja.conteoB) estadoActual["roja-b"] = payload.roja.conteoB;
+              }
+              if (payload.naranja) {
+                if (payload.naranja.conteoA) estadoActual["naranja-a"] = payload.naranja.conteoA;
+                if (payload.naranja.conteoB) estadoActual["naranja-b"] = payload.naranja.conteoB;
+              }
+              renderizarDashboard();
+              actualizarFechaHora();
+              setSyncBadge("En Línea · 30s", false);
+            } catch (e) {
+              actualizarFechaHora();
+              setSyncBadge("Error de Datos", true);
+            }
+          } else {
+            actualizarFechaHora();
+            setSyncBadge("Error de Conexión", true);
+          }
+        }
+      };
+      xhr.onerror = function () {
+        actualizarFechaHora();
+        setSyncBadge("Error de Conexión", true);
+      };
+      xhr.send();
+    }
+
+    function toggleFullscreen() {
+      var docEl = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (docEl.requestFullscreen) docEl.requestFullscreen();
+        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function toggleTvMode() {
+      var hasTv = document.body.className.indexOf("tv-mode") !== -1;
+      if (hasTv) {
+        document.body.className = document.body.className.replace(/\btv-mode\b/g, "");
+        document.getElementById("btnTv").innerHTML = 'Modo TV 50"';
+      } else {
+        document.body.className = (document.body.className + " tv-mode").replace(/^\s+/, "");
+        document.getElementById("btnTv").innerHTML = "Salir Modo TV";
+      }
+    }
+
+    if (window.location.search.indexOf("tv=1") !== -1) {
+      toggleTvMode();
+    }
+
+    renderizarDashboard();
+    sincronizarDesdeSheet();
+    setInterval(sincronizarDesdeSheet, INTERVALO_MS);
+  </script>
+</body>
+</html>

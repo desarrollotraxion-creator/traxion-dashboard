@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAXION | Monitor de Progreso — Inventario Dic 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', 'Calibri', Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: #F4F6F8;
+      color: #1D2939;
+      min-height: 100vh;
+    }
+
+    /* Header Oficial Institucional (#182237 + Línea #C0D838) */
+    .top-header {
+      background-color: #182237;
+      color: #FFFFFF;
+      border-bottom: 4px solid #C0D838;
+      padding: 16px 28px;
+    }
+
+    .header-inner {
+      width: 100%;
+      display: table;
+    }
+
+    .brand-block {
+      display: table-cell;
+      vertical-align: middle;
+    }
+
+    .traxion-logo {
+      display: inline-block;
+      vertical-align: middle;
+      padding-right: 20px;
+      margin-right: 20px;
+      border-right: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .traxion-logo .wordmark {
+      display: block;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #C0D838;
+      line-height: 1;
+    }
+
+    .traxion-logo .tagline {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    .title-block {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .title-block h1 {
+      font-size: 22px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+
+    .meta-row {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #D1D5DB;
+    }
+
+    .meta-item {
+      display: inline-block;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    .sync-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background-color: #DCFCE7;
+      color: #037A48;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    .sync-badge.error {
+      background-color: #FEE4E2;
+      color: #D92D20;
+    }
+
+    .header-actions {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .btn {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .btn-accent {
+      background-color: #C0D838;
+      color: #182237;
+      border-color: #C0D838;
+    }
+
+    .btn-reset {
+      background-color: transparent;
+      color: #FCA5A5;
+      border: 1px solid #D92D20;
+    }
+
+    /* Contenedor Principal */
+    .main-container {
+      width: 100%;
+      padding: 20px 28px 28px 28px;
+    }
+
+    .demo-banner {
+      display: none;
+      background-color: #E0F2FE;
+      border: 1px solid #BAE6FD;
+      color: #182237;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* Tarjeta Hero Principal */
+    .kpi-hero-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-top: 4px solid #C0D838;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      display: table;
+      width: 100%;
+    }
+
+    .kpi-hero-left {
+      display: table-cell;
+      vertical-align: middle;
+      width: 30%;
+    }
+
+    .icon-circle {
+      display: inline-block;
+      width: 52px;
+      height: 52px;
+      line-height: 52px;
+      text-align: center;
+      border-radius: 50%;
+      background-color: #182237;
+      color: #D0E934;
+      font-size: 22px;
+      font-weight: 800;
+      vertical-align: middle;
+      margin-right: 14px;
+    }
+
+    .kpi-hero-text {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .kpi-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #6B7280;
+      margin-bottom: 4px;
+    }
+
+    .kpi-main-number {
+      font-size: 38px;
+      font-weight: 800;
+      color: #1D2939;
+      line-height: 1.05;
+    }
+
+    .kpi-hero-stats {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+      width: 42%;
+    }
+
+    .hero-stat-pill {
+      display: inline-block;
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 10px 14px;
+      min-width: 105px;
+      margin: 4px;
+      text-align: left;
+    }
+
+    .hero-stat-pill span {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #6B7280;
+    }
+
+    .hero-stat-pill strong {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .kpi-hero-right {
+      display: table-cell;
+      vertical-align: middle;
+      width: 28%;
+      padding-left: 16px;
+    }
+
+    .progress-header {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1D2939;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+
+    .progress-header-left { float: left; }
+    .progress-header-right { float: right; }
+
+    .progress-track {
+      width: 100%;
+      height: 16px;
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: #037A48;
+      border-radius: 8px;
+    }
+
+    /* Grid de Bodegas (2 columnas compatibles con navegadores antiguos) */
+    .cards-row {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      margin-bottom: 18px;
+    }
+
+    .cards-col {
+      display: table-cell;
+      vertical-align: top;
+      width: 50%;
+    }
+    .cards-col-left { padding-right: 9px; }
+    .cards-col-right { padding-left: 9px; }
+
+    .kpi-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .card-header-left {
+      float: left;
+    }
+
+    .card-kpi-value {
+      float: right;
+      font-size: 32px;
+      font-weight: 800;
+      color: #1D2939;
+      line-height: 1;
+    }
+
+    .badge-bodega {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .badge-roja { background-color: #FEE4E2; color: #D92D20; }
+    .badge-naranja { background-color: #FEF3C7; color: #E07A00; }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #1D2939;
+    }
+
+    .count-block {
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid #E5E7EB;
+    }
+    .count-block.first {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
+    }
+
+    .count-block-head {
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1D2939;
+      margin-bottom: 6px;
+    }
+    .count-name { float: left; }
+    .count-pct { float: right; }
+
+    .mini-track {
+      width: 100%;
+      height: 10px;
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .mini-fill { height: 100%; border-radius: 6px; }
+    .fill-green { background-color: #037A48; }
+    .fill-blue { background-color: #0070C0; }
+
+    .status-table {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    .status-cell {
+      display: table-cell;
+      width: 33.33%;
+      padding: 0 4px;
+    }
+    .status-cell:first-child { padding-left: 0; }
+    .status-cell:last-child { padding-right: 0; }
+
+    .status-item {
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .st-comp { background-color: #DCFCE7; color: #037A48; }
+    .st-proc { background-color: #FEF3C7; color: #E07A00; }
+    .st-pend { background-color: #FEE4E2; color: #D92D20; }
+
+    .status-count {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1D2939;
+      line-height: 1.1;
+    }
+
+    /* Sección Inferior */
+    .main-split {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    .split-left {
+      display: table-cell;
+      vertical-align: top;
+      width: 68%;
+      padding-right: 9px;
+    }
+
+    .split-right {
+      display: table-cell;
+      vertical-align: top;
+      width: 32%;
+      padding-left: 9px;
+    }
+
+    .filters {
+      float: right;
+    }
+
+    select, input[type="search"] {
+      background-color: #F4F6F8;
+      color: #1D2939;
+      border: 1px solid #E5E7EB;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    .loc-grid {
+      font-size: 0;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .loc-card {
+      display: inline-block;
+      vertical-align: top;
+      width: 155px;
+      margin: 0 8px 8px 0;
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .loc-top {
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .loc-name {
+      float: left;
+      width: 90px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1D2939;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .loc-tag {
+      float: right;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    .pills-row {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    .pill-cell {
+      display: table-cell;
+      width: 33.33%;
+      padding: 0 2px;
+    }
+
+    .pill {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 2px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .st-PENDIENTE { background-color: #FFFFFF; color: #6B7280; border: 1px solid #E5E7EB; }
+    .st-PROCESO { background-color: #FEF3C7; color: #E07A00; }
+    .st-TERMINADO { background-color: #DCFCE7; color: #037A48; }
+
+    .feed-list {
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      background-color: #F4F6F8;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      overflow: hidden;
+    }
+
+    .feed-left { float: left; }
+    .feed-right { float: right; font-weight: 700; }
+    .feed-meta { color: #6B7280; font-size: 11px; margin-top: 2px; }
+    .empty-msg { color: #6B7280; font-size: 12px; padding: 12px 0; text-align: center; }
+
+    /* Footer Institucional */
+    .footer-confidential {
+      background-color: #182237;
+      color: #D1D5DB;
+      border-top: 3px solid #C0D838;
+      padding: 12px 24px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    /* Modo TV 50" */
+    body.tv-mode .btn-reset,
+    body.tv-mode .filters { display: none; }
+    body.tv-mode .top-header { padding: 14px 36px; }
+    body.tv-mode .main-container { padding: 16px 36px; }
+    body.tv-mode .kpi-main-number { font-size: 44px; }
+    body.tv-mode .hero-stat-pill strong { font-size: 28px; }
+    body.tv-mode .card-kpi-value { font-size: 36px; }
+    body.tv-mode .status-count { font-size: 24px; }
+    body.tv-mode .loc-grid { max-height: none; overflow: visible; }
+    body.tv-mode .loc-card { width: 126px; padding: 6px; margin: 0 6px 6px 0; }
+    body.tv-mode .loc-name { width: 68px; font-size: 10px; }
+
+    @media (max-width: 960px) {
+      .header-inner, .brand-block, .header-actions,
+      .kpi-hero-card, .kpi-hero-left, .kpi-hero-stats, .kpi-hero-right,
+      .cards-row, .cards-col, .main-split, .split-left, .split-right {
+        display: block;
+        width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+        text-align: left;
+      }
+      .header-actions { margin-top: 12px; }
+      .btn { margin: 4px 6px 0 0; }
+      .kpi-hero-stats, .kpi-hero-right { margin-top: 14px; }
+      .filters { float: none; margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="traxion-logo">
+          <span class="wordmark">TRAXION</span>
+          <span class="tagline">VIDA EN MOVIMIENTO</span>
+        </div>
+        <div class="title-block">
+          <h1>Monitor de Progreso — Inventario Dic 2026</h1>
+          <div class="meta-row">
+            <span class="meta-item">Bodega Roja y Bodega Naranja</span>
+            <span class="sync-badge" id="sync-status">Conectando...</span>
+            <span class="meta-item" id="fecha-hora">--/--/---- --:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" onclick="fetchData()">Actualizar (<span id="countdown">15</span>s)</button>
+        <button class="btn" onclick="toggleFullscreen()">Pantalla completa</button>
+        <button id="btnTv" class="btn btn-accent" onclick="toggleTvMode()">Modo TV 50"</button>
+        <button id="btnReset" class="btn btn-reset" onclick="confirmReset()">Reiniciar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div id="demoBanner" class="demo-banner">
+      <strong>Modo Vista Previa Local:</strong> Mostrando datos de referencia. Verifica la conexión con Apps Script.
+    </div>
+
+    <section class="kpi-hero-card">
+      <div class="kpi-hero-left">
+        <div class="icon-circle">&#10003;</div>
+        <div class="kpi-hero-text">
+          <div class="kpi-eyebrow">Avance Total — Ambas Bodegas</div>
+          <div class="kpi-main-number" id="kpiPct">0%</div>
+        </div>
+      </div>
+
+      <div class="kpi-hero-stats">
+        <div class="hero-stat-pill">
+          <span>Terminados</span>
+          <strong style="color: #037A48" id="kpiDone">0</strong>
+        </div>
+        <div class="hero-stat-pill">
+          <span>En Proceso</span>
+          <strong style="color: #E07A00" id="kpiProc">0</strong>
+        </div>
+        <div class="hero-stat-pill">
+          <span>Pendientes</span>
+          <strong style="color: #D92D20" id="kpiPend">0</strong>
+        </div>
+        <div class="hero-stat-pill">
+          <span>Tiempo Prom.</span>
+          <strong style="color: #0070C0" id="kpiTime">0.0 min</strong>
+        </div>
+      </div>
+
+      <div class="kpi-hero-right">
+        <div class="progress-header">
+          <span class="progress-header-left">Progreso Global Combinado</span>
+          <span class="progress-header-right" id="kpiBarLabel">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="kpiBar" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards-row" id="boardsGrid"></section>
+
+    <section class="main-split">
+      <div class="split-left">
+        <article class="kpi-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <h2 class="card-title">Mapa de Ubicaciones (<span id="locCount">0</span>)</h2>
+            </div>
+            <div class="filters">
+              <select id="filterBoard" onchange="renderLocations()">
+                <option value="ALL">Todas las bodegas</option>
+                <option value="NARANJA">Bodega Naranja</option>
+                <option value="ROJA">Bodega Roja</option>
+              </select>
+              <select id="filterStatus" onchange="renderLocations()">
+                <option value="ALL">Todos los estatus</option>
+                <option value="PROCESO">En Proceso</option>
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="TERMINADO">Todo Terminado</option>
+              </select>
+              <input type="search" id="searchLoc" placeholder="Buscar ubicación..." onkeyup="renderLocations()" />
+            </div>
+          </div>
+          <div class="loc-grid" id="locGrid"></div>
+        </article>
+      </div>
+
+      <div class="split-right">
+        <article class="kpi-card">
+          <div class="card-header">
+            <h2 class="card-title">En Proceso Ahora</h2>
+          </div>
+          <div class="feed-list" id="inProgressList"></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="card-header">
+            <h2 class="card-title">Últimos Movimientos</h2>
+          </div>
+          <div class="feed-list" id="logsList"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-confidential">
+    Este documento contiene información propiedad de Traxion y Subsidiarias, considerada confidencial y para fines internos, su uso fuera de estas instancias está prohibido y será sancionado en apego al Código de Ética de la Compañía.
+  </footer>
+
+  <script>
+    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyWNHplNYrj2RK0AhPg8JjbdJMD89P-pmNnEglgMS0YFwzgSWmylX9RjQfL2lUxZw/exec';
+    var currentData = null;
+    var secondsLeft = 15;
+
+    function setSyncBadge(texto, esError) {
+      var badge = document.getElementById('sync-status');
+      badge.innerHTML = texto;
+      if (esError) {
+        badge.className = 'sync-badge error';
+      } else {
+        badge.className = 'sync-badge';
+      }
+    }
+
+    function buildDemoData() {
+      return {
+        updatedAt: new Date().toLocaleString(),
+        kpis: { totalLocations: 86, totalCounts: 258, pendiente: 258, proceso: 0, terminado: 0, progressPct: 0, avgMinutes: 0, totalLogs: 0 },
+        boards: {
+          'ROJA': {
+            name: 'ROJA', locationsCount: 66,
+            counts: {
+              'CONTEO A': { total: 66, PENDIENTE: 66, PROCESO: 0, TERMINADO: 0 },
+              'CONTEO B': { total: 66, PENDIENTE: 66, PROCESO: 0, TERMINADO: 0 },
+              '3ER CONTEO': { total: 66, PENDIENTE: 66, PROCESO: 0, TERMINADO: 0 }
+            }
+          },
+          'NARANJA': {
+            name: 'NARANJA', locationsCount: 20,
+            counts: {
+              'CONTEO A': { total: 20, PENDIENTE: 20, PROCESO: 0, TERMINADO: 0 },
+              'CONTEO B': { total: 20, PENDIENTE: 20, PROCESO: 0, TERMINADO: 0 },
+              '3ER CONTEO': { total: 20, PENDIENTE: 20, PROCESO: 0, TERMINADO: 0 }
+            }
+          }
+        },
+        locations: [],
+        inProgress: [],
+        recentLogs: []
+      };
+    }
+
+    function toBucket(src) {
+      src = src || {};
+      var fin = Number(src.completados || 0);
+      var proc = Number(src.proceso || 0);
+      var pend = Number(src.pendientes || 0);
+      return { total: fin + proc + pend, PENDIENTE: pend, PROCESO: proc, TERMINADO: fin };
+    }
+
+    function adaptSummaryPayload(json) {
+      var naranjaObj = json.naranja || {};
+      var rojaObj = json.roja || {};
+      var naranjaA = toBucket(naranjaObj.conteoA);
+      var naranjaB = toBucket(naranjaObj.conteoB);
+      var rojaA = toBucket(rojaObj.conteoA);
+      var rojaB = toBucket(rojaObj.conteoB);
+
+      var totalCounts = naranjaA.total + naranjaB.total + rojaA.total + rojaB.total;
+      var terminado = naranjaA.TERMINADO + naranjaB.TERMINADO + rojaA.TERMINADO + rojaB.TERMINADO;
+      var proceso = naranjaA.PROCESO + naranjaB.PROCESO + rojaA.PROCESO + rojaB.PROCESO;
+      var pendiente = naranjaA.PENDIENTE + naranjaB.PENDIENTE + rojaA.PENDIENTE + rojaB.PENDIENTE;
+
+      return {
+        updatedAt: json.actualizado ? new Date(json.actualizado).toLocaleString() : new Date().toLocaleString(),
+        kpis: {
+          totalLocations: naranjaA.total + rojaA.total,
+          totalCounts: totalCounts,
+          pendiente: pendiente,
+          proceso: proceso,
+          terminado: terminado,
+          progressPct: totalCounts > 0 ? Math.round((terminado / totalCounts) * 1000) / 10 : 0,
+          avgMinutes: 0,
+          totalLogs: 0
+        },
+        boards: {
+          'ROJA': {
+            name: 'ROJA',
+            locationsCount: rojaA.total,
+            counts: { 'CONTEO A': rojaA, 'CONTEO B': rojaB }
+          },
+          'NARANJA': {
+            name: 'NARANJA',
+            locationsCount: naranjaA.total,
+            counts: { 'CONTEO A': naranjaA, 'CONTEO B': naranjaB }
+          }
+        },
+        locations: [],
+        inProgress: [],
+        recentLogs: []
+      };
+    }
+
+    function httpGetJson(url, onSuccess, onError) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              var parsed = JSON.parse(xhr.responseText);
+              onSuccess(parsed);
+            } catch (e) {
+              onError('JSON inválido');
+            }
+          } else {
+            onError('HTTP ' + xhr.status);
+          }
+        }
+      };
+      xhr.onerror = function () {
+        onError('Sin red');
+      };
+      xhr.send();
+    }
+
+    function fetchData() {
+      secondsLeft = 15;
+      setSyncBadge('Sincronizando...', false);
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function (data) {
+            setSyncBadge('En Línea · 15s', false);
+            renderAll(data);
+          })
+          .withFailureHandler(function (err) {
+            setSyncBadge('Error de Conexión', true);
+            document.getElementById('fecha-hora').innerHTML = 'Error: ' + err.message;
+          })
+          .getMonitorData();
+        return;
+      }
+
+      httpGetJson(
+        APPS_SCRIPT_URL + '?full=1&t=' + new Date().getTime(),
+        function (json) {
+          document.getElementById('demoBanner').style.display = 'none';
+          setSyncBadge('En Línea · 15s', false);
+          if (json && json.kpis && json.boards) {
+            renderAll(json);
+          } else {
+            renderAll(adaptSummaryPayload(json));
+          }
+        },
+        function (errMsg) {
+          setSyncBadge('Error de Conexión', true);
+          var banner = document.getElementById('demoBanner');
+          banner.style.display = 'block';
+          banner.innerHTML = '<strong>Sin conexión (' + errMsg + '):</strong> Mostrando vista previa local.';
+          renderAll(buildDemoData());
+        }
+      );
+    }
+
+    function renderAll(data) {
+      currentData = data;
+      document.getElementById('fecha-hora').innerHTML = data.updatedAt;
+      document.getElementById('kpiPct').innerHTML = data.kpis.progressPct + '%';
+      document.getElementById('kpiBarLabel').innerHTML = data.kpis.progressPct + '%';
+      document.getElementById('kpiBar').style.width = data.kpis.progressPct + '%';
+      document.getElementById('kpiDone').innerHTML = data.kpis.terminado;
+      document.getElementById('kpiProc').innerHTML = data.kpis.proceso;
+      document.getElementById('kpiPend').innerHTML = data.kpis.pendiente;
+      document.getElementById('kpiTime').innerHTML = data.kpis.avgMinutes + ' min';
+
+      renderBoards(data.boards);
+      renderLocations();
+      renderFeeds(data.inProgress, data.recentLogs);
+    }
+
+    function renderBoards(boards) {
+      var container = document.getElementById('boardsGrid');
+      var keys = Object.keys(boards);
+      var html = '';
+
+      for (var k = 0; k < keys.length; k++) {
+        var key = keys[k];
+        var b = boards[key];
+        var isRoja = key.toUpperCase().indexOf('ROJA') !== -1;
+        var badgeClass = isRoja ? 'badge-roja' : 'badge-naranja';
+        var badgeLabel = isRoja ? 'Bodega Roja' : 'Bodega Naranja';
+        var colClass = k === 0 ? 'cards-col cards-col-left' : 'cards-col cards-col-right';
+
+        var totalB = 0;
+        var doneB = 0;
+        var blocksHtml = '';
+        var cNames = Object.keys(b.counts);
+
+        for (var j = 0; j < cNames.length; j++) {
+          var cName = cNames[j];
+          var c = b.counts[cName];
+          totalB += c.total;
+          doneB += c.TERMINADO;
+          var pct = c.total ? Math.round((c.TERMINADO / c.total) * 100) : 0;
+          var fillClass = (j % 2 === 0) ? 'fill-green' : 'fill-blue';
+          var blockClass = (j === 0) ? 'count-block first' : 'count-block';
+
+          blocksHtml +=
+            '<div class="' + blockClass + '">' +
+              '<div class="count-block-head">' +
+                '<span class="count-name">' + cName + '</span>' +
+                '<span class="count-pct">' + pct + '%</span>' +
+              '</div>' +
+              '<div class="mini-track"><div class="mini-fill ' + fillClass + '" style="width:' + pct + '%;"></div></div>' +
+              '<div class="status-table">' +
+                '<div class="status-cell"><div class="status-item"><span class="status-badge st-comp">Completados</span><div class="status-count">' + c.TERMINADO + '</div></div></div>' +
+                '<div class="status-cell"><div class="status-item"><span class="status-badge st-proc">En Proceso</span><div class="status-count">' + c.PROCESO + '</div></div></div>' +
+                '<div class="status-cell"><div class="status-item"><span class="status-badge st-pend">Pendientes</span><div class="status-count">' + c.PENDIENTE + '</div></div></div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        var pctBoard = totalB > 0 ? Math.round((doneB / totalB) * 100) : 0;
+
+        html +=
+          '<div class="' + colClass + '">' +
+            '<article class="kpi-card">' +
+              '<div class="card-header">' +
+                '<div class="card-header-left">' +
+                  '<span class="badge-bodega ' + badgeClass + '">' + badgeLabel + '</span>' +
+                  '<h2 class="card-title">' + b.locationsCount + ' Ubicaciones</h2>' +
+                '</div>' +
+                '<div class="card-kpi-value">' + pctBoard + '%</div>' +
+              '</div>' +
+              blocksHtml +
+            '</article>' +
+          '</div>';
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderLocations() {
+      if (!currentData) return;
+      var bFilter = document.getElementById('filterBoard').value;
+      var sFilter = document.getElementById('filterStatus').value;
+      var q = document.getElementById('searchLoc').value.replace(/^\s+|\s+$/g, '').toUpperCase();
+
+      var filtered = [];
+      for (var i = 0; i < currentData.locations.length; i++) {
+        var loc = currentData.locations[i];
+        var normBoard = loc.board.indexOf('NARANJA') !== -1 ? 'NARANJA' : loc.board;
+        if (bFilter !== 'ALL' && normBoard !== bFilter) continue;
+        if (q && loc.name.toUpperCase().indexOf(q) === -1) continue;
+        if (sFilter === 'PROCESO' && loc.statusA !== 'PROCESO' && loc.statusB !== 'PROCESO' && loc.status3 !== 'PROCESO') continue;
+        if (sFilter === 'PENDIENTE' && loc.statusA !== 'PENDIENTE' && loc.statusB !== 'PENDIENTE' && loc.status3 !== 'PENDIENTE') continue;
+        if (sFilter === 'TERMINADO' && (loc.statusA !== 'TERMINADO' || loc.statusB !== 'TERMINADO' || loc.status3 !== 'TERMINADO')) continue;
+        filtered.push(loc);
+      }
+
+      document.getElementById('locCount').innerHTML = filtered.length;
+      var grid = document.getElementById('locGrid');
+
+      if (currentData.locations.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">Actualiza Code.gs en Apps Script (Nueva versión) para ver las 86 ubicaciones.</div>';
+        return;
+      }
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">No hay ubicaciones que coincidan con el filtro.</div>';
+        return;
+      }
+
+      var html = '';
+      for (var j = 0; j < filtered.length; j++) {
+        var item = filtered[j];
+        var isRoja = item.board.indexOf('ROJA') !== -1;
+        var bClass = isRoja ? 'badge-roja' : 'badge-naranja';
+        var bLabel = isRoja ? 'ROJA' : 'NAR';
+        html +=
+          '<div class="loc-card">' +
+            '<div class="loc-top">' +
+              '<div class="loc-name" title="' + item.name + '">' + item.name + '</div>' +
+              '<span class="loc-tag ' + bClass + '">' + bLabel + '</span>' +
+            '</div>' +
+            '<div class="pills-row">' +
+              '<div class="pill-cell"><div class="pill st-' + item.statusA + '">A</div></div>' +
+              '<div class="pill-cell"><div class="pill st-' + item.statusB + '">B</div></div>' +
+              '<div class="pill-cell"><div class="pill st-' + item.status3 + '">3°</div></div>' +
+            '</div>' +
+          '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderFeeds(inProgress, logs) {
+      var ipEl = document.getElementById('inProgressList');
+      if (!inProgress || inProgress.length === 0) {
+        ipEl.innerHTML = '<div class="empty-msg">Sin conteos en proceso actualmente.</div>';
+      } else {
+        var ipHtml = '';
+        for (var i = 0; i < inProgress.length; i++) {
+          var item = inProgress[i];
+          ipHtml +=
+            '<div class="feed-item">' +
+              '<div class="feed-left"><strong>' + item.location + '</strong><div class="feed-meta">' + item.board + ' · ' + item.count + '</div></div>' +
+              '<div class="feed-right" style="color:#E07A00;">' + item.startedAt + '</div>' +
+            '</div>';
+        }
+        ipEl.innerHTML = ipHtml;
+      }
+
+      var logEl = document.getElementById('logsList');
+      if (!logs || logs.length === 0) {
+        logEl.innerHTML = '<div class="empty-msg">Sin movimientos registrados aún.</div>';
+      } else {
+        var lHtml = '';
+        for (var j = 0; j < logs.length; j++) {
+          var log = logs[j];
+          lHtml +=
+            '<div class="feed-item">' +
+              '<div class="feed-left"><strong>' + log.location + '</strong> &rarr; <span style="color:#037A48;font-weight:700;">' + log.newStatus + '</span><div class="feed-meta">' + log.board + ' · ' + log.count + '</div></div>' +
+              '<div class="feed-right feed-meta">' + log.timestamp + '</div>' +
+            '</div>';
+        }
+        logEl.innerHTML = lHtml;
+      }
+    }
+
+    function confirmReset() {
+      var code = window.prompt(
+        '¿Seguro que deseas reiniciar TODO el inventario?\n\n' +
+        'Esto pondrá NARANJA y ROJA en PENDIENTE, limpiará los IDs y vaciará BD_TIEMPOS y LOG_MOVIMIENTOS.\n\n' +
+        'Escribe REINICIAR para confirmar:'
+      );
+      if (code === null) return;
+      if (code.replace(/^\s+|\s+$/g, '').toUpperCase() !== 'REINICIAR') {
+        alert('Confirmación incorrecta.');
+        return;
+      }
+
+      var btn = document.getElementById('btnReset');
+      btn.disabled = true;
+      btn.innerHTML = 'Reiniciando...';
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function (res) {
+            btn.disabled = false;
+            btn.innerHTML = 'Reiniciar';
+            if (res && res.data) renderAll(res.data);
+            else fetchData();
+            alert('Inventario reiniciado correctamente.');
+          })
+          .withFailureHandler(function (err) {
+            btn.disabled = false;
+            btn.innerHTML = 'Reiniciar';
+            alert('Error: ' + err.message);
+          })
+          .resetInventoryData();
+        return;
+      }
+
+      httpGetJson(
+        APPS_SCRIPT_URL + '?action=reset&t=' + new Date().getTime(),
+        function (json) {
+          btn.disabled = false;
+          btn.innerHTML = 'Reiniciar';
+          if (json && json.ok) {
+            if (json.data) renderAll(json.data);
+            else fetchData();
+            alert('Inventario reiniciado correctamente.');
+          } else {
+            alert('Actualiza Code.gs en Apps Script (Nueva versión) para habilitar el reinicio.');
+          }
+        },
+        function (errMsg) {
+          btn.disabled = false;
+          btn.innerHTML = 'Reiniciar';
+          alert('Error al reiniciar: ' + errMsg);
+        }
+      );
+    }
+
+    function toggleFullscreen() {
+      var docEl = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (docEl.requestFullscreen) docEl.requestFullscreen();
+        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function toggleTvMode() {
+      var hasTv = document.body.className.indexOf('tv-mode') !== -1;
+      if (hasTv) {
+        document.body.className = document.body.className.replace(/\btv-mode\b/g, '');
+        document.getElementById('btnTv').innerHTML = 'Modo TV 50"';
+      } else {
+        document.body.className = (document.body.className + ' tv-mode').replace(/^\s+/, '');
+        document.getElementById('btnTv').innerHTML = 'Salir Modo TV';
+      }
+    }
+
+    if (window.location.search.indexOf('tv=1') !== -1) {
+      toggleTvMode();
+    }
+
+    setInterval(function () {
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        fetchData();
+      } else {
+        document.getElementById('countdown').innerHTML = secondsLeft;
+      }
+    }, 1000);
+
+    fetchData();
+  </script>
+</body>
+</html>
