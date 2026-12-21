@@ -1,45 +1,115 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="traxion">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TRAXIÓN | Tablero de Prioridades de Carga</title>
-  
-  <!-- Fuente Institucional Sans-Serif: Inter -->
+  <title>TRAXIÓN | Semáforo Operativo V2 &amp; Asistente Bot</title>
+
+  <!-- Tipografía Institucional Sans-Serif + Monospace -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+
   <!-- FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Tailwind CSS CDN -->
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #F4F6F8;
-      color: #1D2939;
-    }
+  <!-- Tracking y Trazabilidad por Viaje en Sheets -->
+  <script src="../datos_compartidos/tracking_viajes.js"></script>
 
-    /* Colores Traxión norma TSE-09-SIGEO-PR */
-    :root {
+  <style>
+    :root, [data-theme="traxion"] {
       --tx-blue-main: #182237;
-      --tx-lime-accent: #C0D838;
-      --tx-border: #E5E7EB;
-      --tx-red-crit: #D92D20;
+      --tx-blue-alt: #100848;
+      --tx-lime: #C0D838;
+      --tx-lime-hover: #b0c72e;
+      --bg-canvas: #F4F6F8;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border-soft: #E5E7EB;
+      --text-main: #1D2939;
+      --text-muted: #6B7280;
+      --table-head: #100848;
+      --row-hover: #F1F5F9;
+      --badge-neutral-bg: #F1F5F9;
+      --badge-neutral-text: #334155;
+      --tx-red: #D92D20;
       --tx-red-bg: #FEE4E2;
       --tx-orange: #E07A00;
+      --tx-orange-bg: #FEF3C7;
       --tx-green: #037A48;
+      --tx-green-bg: #ECFDF5;
       --tx-blue-tag: #0070C0;
+      --tx-blue-bg: #EFF6FF;
+    }
+
+    [data-theme="oscuro"] {
+      --tx-blue-main: #0F172A;
+      --tx-blue-alt: #1E293B;
+      --tx-lime: #C0D838;
+      --tx-lime-hover: #d1e84a;
+      --bg-canvas: #0B1220;
+      --bg-card: #131C2E;
+      --bg-subtle: #1A253B;
+      --border-soft: #29354D;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --table-head: #0F172A;
+      --row-hover: #1E293B;
+      --badge-neutral-bg: #1E293B;
+      --badge-neutral-text: #CBD5E1;
+      --tx-red: #F87171;
+      --tx-red-bg: rgba(217, 45, 32, 0.18);
+      --tx-orange: #FBBF24;
+      --tx-orange-bg: rgba(224, 122, 0, 0.18);
+      --tx-green: #34D399;
+      --tx-green-bg: rgba(3, 122, 72, 0.22);
+      --tx-blue-tag: #60A5FA;
+      --tx-blue-bg: rgba(0, 112, 192, 0.22);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-display {
+      font-family: 'Montserrat', 'Inter', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tx-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-soft);
+    }
+
+    .tx-subtle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-soft);
+    }
+
+    .tx-input {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+    }
+
+    .tx-row:hover {
+      background-color: var(--row-hover);
     }
 
     /* Esferas de Semáforo 3D */
     .semaforo-dot {
       display: inline-block;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       vertical-align: middle;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -47,228 +117,334 @@
 
     .dot-rojo {
       background: radial-gradient(circle at 35% 35%, #ff7675, #D92D20 60%, #901107);
-      box-shadow: 0 0 5px rgba(217, 45, 32, 0.5);
+      box-shadow: 0 0 6px rgba(217, 45, 32, 0.55);
       animation: critico-glow 1.5s infinite alternate;
     }
 
     .dot-naranja {
       background: radial-gradient(circle at 35% 35%, #ffb84d, #E07A00 60%, #a35600);
-      box-shadow: 0 0 4px rgba(224, 122, 0, 0.4);
+      box-shadow: 0 0 4px rgba(224, 122, 0, 0.45);
     }
 
     .dot-verde {
       background: radial-gradient(circle at 35% 35%, #55efc4, #037A48 60%, #01472a);
-      box-shadow: 0 0 4px rgba(3, 122, 72, 0.4);
+      box-shadow: 0 0 4px rgba(3, 122, 72, 0.45);
     }
 
     .dot-azul {
       background: radial-gradient(circle at 35% 35%, #74b9ff, #0070C0 60%, #06477b);
-      box-shadow: 0 0 4px rgba(0, 112, 192, 0.4);
+      box-shadow: 0 0 4px rgba(0, 112, 192, 0.45);
     }
 
     @keyframes critico-glow {
       0% { transform: scale(0.95); opacity: 0.85; }
       100% { transform: scale(1.15); opacity: 1; }
     }
+
+    /* Modo Monitor de Piso */
+    body.monitor-mode #barra-filtros {
+      display: none;
+    }
+
+    body.monitor-mode .table-scroll-area {
+      max-height: none;
+    }
+
+    .kpi-card {
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card.kpi-active {
+      outline: 2px solid #C0D838;
+      outline-offset: 2px;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
+  <!-- Contenedor de Notificaciones Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
   <!-- Header Institucional Traxión -->
-  <header class="bg-[#182237] text-white border-b-4 border-[#C0D838] shadow-sm w-full">
-    <div class="max-w-[1850px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-      
-      <!-- Marca y Título -->
+  <header class="bg-[#182237] text-white border-b-4 border-[#C0D838] shadow-md w-full sticky top-0 z-30">
+    <div class="max-w-[1880px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Marca Autorizada y Título -->
       <div class="flex items-center gap-4">
-        <div class="flex flex-col pr-4 border-r border-slate-700 leading-none">
-          <span class="tracking-[0.25em] text-[20px] font-black text-white">TRAXION</span>
+        <div class="flex flex-col pr-4 border-r border-slate-700 leading-none select-none">
+          <span class="font-display tracking-[0.25em] text-[20px] font-black text-white">TRAXION</span>
           <span class="text-[9px] tracking-[0.18em] text-[#C0D838] font-bold mt-0.5">VIDA EN MOVIMIENTO</span>
         </div>
         <div>
-          <h1 class="text-[19px] md:text-[22px] font-bold uppercase tracking-tight">
-            Prioridades Operativas de Carga
-          </h1>
-          <p class="text-[12px] text-slate-300">
-            Control de Embarques (Clientes y EXPOS / INTRAS)
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-[17px] md:text-[21px] font-bold uppercase tracking-tight">
+              Prioridades Operativas de Carga
+            </h1>
+            <span class="bg-[#C0D838]/20 text-[#C0D838] border border-[#C0D838]/40 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+              V2
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300">
+            Control de Embarques · Clientes y EXPOS / INTRAS · Norma TSE-09-SIGEO-PR
           </p>
         </div>
       </div>
 
-      <!-- Barra de Metadatos, Carga CSV y Vistas -->
-      <div class="flex items-center gap-3 text-[12px]">
-        <div class="bg-slate-800/80 px-3 py-1.5 rounded border border-slate-700 flex items-center gap-2">
+      <!-- Barra de Controles, Vistas, Tema y Chatbot -->
+      <div class="flex flex-wrap items-center gap-2 text-[11px]">
+        <!-- Estado y Reloj -->
+        <div class="bg-slate-800/90 px-2.5 py-1.5 rounded-lg border border-slate-700 flex items-center gap-2">
+          <span id="indicador-conexion" class="w-2 h-2 rounded-full bg-emerald-400" title="Estado de sincronización"></span>
           <i class="fa-regular fa-clock text-[#C0D838]"></i>
-          <span class="text-slate-300">Actualizado:</span>
           <span id="reloj-sistema" class="font-semibold text-white font-mono">--:--:--</span>
+          <span class="hidden md:inline text-slate-500">|</span>
+          <span id="ultima-sync-label" class="hidden md:inline text-slate-300 font-mono text-[10px]">Sync: --</span>
         </div>
 
         <!-- Selector de Vista -->
-        <div class="bg-slate-800 p-1 rounded border border-slate-700 flex">
-          <button id="btn-tab-ambos" onclick="cambiarVista('ambos')" class="px-2.5 py-1 rounded font-semibold text-[11px] bg-[#C0D838] text-[#182237] transition">
+        <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex">
+          <button id="btn-tab-ambos" onclick="cambiarVista('ambos')" class="px-2.5 py-1 rounded font-semibold text-[11px] bg-[#C0D838] text-[#182237] transition cursor-pointer">
             Vista Dual
           </button>
-          <button id="btn-tab-nacionales" onclick="cambiarVista('nacionales')" class="px-2.5 py-1 rounded font-semibold text-[11px] text-slate-300 hover:text-white transition">
+          <button id="btn-tab-nacionales" onclick="cambiarVista('nacionales')" class="px-2.5 py-1 rounded font-semibold text-[11px] text-slate-300 hover:text-white transition cursor-pointer">
             Clientes
           </button>
-          <button id="btn-tab-expos" onclick="cambiarVista('expos')" class="px-2.5 py-1 rounded font-semibold text-[11px] text-slate-300 hover:text-white transition">
+          <button id="btn-tab-expos" onclick="cambiarVista('expos')" class="px-2.5 py-1 rounded font-semibold text-[11px] text-slate-300 hover:text-white transition cursor-pointer">
             Expos / Intras
           </button>
         </div>
 
         <!-- Botón Subir CSV IZEL -->
         <input type="file" id="input-csv" accept=".csv" class="hidden" onchange="subirArchivoCSV(event)">
-        <button onclick="document.getElementById('input-csv').click()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3 py-1.5 rounded transition flex items-center gap-1.5">
-          <i class="fa-solid fa-file-csv text-[#C0D838]"></i> Subir CSV IZEL
+        <button onclick="document.getElementById('input-csv').click()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Subir archivo CSV H.CARGA / IZEL">
+          <i class="fa-solid fa-file-csv text-[#C0D838]"></i>
+          <span class="hidden sm:inline">CSV IZEL</span>
         </button>
 
-        <button id="btn-actualizar" onclick="cargarDatos(true)" class="bg-[#C0D838] hover:bg-[#b5cc32] text-[#182237] font-semibold px-3 py-1.5 rounded transition flex items-center gap-1.5">
-          <i id="icono-sync" class="fa-solid fa-arrows-rotate text-[11px]"></i> Actualizar
+        <!-- Botón Actualizar -->
+        <button id="btn-actualizar" onclick="cargarDatos(true)" class="bg-[#C0D838] hover:bg-[#b5cc32] text-[#182237] font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-sm" title="Recalcular fórmulas y refrescar">
+          <i id="icono-sync" class="fa-solid fa-arrows-rotate text-[11px]"></i>
+          <span>Actualizar</span>
+        </button>
+
+        <!-- Modo Oscuro / Claro -->
+        <button id="btn-tema" onclick="alternarTema()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Alternar Modo Claro / Oscuro">
+          <i id="icono-tema" class="fa-solid fa-moon text-[#C0D838]"></i>
+          <span id="texto-tema" class="hidden xl:inline">Oscuro</span>
+        </button>
+
+        <!-- Modo Monitor TV -->
+        <button id="btn-monitor" onclick="alternarModoMonitor()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Modo Monitor de Piso (Pantalla Completa)">
+          <i class="fa-solid fa-tv text-[#C0D838]"></i>
+          <span class="hidden xl:inline">Monitor</span>
+        </button>
+
+        <!-- Configuración Endpoint / Auditor -->
+        <button id="btn-config" onclick="abrirModalConfig()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Configurar URL Backend V2 y Auditor">
+          <i class="fa-solid fa-gear text-slate-300"></i>
+        </button>
+
+        <!-- Asistente GEMA Bot -->
+        <button id="btn-abrir-bot" onclick="abrirChatbot()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-sm border border-emerald-400/30">
+          <i class="fa-solid fa-robot text-[#C0D838]"></i>
+          <span>GEMA Bot</span>
         </button>
       </div>
-
     </div>
   </header>
 
-  <!-- Filtros Superiores Compartidos -->
-  <section class="max-w-[1850px] mx-auto px-4 pt-4 w-full">
-    <div class="bg-white p-3 rounded-lg border border-[#E5E7EB] shadow-sm flex flex-wrap items-center justify-between gap-3 text-[12px]">
-      <div class="flex flex-wrap items-center gap-3 flex-1">
-        <div class="relative min-w-[280px]">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-[#6B7280]"></i>
-          <input type="text" id="filtro-texto" placeholder="Buscar por Shipment, Cliente, Destino o Transportista..." 
-                 class="w-full bg-[#F4F6F8] border border-[#E5E7EB] rounded pl-8 pr-3 py-1.5 focus:outline-none focus:border-[#182237]">
-        </div>
-        <select id="filtro-folio" class="bg-[#F4F6F8] border border-[#E5E7EB] rounded px-3 py-1.5 focus:outline-none focus:border-[#182237]">
-          <option value="TODOS">Todos los Folios</option>
-          <option value="CON FOLIO">Con Folio</option>
-          <option value="SIN FOLIO">Sin Folio</option>
-        </select>
-        <span id="mensaje-estado-carga" class="text-[11px] text-[#6B7280] italic"></span>
-      </div>
-      <div class="text-[#6B7280]">
-        Formato institucional según norma <span class="font-bold text-[#182237]">TSE-09-SIGEO-PR</span>
-      </div>
-    </div>
-  </section>
+  <!-- ==================== FILA GLOBAL DE TARJETAS KPI (CLICABLES) ==================== -->
+  <section class="max-w-[1880px] mx-auto px-4 pt-4 w-full">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
 
-  <!-- ==================== FILA GLOBAL DE TARJETAS KPI ==================== -->
-  <section class="max-w-[1850px] mx-auto px-4 py-4 w-full">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      
-      <!-- KPI 1: TOTAL DE VIAJES -->
-      <div class="bg-white p-4 rounded-xl border border-[#E5E7EB] shadow-sm flex flex-col justify-between">
+      <!-- KPI 1: TOTAL ACTIVOS -->
+      <div id="kpi-card-todos" onclick="aplicarFiltroKpi('TODOS')" class="tx-card kpi-card p-3.5 rounded-xl border shadow-sm flex flex-col justify-between" title="Clic para mostrar todos los viajes">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">Total de Viajes</span>
-          <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-[#182237]">
+          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted)">Total de Viajes</span>
+          <div class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-700 flex items-center justify-center text-[#182237] dark:text-slate-200">
             <i class="fa-solid fa-truck-moving text-xs"></i>
           </div>
         </div>
-        <div id="kpi-total-global" class="text-[30px] font-bold text-[#1D2939] leading-tight my-2">0</div>
-        <div class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
-          <span class="bg-slate-50 px-2 py-1 rounded border border-slate-200">Clientes: <strong id="sub-clientes-total" class="text-[#1D2939]">0</strong></span>
-          <span class="bg-slate-50 px-2 py-1 rounded border border-slate-200">Expos: <strong id="sub-expos-total" class="text-[#1D2939]">0</strong></span>
+        <div id="kpi-total-global" class="font-display text-[28px] font-bold leading-tight my-1.5">0</div>
+        <div class="pt-2 border-t flex items-center justify-between text-[11px]" style="border-color: var(--border-soft); color: var(--text-muted)">
+          <span class="tx-subtle px-2 py-0.5 rounded border">Clientes: <strong id="sub-clientes-total" style="color: var(--text-main)">0</strong></span>
+          <span class="tx-subtle px-2 py-0.5 rounded border">Expos: <strong id="sub-expos-total" style="color: var(--text-main)">0</strong></span>
         </div>
       </div>
 
       <!-- KPI 2: CRÍTICOS -->
-      <div class="bg-white p-4 rounded-xl border-l-4 border-l-[#D92D20] border-t border-r border-b border-[#E5E7EB] shadow-sm flex flex-col justify-between">
+      <div id="kpi-card-criticos" onclick="aplicarFiltroKpi('🔴')" class="tx-card kpi-card p-3.5 rounded-xl border-l-4 border-l-[#D92D20] border shadow-sm flex flex-col justify-between" title="Clic para filtrar solo Críticos">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-[#D92D20] uppercase tracking-wider flex items-center gap-1.5">
-            <span class="semaforo-dot dot-rojo"></span> Críticos (&le; 2h / Atrasados)
+          <span class="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--tx-red)">
+            <span class="semaforo-dot dot-rojo"></span> Críticos (&le; 2h / Atras.)
           </span>
-          <div class="w-8 h-8 rounded-full bg-[#FEE4E2] flex items-center justify-center text-[#D92D20]">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: var(--tx-red-bg); color: var(--tx-red)">
             <i class="fa-solid fa-triangle-exclamation text-xs"></i>
           </div>
         </div>
-        <div id="kpi-total-criticos" class="text-[30px] font-bold text-[#D92D20] leading-tight my-2">0</div>
-        <div class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
-          <span class="bg-rose-50 px-2 py-1 rounded border border-rose-200">Clientes: <strong id="sub-clientes-criticos" class="text-[#D92D20]">0</strong></span>
-          <span class="bg-rose-50 px-2 py-1 rounded border border-rose-200">Expos: <strong id="sub-expos-criticos" class="text-[#D92D20]">0</strong></span>
+        <div id="kpi-total-criticos" class="font-display text-[28px] font-bold leading-tight my-1.5" style="color: var(--tx-red)">0</div>
+        <div class="pt-2 border-t flex items-center justify-between text-[11px]" style="border-color: var(--border-soft); color: var(--text-muted)">
+          <span class="px-2 py-0.5 rounded border" style="background-color: var(--tx-red-bg); border-color: rgba(217,45,32,0.25)">Clientes: <strong id="sub-clientes-criticos" style="color: var(--tx-red)">0</strong></span>
+          <span class="px-2 py-0.5 rounded border" style="background-color: var(--tx-red-bg); border-color: rgba(217,45,32,0.25)">Expos: <strong id="sub-expos-criticos" style="color: var(--tx-red)">0</strong></span>
         </div>
       </div>
 
       <!-- KPI 3: ATENCIÓN -->
-      <div class="bg-white p-4 rounded-xl border-l-4 border-l-[#E07A00] border-t border-r border-b border-[#E5E7EB] shadow-sm flex flex-col justify-between">
+      <div id="kpi-card-atencion" onclick="aplicarFiltroKpi('🟠')" class="tx-card kpi-card p-3.5 rounded-xl border-l-4 border-l-[#E07A00] border shadow-sm flex flex-col justify-between" title="Clic para filtrar solo Atención / Riesgo">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-[#E07A00] uppercase tracking-wider flex items-center gap-1.5">
-            <span class="semaforo-dot dot-naranja"></span> Atención (2h - 5h)
+          <span class="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--tx-orange)">
+            <span class="semaforo-dot dot-naranja"></span> Atención (2h - 6h)
           </span>
-          <div class="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center text-[#E07A00]">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: var(--tx-orange-bg); color: var(--tx-orange)">
             <i class="fa-regular fa-hourglass-half text-xs"></i>
           </div>
         </div>
-        <div id="kpi-total-atencion" class="text-[30px] font-bold text-[#E07A00] leading-tight my-2">0</div>
-        <div class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
-          <span class="bg-amber-50 px-2 py-1 rounded border border-amber-200">Clientes: <strong id="sub-clientes-atencion" class="text-[#E07A00]">0</strong></span>
-          <span class="bg-amber-50 px-2 py-1 rounded border border-amber-200">Expos: <strong id="sub-expos-atencion" class="text-[#E07A00]">0</strong></span>
+        <div id="kpi-total-atencion" class="font-display text-[28px] font-bold leading-tight my-1.5" style="color: var(--tx-orange)">0</div>
+        <div class="pt-2 border-t flex items-center justify-between text-[11px]" style="border-color: var(--border-soft); color: var(--text-muted)">
+          <span class="px-2 py-0.5 rounded border" style="background-color: var(--tx-orange-bg); border-color: rgba(224,122,0,0.25)">Clientes: <strong id="sub-clientes-atencion" style="color: var(--tx-orange)">0</strong></span>
+          <span class="px-2 py-0.5 rounded border" style="background-color: var(--tx-orange-bg); border-color: rgba(224,122,0,0.25)">Expos: <strong id="sub-expos-atencion" style="color: var(--tx-orange)">0</strong></span>
         </div>
       </div>
 
       <!-- KPI 4: EN TIEMPO -->
-      <div class="bg-white p-4 rounded-xl border-l-4 border-l-[#037A48] border-t border-r border-b border-[#E5E7EB] shadow-sm flex flex-col justify-between">
+      <div id="kpi-card-tiempo" onclick="aplicarFiltroKpi('🟢')" class="tx-card kpi-card p-3.5 rounded-xl border-l-4 border-l-[#037A48] border shadow-sm flex flex-col justify-between" title="Clic para filtrar solo En Tiempo">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-[#037A48] uppercase tracking-wider flex items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--tx-green)">
             <span class="semaforo-dot dot-verde"></span> En Tiempo
           </span>
-          <div class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-[#037A48]">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: var(--tx-green-bg); color: var(--tx-green)">
             <i class="fa-solid fa-check text-xs"></i>
           </div>
         </div>
-        <div id="kpi-total-tiempo" class="text-[30px] font-bold text-[#037A48] leading-tight my-2">0</div>
-        <div class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
-          <span class="bg-emerald-50 px-2 py-1 rounded border border-emerald-200">Clientes: <strong id="sub-clientes-tiempo" class="text-[#037A48]">0</strong></span>
-          <span class="bg-emerald-50 px-2 py-1 rounded border border-emerald-200">Expos: <strong id="sub-expos-tiempo" class="text-[#037A48]">0</strong></span>
+        <div id="kpi-total-tiempo" class="font-display text-[28px] font-bold leading-tight my-1.5" style="color: var(--tx-green)">0</div>
+        <div class="pt-2 border-t flex items-center justify-between text-[11px]" style="border-color: var(--border-soft); color: var(--text-muted)">
+          <span class="px-2 py-0.5 rounded border" style="background-color: var(--tx-green-bg); border-color: rgba(3,122,72,0.25)">Clientes: <strong id="sub-clientes-tiempo" style="color: var(--tx-green)">0</strong></span>
+          <span class="px-2 py-0.5 rounded border" style="background-color: var(--tx-green-bg); border-color: rgba(3,122,72,0.25)">Expos: <strong id="sub-expos-tiempo" style="color: var(--tx-green)">0</strong></span>
         </div>
       </div>
 
-      <!-- KPI 5: COMPLETADOS -->
-      <div class="bg-white p-4 rounded-xl border-l-4 border-l-[#0070C0] border-t border-r border-b border-[#E5E7EB] shadow-sm flex flex-col justify-between">
+      <!-- KPI 5: COMPLETADOS & LISTOS PARA CARGAR -->
+      <div id="kpi-card-listos" onclick="aplicarFiltroKpi('LISTOS')" class="tx-card kpi-card p-3.5 rounded-xl border-l-4 border-l-[#0070C0] border shadow-sm flex flex-col justify-between" title="Clic para filtrar los embarques Listos para Cargar">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-[#0070C0] uppercase tracking-wider flex items-center gap-1.5">
-            <span class="semaforo-dot dot-azul"></span> Completados (Cargados)
+          <span class="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--tx-blue-tag)">
+            <span class="semaforo-dot dot-azul"></span> Completados / Listos
           </span>
-          <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-[#0070C0]">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: var(--tx-blue-bg); color: var(--tx-blue-tag)">
             <i class="fa-solid fa-flag-checkered text-xs"></i>
           </div>
         </div>
-        <div id="kpi-total-completados" class="text-[30px] font-bold text-[#0070C0] leading-tight my-2">0</div>
-        <div class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
-          <span class="bg-blue-50 px-2 py-1 rounded border border-blue-200">Clientes: <strong id="sub-clientes-completados" class="text-[#0070C0]">0</strong></span>
-          <span class="bg-blue-50 px-2 py-1 rounded border border-blue-200">Expos: <strong id="sub-expos-completados" class="text-[#0070C0]">0</strong></span>
+        <div class="flex items-baseline gap-2 my-1.5">
+          <span id="kpi-total-completados" class="font-display text-[28px] font-bold leading-tight" style="color: var(--tx-blue-tag)">0</span>
+          <span class="text-[11px] font-medium" style="color: var(--text-muted)">hoy</span>
+        </div>
+        <div class="pt-2 border-t flex items-center justify-between text-[11px]" style="border-color: var(--border-soft); color: var(--text-muted)">
+          <span class="px-2 py-0.5 rounded border" style="background-color: var(--tx-green-bg); border-color: rgba(3,122,72,0.25); color: var(--tx-green)">
+            Listos Carga: <strong id="sub-listos-cargar">0</strong>
+          </span>
+          <span class="px-2 py-0.5 rounded border" style="background-color: var(--tx-blue-bg); border-color: rgba(0,112,192,0.25); color: var(--tx-blue-tag)">
+            Sin Folio: <strong id="sub-sin-folio">0</strong>
+          </span>
         </div>
       </div>
 
     </div>
   </section>
 
-  <!-- ==================== CONTENEDOR DE TABLEROS OPERATIVOS ==================== -->
-  <div id="contenedor-tablas" class="max-w-[1850px] mx-auto px-4 pb-8 w-full flex-1 grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+  <!-- ==================== BARRA DE FILTROS Y ORDENAMIENTO ==================== -->
+  <section id="barra-filtros" class="max-w-[1880px] mx-auto px-4 pt-3.5 pb-4 w-full">
+    <div class="tx-card p-3 rounded-xl border shadow-sm flex flex-wrap items-center justify-between gap-2.5 text-[12px]">
+      <div class="flex flex-wrap items-center gap-2.5 flex-1">
+        <!-- Búsqueda -->
+        <div class="relative min-w-[240px] flex-1 max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-[11px]" style="color: var(--text-muted)"></i>
+          <input type="text" id="filtro-texto" placeholder="Buscar Shipment, Cliente, Destino, Transportista o Folio..."
+                 class="tx-input w-full border rounded-lg pl-8 pr-3 py-1.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]">
+        </div>
 
-    <!-- SECCIÓN 1: TABLA CLIENTES (NACIONALES) -->
-    <section id="panel-nacionales" class="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden flex flex-col w-full">
-      <div class="bg-[#182237] text-white px-4 py-2.5 flex items-center justify-between border-b-2 border-[#C0D838]">
-        <h2 class="text-[12px] font-bold uppercase tracking-wider flex items-center gap-2">
-          <i class="fa-solid fa-truck-moving text-[#C0D838]"></i> Embarques Clientes (Nacionales)
-        </h2>
-        <span id="badge-total-nac" class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">0 envíos</span>
+        <!-- Filtro Semáforo -->
+        <select id="filtro-semaforo" class="tx-input border rounded-lg px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]">
+          <option value="TODOS">Semáforo: Todos</option>
+          <option value="🔴">🔴 Críticos</option>
+          <option value="🟠">🟠 Atención / Riesgo</option>
+          <option value="🟢">🟢 En Tiempo</option>
+        </select>
+
+        <!-- Filtro Folio -->
+        <select id="filtro-folio" class="tx-input border rounded-lg px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]">
+          <option value="TODOS">Folio: Todos</option>
+          <option value="CON FOLIO">Con Folio</option>
+          <option value="SIN FOLIO">Sin Folio</option>
+        </select>
+
+        <!-- Filtro Armado / Picking -->
+        <select id="filtro-armado" class="tx-input border rounded-lg px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]">
+          <option value="TODOS">Armado / Picking: Todos</option>
+          <option value="LISTO PARA CARGAR">✓ Listo para Cargar</option>
+          <option value="ARMADO COMPLETO">Armado Completo</option>
+          <option value="EN PROCESO">En Proceso / Pendiente</option>
+          <option value="SIN PICKING">Sin Picking</option>
+        </select>
+
+        <!-- Ordenamiento -->
+        <select id="orden-tabla" class="tx-input border rounded-lg px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]">
+          <option value="SHEET">Orden: Prioridad Sheet</option>
+          <option value="SEMAFORO">Orden: Semáforo (🔴 primero)</option>
+          <option value="TAREAS_DESC">Orden: Avance Tareas (Mayor a menor)</option>
+          <option value="PICKING_DESC">Orden: Picking % (Mayor a menor)</option>
+          <option value="CLIENTE_ASC">Orden: Cliente (A-Z)</option>
+        </select>
+
+        <!-- Limpiar filtros -->
+        <button id="btn-limpiar-filtros" onclick="limpiarFiltros()" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/30 hover:bg-rose-500/20 transition cursor-pointer">
+          <i class="fa-solid fa-xmark mr-1"></i> Limpiar filtros
+        </button>
       </div>
 
-      <div class="overflow-x-auto flex-1">
-        <table class="w-full text-left border-collapse text-[11px]">
-          <thead class="bg-[#100848] text-white uppercase text-[10px] font-bold">
+      <div class="flex items-center gap-3">
+        <span id="mensaje-estado-carga" class="text-[11px] italic font-medium" style="color: var(--text-muted)"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTENEDOR DE TABLEROS OPERATIVOS ==================== -->
+  <main id="contenedor-tablas" class="max-w-[1920px] mx-auto px-3 pb-8 w-full flex-1 grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+
+    <!-- SECCIÓN 1: TABLA CLIENTES (NACIONALES) -->
+    <section id="panel-nacionales" class="tx-card rounded-xl border shadow-sm overflow-hidden flex flex-col w-full">
+      <div class="bg-[#182237] text-white px-4 py-2.5 flex items-center justify-between border-b-2 border-[#C0D838]">
+        <h2 class="font-display text-[12px] font-bold uppercase tracking-wider flex items-center gap-2">
+          <i class="fa-solid fa-truck-moving text-[#C0D838]"></i> Embarques Clientes (Nacionales)
+        </h2>
+        <span id="badge-total-nac" class="text-[11px] font-mono bg-slate-800 px-2.5 py-0.5 rounded text-slate-200">0 envíos</span>
+      </div>
+
+      <div class="table-scroll-area flex-1 w-full">
+        <table class="w-full text-left border-collapse text-[10.5px]">
+          <thead class="text-white uppercase text-[9.5px] font-bold sticky top-0 z-10" style="background-color: var(--table-head);">
             <tr>
-              <th class="py-2.5 px-3 text-center w-14">Sem.</th>
-              <th class="py-2.5 px-3">Shipment</th>
-              <th class="py-2.5 px-3">Cliente</th>
-              <th class="py-2.5 px-3">Límite Salida</th>
-              <th class="py-2.5 px-3">Tiempo Rest.</th>
-              <th class="py-2.5 px-3">Picking %</th>
-              <th class="py-2.5 px-3">Folio</th>
+              <th class="py-2 px-1.5 text-center w-8">Sem.</th>
+              <th class="py-2 px-1.5">Shipment</th>
+              <th class="py-2 px-1.5">Cliente</th>
+              <th class="py-2 px-1.5">Límite</th>
+              <th class="py-2 px-1.5">Tareas</th>
+              <th class="py-2 px-1.5">Picking</th>
+              <th class="py-2 px-1.5">Restante</th>
+              <th class="py-2 px-1.5 text-center">Folio</th>
             </tr>
           </thead>
-          <tbody id="cuerpo-nacionales" class="divide-y divide-[#E5E7EB]">
+          <tbody id="cuerpo-nacionales" class="divide-y" style="border-color: var(--border-soft);">
             <tr>
-              <td colspan="7" class="py-6 text-center text-slate-400 italic">Cargando datos en vivo desde Google Sheets...</td>
+              <td colspan="8" class="py-8 text-center italic" style="color: var(--text-muted)">Cargando datos en vivo desde Google Sheets...</td>
             </tr>
           </tbody>
         </table>
@@ -276,99 +452,571 @@
     </section>
 
     <!-- SECCIÓN 2: TABLA EXPOS / INTRAS -->
-    <section id="panel-expos" class="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden flex flex-col w-full">
+    <section id="panel-expos" class="tx-card rounded-xl border shadow-sm overflow-hidden flex flex-col w-full">
       <div class="bg-[#182237] text-white px-4 py-2.5 flex items-center justify-between border-b-2 border-[#C0D838]">
-        <h2 class="text-[12px] font-bold uppercase tracking-wider flex items-center gap-2">
-          <i class="fa-solid fa-users text-[#C0D838]"></i> EXPOS / INTRAS[cite: 11]
+        <h2 class="font-display text-[12px] font-bold uppercase tracking-wider flex items-center gap-2">
+          <i class="fa-solid fa-users text-[#C0D838]"></i> EXPOS / INTRAS
         </h2>
-        <span id="badge-total-expo" class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">0 envíos</span>
+        <span id="badge-total-expo" class="text-[11px] font-mono bg-slate-800 px-2.5 py-0.5 rounded text-slate-200">0 envíos</span>
       </div>
 
-      <div class="overflow-x-auto flex-1">
-        <table class="w-full text-left border-collapse text-[11px]">
-          <thead class="bg-[#100848] text-white uppercase text-[10px] font-bold">
+      <div class="table-scroll-area flex-1 w-full">
+        <table class="w-full text-left border-collapse text-[10.5px]">
+          <thead class="text-white uppercase text-[9.5px] font-bold sticky top-0 z-10" style="background-color: var(--table-head);">
             <tr>
-              <th class="py-2.5 px-3 text-center w-14">Sem.</th>
-              <th class="py-2.5 px-3">Shipment</th>
-              <th class="py-2.5 px-3">Cliente</th>
-              <th class="py-2.5 px-3">Límite Salida</th>
-              <th class="py-2.5 px-3">Picking %</th>
-              <th class="py-2.5 px-3">Tiempo Restante</th>
-              <th class="py-2.5 px-3">Folio</th>
+              <th class="py-2 px-1.5 text-center w-8">Sem.</th>
+              <th class="py-2 px-1.5">Shipment</th>
+              <th class="py-2 px-1.5">Cliente</th>
+              <th class="py-2 px-1.5">Límite</th>
+              <th class="py-2 px-1.5">Tareas</th>
+              <th class="py-2 px-1.5">Picking</th>
+              <th class="py-2 px-1.5">Restante</th>
+              <th class="py-2 px-1.5 text-center">Folio</th>
             </tr>
           </thead>
-          <tbody id="cuerpo-expos" class="divide-y divide-[#E5E7EB]">
+          <tbody id="cuerpo-expos" class="divide-y" style="border-color: var(--border-soft);">
             <tr>
-              <td colspan="7" class="py-6 text-center text-slate-400 italic">Cargando datos en vivo desde Google Sheets...</td>
+              <td colspan="8" class="py-8 text-center italic" style="color: var(--text-muted)">Cargando datos en vivo desde Google Sheets...</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-  </div>
+  </main>
 
-  <!-- Modal Interactivo con Datos Complementarios -->
-  <div id="modal-detalle" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden">
+  <!-- ==================== MODAL FICHA OPERATIVA + LISTO PARA CARGA + NOTAS ==================== -->
+  <div id="modal-detalle" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="if(event.target===this) cerrarModal()">
+    <div class="tx-card rounded-2xl shadow-2xl max-w-3xl w-full border overflow-hidden">
       <div class="bg-[#182237] text-white px-5 py-3 flex items-center justify-between border-b-2 border-[#C0D838]">
-        <h3 class="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-          <i class="fa-solid fa-circle-info text-[#C0D838]"></i> Ficha Operativa: <span id="mdl-shipment" class="font-mono text-white"></span>
-        </h3>
-        <button onclick="cerrarModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+        <div class="flex items-center gap-2.5">
+          <span id="mdl-semaforo-dot"></span>
+          <h3 class="font-display text-sm font-bold uppercase tracking-wider">
+            Ficha Operativa: <span id="mdl-shipment" class="font-mono text-[#C0D838]"></span>
+          </h3>
+          <span id="mdl-tipo-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700"></span>
+        </div>
+        <button onclick="cerrarModal()" class="text-slate-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
       </div>
-      
-      <div class="p-5 text-[12px] space-y-4">
+
+      <div class="p-5 text-[12px] space-y-4 max-h-[75vh] overflow-y-auto">
         <!-- Bloque Logístico -->
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Cliente</span><strong id="mdl-cliente" class="text-slate-800"></strong></div>
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Transportista</span><strong id="mdl-transportista" class="text-slate-800"></strong></div>
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Destino</span><strong id="mdl-destino" class="text-slate-800"></strong></div>
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Cita Carga</span><strong id="mdl-cita" class="text-slate-800"></strong></div>
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Límite Salida</span><strong id="mdl-limite" class="text-slate-800 font-mono"></strong></div>
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Folio</span><strong id="mdl-folio" class="text-slate-800 font-mono"></strong></div>
+        <div class="tx-subtle grid grid-cols-2 md:grid-cols-4 gap-3 p-3.5 rounded-xl border">
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Cliente</span><strong id="mdl-cliente"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Transportista</span><strong id="mdl-transportista"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Destino</span><strong id="mdl-destino"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Estatus Plan MX21</span><strong id="mdl-estatus-plan" class="font-mono"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Cita Carga</span><strong id="mdl-cita" class="font-mono"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Límite Salida</span><strong id="mdl-limite" class="font-mono"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Tiempo Restante</span><strong id="mdl-tiempo-rest" class="font-mono"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Folio</span><strong id="mdl-folio" class="font-mono"></strong></div>
         </div>
 
-        <!-- Bloque Armado y Restos -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-center">
+        <!-- Bloque Armado, Picking y Restos -->
+        <div class="tx-subtle grid grid-cols-2 md:grid-cols-5 gap-3 p-3.5 rounded-xl border text-center">
           <div>
-            <span class="text-[#6B7280] block text-[10px] uppercase font-bold">Estatus Armado</span>
+            <span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Estatus Armado</span>
             <span id="mdl-armado" class="mt-1 inline-block"></span>
           </div>
           <div>
-            <span class="text-[#6B7280] block text-[10px] uppercase font-bold">Restos / Armadas</span>
-            <strong id="mdl-restos-armadas" class="text-slate-800 font-mono mt-1 block"></strong>
+            <span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Picking Tablero</span>
+            <strong id="mdl-picking" class="font-mono mt-1 block"></strong>
           </div>
           <div>
-            <span class="text-[#6B7280] block text-[10px] uppercase font-bold">% Restos</span>
-            <strong id="mdl-pct-restos" class="text-slate-800 font-mono mt-1 block"></strong>
+            <span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Restos / Armadas</span>
+            <strong id="mdl-restos-armadas" class="font-mono mt-1 block"></strong>
           </div>
           <div>
-            <span class="text-[#6B7280] block text-[10px] uppercase font-bold">% Tareas</span>
-            <strong id="mdl-pct-tareas" class="text-slate-800 font-mono mt-1 block"></strong>
+            <span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">% Restos</span>
+            <strong id="mdl-pct-restos" class="font-mono mt-1 block"></strong>
+          </div>
+          <div>
+            <span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">% Tareas</span>
+            <strong id="mdl-pct-tareas" class="font-mono mt-1 block"></strong>
           </div>
         </div>
 
         <!-- Bloque IZEL y Puntualidad -->
-        <div class="grid grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-center">
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Salida en IZEL</span><strong id="mdl-izel" class="text-slate-800 font-mono"></strong></div>
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Puntualidad Cita</span><strong id="mdl-puntualidad" class="text-slate-800 font-mono"></strong></div>
-          <div><span class="text-[#6B7280] block text-[10px] uppercase font-bold">Ejecutados</span><strong id="mdl-ejecutados" class="text-slate-800 font-mono"></strong></div>
+        <div class="tx-subtle grid grid-cols-3 gap-3 p-3.5 rounded-xl border text-center">
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Salida en IZEL</span><strong id="mdl-izel" class="font-mono"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Puntualidad Cita</span><strong id="mdl-puntualidad" class="font-mono"></strong></div>
+          <div><span class="block text-[10px] uppercase font-bold" style="color: var(--text-muted)">Ejecutados</span><strong id="mdl-ejecutados" class="font-mono"></strong></div>
+        </div>
+
+        <!-- Bloque Notas e Incidencias -->
+        <div class="tx-subtle p-3.5 rounded-xl border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase font-bold flex items-center gap-1.5" style="color: var(--text-muted)">
+              <i class="fa-solid fa-note-sticky text-[#C0D838]"></i> Notas e Incidencias Operativas
+            </span>
+          </div>
+          <p id="mdl-notas-texto" class="text-[11px] font-mono whitespace-pre-wrap" style="color: var(--text-main)">Sin notas registradas.</p>
+          <div class="flex gap-2 pt-1">
+            <input type="text" id="input-mdl-nota" placeholder="Registrar nota o incidencia rápida sobre este viaje..."
+                   class="tx-input flex-1 border rounded-lg px-3 py-1.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]">
+            <button id="btn-mdl-guardar-nota" onclick="guardarNotaDesdeModal()" class="bg-[#182237] hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              Guardar Nota
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="bg-slate-100 px-5 py-2.5 text-right border-t border-slate-200">
-        <button onclick="cerrarModal()" class="bg-[#182237] text-white text-[11px] font-bold px-4 py-1.5 rounded hover:bg-slate-800 transition">Cerrar</button>
+      <!-- Footer Acciones -->
+      <div class="tx-subtle px-5 py-3 flex flex-wrap items-center justify-between gap-3 border-t">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-mdl-tracking" onclick="verTrackingDesdeModal()" class="bg-[#0070C0] hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-clock-rotate-left text-[#C0D838]"></i>
+            <span>Línea de Tiempo</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 tx-card border rounded-lg px-2 py-1">
+            <i class="fa-solid fa-user-check text-[10px]" style="color: var(--text-muted)"></i>
+            <input type="text" id="mdl-auditor-input" value="MARTIN" class="w-24 bg-transparent text-[11px] font-bold uppercase focus:outline-none" title="Nombre del Auditor">
+          </div>
+
+          <button id="btn-mdl-listo-carga" onclick="marcarListoDesdeModal()" class="bg-[#037A48] hover:bg-emerald-700 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-sm">
+            <i class="fa-solid fa-check-double text-[#C0D838]"></i>
+            <span>Marcar Listo para Carga</span>
+          </button>
+        </div>
+
+        <button onclick="cerrarModal()" class="bg-[#182237] text-white text-[11px] font-bold px-4 py-1.5 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+          Cerrar
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- ==================== MODAL DE CONFIGURACIÓN ==================== -->
+  <div id="modal-config" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="if(event.target===this) cerrarModalConfig()">
+    <div class="tx-card rounded-2xl shadow-2xl max-w-lg w-full border overflow-hidden">
+      <div class="bg-[#182237] text-white px-5 py-3 flex items-center justify-between border-b-2 border-[#C0D838]">
+        <h3 class="font-display text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-[#C0D838]"></i> Configuración Semáforo V2 &amp; Bot
+        </h3>
+        <button onclick="cerrarModalConfig()" class="text-slate-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-[12px]">
+        <div>
+          <label class="block text-[11px] font-bold uppercase mb-1" style="color: var(--text-muted)">ID de Google Sheet (Fuente Directa · Pestaña Matriz)</label>
+          <input type="text" id="cfg-sheet-id" class="tx-input w-full border rounded-lg px-3 py-2 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]" placeholder="1cCAJigPgdX7bh53cCA9UJvDCVuMC0TtDy1t-R5K1vHc">
+          <p class="text-[10px] mt-1" style="color: var(--text-muted)">
+            Fuente principal de lectura directa (<strong>LiveTrax semaforo</strong>). Requiere permiso de lectura por enlace en Google Sheets.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase mb-1" style="color: var(--text-muted)">URL Web App de Google Apps Script (/exec · Opcional)</label>
+          <input type="url" id="cfg-apps-url" class="tx-input w-full border rounded-lg px-3 py-2 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]" placeholder="https://script.google.com/macros/s/.../exec">
+          <p class="text-[10px] mt-1" style="color: var(--text-muted)">
+            Opcional: solo necesaria para acciones de escritura (liberar carga, notas, subir CSV y GEMA remoto).
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase mb-1" style="color: var(--text-muted)">Auditor / Usuario Predeterminado</label>
+          <input type="text" id="cfg-auditor" class="tx-input w-full border rounded-lg px-3 py-2 font-bold uppercase text-[12px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]" value="MARTIN">
+        </div>
+
+        <div id="cfg-ping-resultado" class="hidden p-2.5 rounded-lg border text-[11px] font-mono whitespace-pre-wrap"></div>
+      </div>
+
+      <div class="tx-subtle px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-t">
+        <div class="flex items-center gap-2">
+          <button onclick="probarConexionConfig()" class="bg-[#0070C0] hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            Probar Conexión
+          </button>
+          <button onclick="restablecerUrlDefault()" class="tx-card border text-[11px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80 transition cursor-pointer">
+            Restablecer URL
+          </button>
+        </div>
+        <button onclick="guardarConfig()" class="bg-[#C0D838] hover:bg-[#b0c72e] text-[#182237] text-[11px] font-bold px-4 py-1.5 rounded-lg transition cursor-pointer">
+          Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER LATERAL: CEREBRO CHATBOT TRAXIÓN ==================== -->
+  <div id="drawer-chatbot" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/45 backdrop-blur-xs" onclick="cerrarChatbot()"></div>
+    <aside class="tx-card absolute right-0 top-0 bottom-0 w-full max-w-md border-l shadow-2xl flex flex-col">
+      <!-- Encabezado Drawer -->
+      <div class="bg-[#182237] text-white px-4 py-3 flex items-center justify-between border-b-4 border-[#C0D838]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-[#C0D838]/20 border border-[#C0D838]/40 flex items-center justify-center text-[#C0D838]">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-sm font-bold uppercase tracking-wide">GEMA · Asistente TRAXIÓN</h3>
+            <p class="text-[10px] text-slate-300">Cerebro Unificado Web &amp; WhatsApp · CEDIS MX21</p>
+          </div>
+        </div>
+        <button onclick="cerrarChatbot()" class="text-slate-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Chips Rápidos -->
+      <div class="tx-subtle px-3 py-2 border-b flex flex-wrap gap-1.5">
+        <button onclick="enviarChipBot('Resumen operativo')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#182237] text-white hover:opacity-90 transition cursor-pointer">📊 Resumen</button>
+        <button onclick="enviarChipBot('Críticos')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition cursor-pointer" style="background-color: var(--tx-red-bg); color: var(--tx-red); border-color: rgba(217,45,32,0.3)">🔴 Críticos</button>
+        <button onclick="enviarChipBot('Andenes')" class="tx-card px-2.5 py-1 rounded-full text-[10px] font-bold border hover:opacity-80 transition cursor-pointer">🏢 Andenes</button>
+        <button onclick="enviarChipBot('Atrasos')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition cursor-pointer" style="background-color: var(--tx-orange-bg); color: var(--tx-orange); border-color: rgba(224,122,0,0.3)">⏳ Atrasos</button>
+        <button onclick="enviarChipBot('Pending')" class="tx-card px-2.5 py-1 rounded-full text-[10px] font-bold border hover:opacity-80 transition cursor-pointer">📈 Pending</button>
+        <button onclick="enviarChipBot('Auditados')" class="tx-card px-2.5 py-1 rounded-full text-[10px] font-bold border hover:opacity-80 transition cursor-pointer">🔍 Auditados</button>
+        <button onclick="enviarChipBot('Listos para cargar')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition cursor-pointer" style="background-color: var(--tx-green-bg); color: var(--tx-green); border-color: rgba(3,122,72,0.3)">✅ Listos</button>
+        <button onclick="enviarChipBot('Sin folio')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition cursor-pointer" style="background-color: var(--tx-blue-bg); color: var(--tx-blue-tag); border-color: rgba(0,112,192,0.3)">🚫 Sin folio</button>
+        <button onclick="enviarChipBot('Sincronizar')" class="tx-card px-2.5 py-1 rounded-full text-[10px] font-bold border hover:opacity-80 transition cursor-pointer">🔄 Sync</button>
+        <button onclick="enviarChipBot('Ayuda')" class="tx-card px-2.5 py-1 rounded-full text-[10px] font-bold border hover:opacity-80 transition cursor-pointer">❓ Ayuda</button>
+      </div>
+
+      <!-- Historial del Chat -->
+      <div id="bot-mensajes" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-[12px]"></div>
+
+      <!-- Formulario de Entrada -->
+      <form onsubmit="enviarMensajeChat(event)" class="tx-subtle p-3 border-t flex items-center gap-2">
+        <input type="text" id="bot-input" autocomplete="off" placeholder="Escribe shipment, cliente, 'liberar 700...', 'nota ...'"
+               class="tx-input flex-1 border rounded-xl px-3 py-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#C0D838]">
+        <button id="bot-btn-enviar" type="submit" class="bg-[#C0D838] hover:bg-[#b0c72e] text-[#182237] font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+        </button>
+      </form>
+    </aside>
+  </div>
+
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyEpS1XaTEAysiB2WIhKqX7xyyHp32_kJtfYJ76PbRxSME8RqRvb8Evc0dp-7bjSn9MXQ/exec";
+    const DEFAULT_SHEET_ID = "1cCAJigPgdX7bh53cCA9UJvDCVuMC0TtDy1t-R5K1vHc";
+    const SHEET_MATRIZ_NAME = "Matriz";
+    const SHEET_DASHBOARD_NAME = "DASHBOARD";
+    const DEFAULT_APPS_SCRIPT_URL = "";
+    const STORAGE_SHEET_ID_KEY = "SEMAFORO_V2_SHEET_ID";
+    const STORAGE_URL_KEY = "SEMAFORO_V2_APPS_URL";
+    const STORAGE_AUDITOR_KEY = "SEMAFORO_V2_AUDITOR";
+    const STORAGE_THEME_KEY = "SEMAFORO_V2_THEME";
 
     let datosNacionales = [];
     let datosExpos = [];
     let kpisOficiales = { criticos: "0", enRiesgo: "0", enTiempo: "0", completados: "0" };
+    let viajeModalActivo = null;
+    let vistaActual = "ambos";
+    let sincronizandoAhora = false;
+    let botInicializado = false;
+    const trackingRegistradosSesion = new Set();
+
+    function getSheetId() {
+      const guardado = (localStorage.getItem(STORAGE_SHEET_ID_KEY) || "").trim();
+      return guardado || DEFAULT_SHEET_ID;
+    }
+
+    function getAppsScriptUrl() {
+      return (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_APPS_SCRIPT_URL).trim();
+    }
+
+    // ==================== LECTURA DIRECTA GOOGLE SHEETS (GVIZ + JSONP FALLBACK) ====================
+    function extraerJsonGviz(texto) {
+      const inicio = texto.indexOf("{");
+      const fin = texto.lastIndexOf("}");
+      if (inicio === -1 || fin === -1) throw new Error("Respuesta GViz inválida");
+      return JSON.parse(texto.slice(inicio, fin + 1));
+    }
+
+    function consultarGvizJsonp(sheetId, sheetName, range) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__gvizCbV2_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const script = document.createElement("script");
+        let finalizado = false;
+        const timer = setTimeout(() => {
+          if (finalizado) return;
+          finalizado = true;
+          delete window[cbName];
+          script.remove();
+          reject(new Error("Tiempo de espera agotado al leer Google Sheets."));
+        }, 15000);
+
+        window[cbName] = (data) => {
+          if (finalizado) return;
+          finalizado = true;
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+
+        const params = new URLSearchParams({
+          sheet: sheetName,
+          tqx: `out:json;responseHandler:${cbName}`
+        });
+        if (range) params.set("range", range);
+        script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?${params.toString()}&_=${Date.now()}`;
+        script.onerror = () => {
+          if (finalizado) return;
+          finalizado = true;
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          reject(new Error("No se pudo acceder al Google Sheet (verifica que tenga permiso de lectura por enlace)."));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function consultarHojaGoogle(sheetId, sheetName, range = "") {
+      const params = new URLSearchParams({ sheet: sheetName, tqx: "out:json" });
+      if (range) params.set("range", range);
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?${params.toString()}&_=${Date.now()}`;
+      try {
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const text = await resp.text();
+        return extraerJsonGviz(text);
+      } catch (err) {
+        return await consultarGvizJsonp(sheetId, sheetName, range);
+      }
+    }
+
+    function celdaTexto(row, idx) {
+      const c = row && row.c ? row.c[idx] : null;
+      if (!c) return "";
+      if (c.f != null && String(c.f).trim() !== "") return String(c.f).trim();
+      if (c.v == null) return "";
+      return String(c.v).trim();
+    }
+
+    function parsearFechaGviz(row, idx) {
+      const c = row && row.c ? row.c[idx] : null;
+      if (!c) return null;
+      if (typeof c.v === "string") {
+        const m = c.v.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/);
+        if (m) {
+          return new Date(
+            Number(m[1]), Number(m[2]), Number(m[3]),
+            Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)
+          );
+        }
+      }
+      const txt = celdaTexto(row, idx);
+      if (!txt) return null;
+      const mStr = txt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (mStr) {
+        return new Date(
+          Number(mStr[3]), Number(mStr[2]) - 1, Number(mStr[1]),
+          Number(mStr[4] || 0), Number(mStr[5] || 0), Number(mStr[6] || 0)
+        );
+      }
+      return null;
+    }
+
+    function formatearFechaCorta(dateObj, fallback) {
+      if (!dateObj || isNaN(dateObj.getTime())) return fallback || "SIN FECHA";
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const yyyy = dateObj.getFullYear();
+      const hh = String(dateObj.getHours()).padStart(2, "0");
+      const mi = String(dateObj.getMinutes()).padStart(2, "0");
+      return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+    }
+
+    function formatearDuracionMs(diffMs) {
+      const signo = diffMs < 0 ? "-" : "";
+      const absSec = Math.floor(Math.abs(diffMs) / 1000);
+      const hrs = Math.floor(absSec / 3600);
+      const mins = Math.floor((absSec % 3600) / 60);
+      const secs = absSec % 60;
+      return `${signo}${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function normalizarPctTexto(valor) {
+      const s = String(valor || "").trim();
+      if (!s) return "";
+      return s.endsWith("%") ? s : `${s}%`;
+    }
+
+    function transformarMatrizLiveTrax(gvizMatriz, completadosSheet) {
+      const rows = (gvizMatriz && gvizMatriz.table && gvizMatriz.table.rows) ? gvizMatriz.table.rows : [];
+      const clientes = [];
+      const expos = [];
+      let completadosMatriz = 0;
+      const ahoraMs = Date.now();
+
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const rawShip = celdaTexto(row, 2);
+        if (!rawShip || rawShip.toUpperCase() === "SHIPMENT") continue;
+
+        const shipment = rawShip.replace(/\|/g, "").trim();
+        if (!shipment) continue;
+
+        const estatusPlan = celdaTexto(row, 19).toUpperCase();
+        if (estatusPlan === "FACTURADO" || estatusPlan === "CARGADO") {
+          completadosMatriz++;
+        }
+        if (estatusPlan === "FINALIZADO" || estatusPlan === "FACTURADO" || estatusPlan === "CARGADO") {
+          continue;
+        }
+
+        const esCliente = /^(700|2400)/.test(shipment);
+        const esExpo = /^(800|90000|6500)/.test(shipment);
+        if (!esCliente && !esExpo) continue;
+
+        const folioRaw = celdaTexto(row, 0);
+        const transportista = celdaTexto(row, 1) || "--";
+        const entrada = celdaTexto(row, 3);
+        const citaCarga = celdaTexto(row, 4) || "--";
+        const puntualidadCita = celdaTexto(row, 5) || "--";
+        const destino = celdaTexto(row, 6) || "--";
+        const limiteRaw = celdaTexto(row, 9);
+        const limiteDate = parsearFechaGviz(row, 9);
+        const cliente = celdaTexto(row, 12) || "--";
+        const pctTareasRaw = celdaTexto(row, 13);
+        const pctRestosRaw = celdaTexto(row, 14);
+        const totalRestos = celdaTexto(row, 15);
+        const armadas = celdaTexto(row, 16);
+        const estatusArmado = celdaTexto(row, 17) || "--";
+        const pctCarga = celdaTexto(row, 18);
+        const anden = celdaTexto(row, 20);
+        const statusIzel = celdaTexto(row, 21);
+
+        let semaforo = "🟢";
+        let limiteSalida = limiteRaw || "SIN FECHA";
+        let tiempoRestante = "--";
+        let ordenMs = Number.MAX_SAFE_INTEGER;
+
+        if (esCliente) {
+          if (limiteDate && !isNaN(limiteDate.getTime())) {
+            const diffMs = limiteDate.getTime() - ahoraMs;
+            const diffHrs = diffMs / 3600000;
+            semaforo = diffHrs < 2 ? "🔴" : (diffHrs <= 6 ? "🟠" : "🟢");
+            limiteSalida = formatearFechaCorta(limiteDate, limiteRaw);
+            tiempoRestante = formatearDuracionMs(diffMs);
+            ordenMs = limiteDate.getTime();
+          } else {
+            semaforo = "🔴";
+            tiempoRestante = limiteRaw || "SIN FECHA";
+            ordenMs = -1;
+          }
+        } else {
+          if (/^1\s+TURNO\s+ATRASADO/i.test(limiteRaw)) {
+            semaforo = "🟠";
+            tiempoRestante = limiteRaw;
+            ordenMs = 1;
+          } else if (/ATRASADO|REVISAR/i.test(limiteRaw)) {
+            semaforo = "🔴";
+            tiempoRestante = limiteRaw;
+            ordenMs = 0;
+          } else if (limiteDate && !isNaN(limiteDate.getTime())) {
+            const diffMs = limiteDate.getTime() - ahoraMs;
+            const diffHrs = diffMs / 3600000;
+            semaforo = diffHrs < 2 ? "🔴" : (diffHrs <= 6 ? "🟠" : "🟢");
+            limiteSalida = formatearFechaCorta(limiteDate, limiteRaw);
+            tiempoRestante = formatearDuracionMs(diffMs);
+            ordenMs = limiteDate.getTime();
+          } else {
+            semaforo = "🟢";
+            limiteSalida = entrada || "EN TIEMPO";
+            tiempoRestante = limiteRaw || "EN TIEMPO";
+            ordenMs = Number.MAX_SAFE_INTEGER;
+          }
+        }
+
+        let picking = "SIN PICKING";
+        if (esCliente && /SAMS|COSTCO/i.test(cliente)) {
+          picking = "SIN PICKING";
+        } else if (/COMPLETO|AUDITADO/i.test(estatusArmado)) {
+          picking = "LISTO PARA CARGAR";
+        } else if (pctRestosRaw) {
+          picking = normalizarPctTexto(pctRestosRaw);
+        }
+
+        const tieneFolioOProceso = folioRaw !== "" || /PROCESO DE CARGA|ESPERA DE RAMPA|CARGADO|PROCESO DE ENRAMPE|PROCESO DE ENRRAMPE/i.test(estatusPlan);
+        const folio = tieneFolioOProceso ? "CON FOLIO" : (estatusPlan === "FALTA TRANSPORTE" ? "SIN FOLIO" : "-");
+
+        const registro = {
+          tipo: esExpo ? "EXPO" : "CLIENTE",
+          semaforo,
+          shipment,
+          cliente,
+          limiteSalida,
+          avanceTareas: normalizarPctTexto(pctTareasRaw) || "0%",
+          picking,
+          tiempoRestante,
+          folio,
+          folioCompacto: folioRaw,
+          transportista,
+          citaCarga,
+          destino,
+          estatusPlan: estatusPlan || "--",
+          estatusArmado,
+          totalRestos,
+          armadas,
+          pctRestos: pctRestosRaw.replace("%", ""),
+          pctTareas: pctTareasRaw.replace("%", ""),
+          salidaIzel: statusIzel || "Sin Salida",
+          puntualidadCita,
+          ejecutados: pctCarga || (anden ? `Andén ${anden}` : "--"),
+          notasBot: "",
+          _ordenMs: ordenMs
+        };
+
+        if (esCliente) clientes.push(registro);
+        else expos.push(registro);
+      }
+
+      clientes.sort((a, b) => a._ordenMs - b._ordenMs);
+      expos.sort((a, b) => a._ordenMs - b._ordenMs);
+
+      const todos = [...clientes, ...expos];
+      const crit = todos.filter(x => x.semaforo === "🔴").length;
+      const aten = todos.filter(x => x.semaforo === "🟠").length;
+      const tiempo = todos.filter(x => x.semaforo === "🟢").length;
+
+      return {
+        embarquesCliente: clientes,
+        exposIntras: expos,
+        kpisOficiales: {
+          criticos: String(crit),
+          enRiesgo: String(aten),
+          enTiempo: String(tiempo),
+          completados: completadosSheet != null && completadosSheet !== "" ? String(completadosSheet) : String(completadosMatriz)
+        }
+      };
+    }
+
+    function getAuditorActual() {
+      return (localStorage.getItem(STORAGE_AUDITOR_KEY) || "MARTIN").toUpperCase();
+    }
+
+    function escapeHtml(valor) {
+      return String(valor == null ? "" : valor)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function mostrarToast(mensaje, tipo = "info") {
+      const container = document.getElementById("toast-container");
+      const colores = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        error: "bg-rose-600 text-white border-rose-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300",
+        info: "bg-[#182237] text-white border-[#C0D838]"
+      };
+      const div = document.createElement("div");
+      div.className = `pointer-events-auto border-l-4 rounded-xl px-4 py-2.5 shadow-xl text-[12px] font-medium flex items-center justify-between gap-3 transition-opacity duration-300 ${colores[tipo] || colores.info}`;
+      div.innerHTML = `<span>${escapeHtml(mensaje)}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold">&times;</button>`;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = "0";
+        setTimeout(() => div.remove(), 300);
+      }, 4200);
+    }
+
+    function esListoParaCargar(item) {
+      const p = String(item.picking || "").toUpperCase();
+      const a = String(item.estatusArmado || "").toUpperCase();
+      return p.includes("LISTO PARA CARGAR") || a.includes("LISTO PARA CARGA");
+    }
 
     function dotHtmlSegunSemaforo(sem) {
       if (sem === "🔴") return '<span class="semaforo-dot dot-rojo" title="Crítico"></span>';
@@ -376,115 +1024,152 @@
       return '<span class="semaforo-dot dot-verde" title="En Tiempo"></span>';
     }
 
-    function renderNacionales(filtro, filtroFolio) {
-      const tabla = document.getElementById("cuerpo-nacionales");
-      tabla.innerHTML = "";
-      let count = 0;
+    function renderBarraPorcentaje(valorStr, esPicking) {
+      const raw = String(valorStr || "").trim();
+      const upper = raw.toUpperCase();
 
-      datosNacionales.forEach(item => {
-        const busqueda = `${item.shipment} ${item.cliente} ${item.transportista || ''}`.toLowerCase();
-        if (!busqueda.includes(filtro)) return;
-
-        const esConFolio = item.folio.toUpperCase().includes("CON FOLIO") || item.folio.toUpperCase().includes("FOLIO:");
-        if (filtroFolio === "CON FOLIO" && !esConFolio) return;
-        if (filtroFolio === "SIN FOLIO" && esConFolio) return;
-        count++;
-
-        let pickingHtml = `<span class="text-[#6B7280] italic">SIN PICKING</span>`;
-        if (item.picking !== "SIN PICKING" && item.picking !== "") {
-          const num = parseFloat(item.picking.replace("%", "")) || 0;
-          const colorBarra = num >= 95 ? 'bg-[#037A48]' : (num > 0 ? 'bg-[#0070C0]' : 'bg-slate-300');
-          pickingHtml = `
-            <div class="flex items-center gap-1.5">
-              <div class="w-12 bg-[#E5E7EB] h-2 rounded overflow-hidden">
-                <div class="${colorBarra} h-full" style="width: ${num}%"></div>
-              </div>
-              <span class="font-mono font-bold">${item.picking}</span>
-            </div>
-          `;
-        }
-
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-slate-50 transition cursor-pointer";
-        tr.title = "Haz clic para ver la ficha completa";
-        tr.onclick = () => abrirModal(item);
-        tr.innerHTML = `
-          <td class="py-2.5 px-3 text-center">${dotHtmlSegunSemaforo(item.semaforo)}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-[#182237] hover:underline">${item.shipment}</td>
-          <td class="py-2.5 px-3 font-medium text-slate-800">${item.cliente}</td>
-          <td class="py-2.5 px-3 text-[#6B7280] font-mono text-[10px]">${item.limiteSalida}</td>
-          <td class="py-2.5 px-3 font-mono font-bold ${item.semaforo === '🔴' ? 'text-[#D92D20]' : 'text-slate-700'}">${item.tiempoRestante}</td>
-          <td class="py-2.5 px-3">${pickingHtml}</td>
-          <td class="py-2.5 px-3">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${esConFolio ? 'bg-[#C0D838]/20 text-[#182237] border border-[#C0D838]/40' : 'bg-[#FEE4E2] text-[#D92D20] border border-rose-200'}">
-              ${item.folio}
-            </span>
-          </td>
-        `;
-        tabla.appendChild(tr);
-      });
-
-      document.getElementById("badge-total-nac").innerText = `${count} envíos`;
-      if (count === 0) {
-        tabla.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 italic">No hay registros que coincidan</td></tr>`;
+      if (esPicking && upper.includes("LISTO PARA CARGAR")) {
+        return `<span title="LISTO PARA CARGAR" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-bold border whitespace-nowrap" style="background-color: var(--tx-green-bg); color: var(--tx-green); border-color: rgba(3,122,72,0.35)"><i class="fa-solid fa-check-double"></i> LISTO</span>`;
       }
+      if (upper === "SIN PICKING" || upper === "") {
+        return `<span title="SIN PICKING" class="px-1.5 py-0.5 rounded text-[9.5px] italic whitespace-nowrap" style="background-color: var(--badge-neutral-bg); color: var(--text-muted)">SIN PICK</span>`;
+      }
+
+      const num = Math.max(0, Math.min(100, parseFloat(raw.replace("%", "")) || 0));
+      const colorBarra = num >= 95 ? "bg-[#037A48]" : (num > 0 ? "bg-[#0070C0]" : "bg-slate-400");
+      return `
+        <div class="flex flex-col gap-0.5 min-w-[44px]">
+          <span class="font-mono font-bold text-[10px] leading-none">${escapeHtml(raw)}</span>
+          <div class="w-10 bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+            <div class="${colorBarra} h-full" style="width: ${num}%"></div>
+          </div>
+        </div>
+      `;
     }
 
-    function renderExpos(filtro, filtroFolio) {
-      const tabla = document.getElementById("cuerpo-expos");
-      tabla.innerHTML = "";
-      let count = 0;
+    function formatearLimiteCompacto(limiteStr) {
+      const txt = String(limiteStr || "--").trim();
+      const m = txt.match(/^(\d{2}\/\d{2})\/\d{4}\s+(\d{2}:\d{2})$/);
+      if (m) {
+        return `<div class="leading-tight"><div class="font-semibold">${m[1]}</div><div class="text-[9.5px] opacity-80">${m[2]}</div></div>`;
+      }
+      return escapeHtml(txt);
+    }
 
-      datosExpos.forEach(item => {
-        const busqueda = `${item.shipment} ${item.cliente} ${item.transportista || ''}`.toLowerCase();
-        if (!busqueda.includes(filtro)) return;
+    function cumpleFiltros(item, filtros) {
+      const busqueda = `${item.shipment} ${item.cliente} ${item.destino || ""} ${item.transportista || ""} ${item.folio || ""} ${item.folioCompacto || ""}`.toLowerCase();
+      if (filtros.texto && !busqueda.includes(filtros.texto)) return false;
 
-        const esConFolio = item.folio.toUpperCase().includes("CON FOLIO") || item.folio.toUpperCase().includes("FOLIO:");
-        if (filtroFolio === "CON FOLIO" && !esConFolio) return;
-        if (filtroFolio === "SIN FOLIO" && esConFolio) return;
-        count++;
+      if (filtros.semaforo !== "TODOS" && item.semaforo !== filtros.semaforo) return false;
+
+      const folioUpper = String(item.folio || "").toUpperCase();
+      const esConFolio = folioUpper.includes("CON FOLIO") || folioUpper.includes("FOLIO:");
+      if (filtros.folio === "CON FOLIO" && !esConFolio) return false;
+      if (filtros.folio === "SIN FOLIO" && esConFolio) return false;
+
+      if (filtros.armado !== "TODOS") {
+        const listo = esListoParaCargar(item);
+        const armadoU = String(item.estatusArmado || "").toUpperCase();
+        const pickingU = String(item.picking || "").toUpperCase();
+        if (filtros.armado === "LISTO PARA CARGAR" && !listo) return false;
+        if (filtros.armado === "ARMADO COMPLETO" && !armadoU.includes("ARMADO COMPLETO") && !listo) return false;
+        if (filtros.armado === "EN PROCESO" && !(armadoU.includes("PROCESO") || armadoU.includes("PENDIENTE") || armadoU.includes("CRÍTICO"))) return false;
+        if (filtros.armado === "SIN PICKING" && !pickingU.includes("SIN PICKING")) return false;
+      }
+
+      return true;
+    }
+
+    function ordenarLista(lista, criterio) {
+      if (criterio === "SHEET") return lista;
+      const copia = [...lista];
+      const pesoSem = s => (s === "🔴" ? 1 : (s === "🟠" ? 2 : 3));
+      const parsePct = s => parseFloat(String(s || "").replace("%", "")) || 0;
+
+      copia.sort((a, b) => {
+        if (criterio === "SEMAFORO") return pesoSem(a.semaforo) - pesoSem(b.semaforo);
+        if (criterio === "TAREAS_DESC") return parsePct(b.avanceTareas) - parsePct(a.avanceTareas);
+        if (criterio === "PICKING_DESC") {
+          const pA = esListoParaCargar(a) ? 999 : parsePct(a.picking);
+          const pB = esListoParaCargar(b) ? 999 : parsePct(b.picking);
+          return pB - pA;
+        }
+        if (criterio === "CLIENTE_ASC") return String(a.cliente || "").localeCompare(String(b.cliente || ""));
+        return 0;
+      });
+      return copia;
+    }
+
+    function renderTabla(listaOriginal, tbodyId, badgeId, filtros) {
+      const tbody = document.getElementById(tbodyId);
+      const badge = document.getElementById(badgeId);
+      tbody.innerHTML = "";
+
+      const filtrados = ordenarLista(listaOriginal.filter(item => cumpleFiltros(item, filtros)), filtros.orden);
+      badge.innerText = `${filtrados.length} envíos`;
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center italic" style="color: var(--text-muted)">No hay registros que coincidan con los filtros actuales.</td></tr>`;
+        return;
+      }
+
+      filtrados.forEach(item => {
+        const esConFolio = String(item.folio || "").toUpperCase().includes("CON FOLIO") || String(item.folio || "").toUpperCase().includes("FOLIO:");
+        const listo = esListoParaCargar(item);
+        const pickingMostrar = listo ? "LISTO PARA CARGAR" : item.picking;
+        const bordeFila = item.semaforo === "🔴"
+          ? "border-l-[3px] border-l-[#D92D20]"
+          : (listo ? "border-l-[3px] border-l-[#037A48]" : "");
 
         const tr = document.createElement("tr");
-        tr.className = "hover:bg-slate-50 transition cursor-pointer";
-        tr.title = "Haz clic para ver la ficha completa";
+        tr.className = `tx-row transition cursor-pointer ${bordeFila}`;
+        tr.title = "Clic para ver ficha operativa y acciones";
         tr.onclick = () => abrirModal(item);
-        tr.innerHTML = `
-          <td class="py-2.5 px-3 text-center">${dotHtmlSegunSemaforo(item.semaforo)}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-[#182237] hover:underline">${item.shipment}</td>
-          <td class="py-2.5 px-3 font-medium text-slate-800">${item.cliente}</td>
-          <td class="py-2.5 px-3 text-[#6B7280] font-mono text-[10px]">${item.limiteSalida}</td>
-          <td class="py-2.5 px-3 font-mono">${item.picking}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-slate-700">${item.tiempoRestante}</td>
-          <td class="py-2.5 px-3">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${esConFolio ? 'bg-[#C0D838]/20 text-[#182237] border border-[#C0D838]/40' : 'bg-[#FEE4E2] text-[#D92D20] border border-rose-200'}">
-              ${item.folio}
-            </span>
-          </td>
-        `;
-        tabla.appendChild(tr);
-      });
 
-      document.getElementById("badge-total-expo").innerText = `${count} envíos`;
-      if (count === 0) {
-        tabla.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 italic">No hay registros de Expos / Intras</td></tr>`;
-      }
+        const notaPill = item.notasBot
+          ? `<span class="ml-1 inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-500" title="${escapeHtml(item.notasBot)}"><i class="fa-solid fa-note-sticky"></i></span>`
+          : "";
+
+        const colorTiempo = item.semaforo === "🔴"
+          ? "color: var(--tx-red)"
+          : (item.semaforo === "🟠" ? "color: var(--tx-orange)" : "color: var(--text-main)");
+
+        const folioHtml = esConFolio
+          ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-[#C0D838]/25 border border-[#C0D838]/60 whitespace-nowrap">${escapeHtml(item.folio)}</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold border whitespace-nowrap" style="background-color: var(--tx-red-bg); color: var(--tx-red); border-color: rgba(217,45,32,0.25)">${escapeHtml(item.folio || "SIN FOLIO")}</span>`;
+
+        tr.innerHTML = `
+          <td class="py-1.5 px-1.5 text-center">${dotHtmlSegunSemaforo(item.semaforo)}</td>
+          <td class="py-1.5 px-1.5 font-mono font-bold whitespace-nowrap hover:underline">${escapeHtml(item.shipment)}</td>
+          <td class="py-1.5 px-1.5 min-w-[110px]">
+            <div class="font-semibold leading-tight break-words">${escapeHtml(item.cliente)}${notaPill}</div>
+            ${item.destino && item.destino !== "--" ? `<div class="text-[9.5px] leading-tight break-words opacity-80" style="color: var(--text-muted)">${escapeHtml(item.destino)}</div>` : ""}
+          </td>
+          <td class="py-1.5 px-1.5 font-mono text-[10px] whitespace-nowrap" style="color: var(--text-muted)" title="${escapeHtml(item.limiteSalida || "--")}">${formatearLimiteCompacto(item.limiteSalida)}</td>
+          <td class="py-1.5 px-1.5">${renderBarraPorcentaje(item.avanceTareas || "0%", false)}</td>
+          <td class="py-1.5 px-1.5">${renderBarraPorcentaje(pickingMostrar, true)}</td>
+          <td class="py-1.5 px-1.5 font-mono font-bold whitespace-nowrap" style="${colorTiempo}">${escapeHtml(item.tiempoRestante || "--")}</td>
+          <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${folioHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function actualizarKpisGlobales() {
-      let subNac = { total: datosNacionales.length, crit: 0, aten: 0, tiempo: 0 };
-      let subExp = { total: datosExpos.length, crit: 0, aten: 0, tiempo: 0 };
+      const contar = lista => {
+        const res = { total: lista.length, crit: 0, aten: 0, tiempo: 0, listos: 0, sinFolio: 0 };
+        lista.forEach(i => {
+          if (i.semaforo === "🔴") res.crit++;
+          else if (i.semaforo === "🟠") res.aten++;
+          else res.tiempo++;
+          if (esListoParaCargar(i)) res.listos++;
+          if (String(i.folio || "").toUpperCase().includes("SIN FOLIO")) res.sinFolio++;
+        });
+        return res;
+      };
 
-      datosNacionales.forEach(i => {
-        if (i.semaforo === "🔴") subNac.crit++;
-        else if (i.semaforo === "🟠") subNac.aten++;
-        else subNac.tiempo++;
-      });
-
-      datosExpos.forEach(i => {
-        if (i.semaforo === "🔴") subExp.crit++;
-        else if (i.semaforo === "🟠") subExp.aten++;
-        else subExp.tiempo++;
-      });
+      const subNac = contar(datosNacionales);
+      const subExp = contar(datosExpos);
 
       document.getElementById("kpi-total-global").innerText = subNac.total + subExp.total;
       document.getElementById("kpi-total-criticos").innerText = kpisOficiales.criticos || (subNac.crit + subExp.crit);
@@ -496,53 +1181,128 @@
       document.getElementById("sub-clientes-criticos").innerText = subNac.crit;
       document.getElementById("sub-clientes-atencion").innerText = subNac.aten;
       document.getElementById("sub-clientes-tiempo").innerText = subNac.tiempo;
-      document.getElementById("sub-clientes-completados").innerText = "--";
 
       document.getElementById("sub-expos-total").innerText = subExp.total;
       document.getElementById("sub-expos-criticos").innerText = subExp.crit;
       document.getElementById("sub-expos-atencion").innerText = subExp.aten;
       document.getElementById("sub-expos-tiempo").innerText = subExp.tiempo;
-      document.getElementById("sub-expos-completados").innerText = "--";
+
+      document.getElementById("sub-listos-cargar").innerText = subNac.listos + subExp.listos;
+      document.getElementById("sub-sin-folio").innerText = subNac.sinFolio + subExp.sinFolio;
+    }
+
+    function obtenerFiltrosActuales() {
+      return {
+        texto: document.getElementById("filtro-texto").value.toLowerCase().trim(),
+        semaforo: document.getElementById("filtro-semaforo").value,
+        folio: document.getElementById("filtro-folio").value,
+        armado: document.getElementById("filtro-armado").value,
+        orden: document.getElementById("orden-tabla").value
+      };
+    }
+
+    function actualizarEstadoUiFiltros(filtros) {
+      const hayFiltros = filtros.texto !== "" || filtros.semaforo !== "TODOS" || filtros.folio !== "TODOS" || filtros.armado !== "TODOS" || filtros.orden !== "SHEET";
+      document.getElementById("btn-limpiar-filtros").classList.toggle("hidden", !hayFiltros);
+
+      const mapCards = {
+        "kpi-card-todos": filtros.semaforo === "TODOS" && filtros.armado === "TODOS",
+        "kpi-card-criticos": filtros.semaforo === "🔴",
+        "kpi-card-atencion": filtros.semaforo === "🟠",
+        "kpi-card-tiempo": filtros.semaforo === "🟢",
+        "kpi-card-listos": filtros.armado === "LISTO PARA CARGAR"
+      };
+      Object.keys(mapCards).forEach(id => {
+        document.getElementById(id).classList.toggle("kpi-active", Boolean(mapCards[id]));
+      });
     }
 
     function renderTodo() {
-      const filtro = document.getElementById("filtro-texto").value.toLowerCase();
-      const filtroFolio = document.getElementById("filtro-folio").value;
-      
+      const filtros = obtenerFiltrosActuales();
       actualizarKpisGlobales();
-      renderNacionales(filtro, filtroFolio);
-      renderExpos(filtro, filtroFolio);
-      document.getElementById("reloj-sistema").innerText = new Date().toLocaleTimeString('es-MX');
+      actualizarEstadoUiFiltros(filtros);
+      renderTabla(datosNacionales, "cuerpo-nacionales", "badge-total-nac", filtros);
+      renderTabla(datosExpos, "cuerpo-expos", "badge-total-expo", filtros);
+    }
+
+    function aplicarFiltroKpi(modo) {
+      document.getElementById("filtro-semaforo").value = "TODOS";
+      document.getElementById("filtro-armado").value = "TODOS";
+      if (modo === "🔴" || modo === "🟠" || modo === "🟢") {
+        document.getElementById("filtro-semaforo").value = modo;
+      } else if (modo === "LISTOS") {
+        document.getElementById("filtro-armado").value = "LISTO PARA CARGAR";
+      }
+      renderTodo();
+    }
+
+    function limpiarFiltros() {
+      document.getElementById("filtro-texto").value = "";
+      document.getElementById("filtro-semaforo").value = "TODOS";
+      document.getElementById("filtro-folio").value = "TODOS";
+      document.getElementById("filtro-armado").value = "TODOS";
+      document.getElementById("orden-tabla").value = "SHEET";
+      renderTodo();
+    }
+
+    // ==================== MODAL FICHA OPERATIVA ====================
+    function verTrackingDesdeModal() {
+      if (viajeModalActivo && typeof mostrarModalTrackingViaje === "function") {
+        mostrarModalTrackingViaje(viajeModalActivo.shipment);
+      } else {
+        mostrarToast("El módulo de línea de tiempo no está disponible.", "warning");
+      }
     }
 
     function abrirModal(item) {
+      viajeModalActivo = item;
+      document.getElementById("mdl-semaforo-dot").innerHTML = dotHtmlSegunSemaforo(item.semaforo);
       document.getElementById("mdl-shipment").innerText = item.shipment;
+      document.getElementById("mdl-tipo-badge").innerText = item.tipo || (String(item.shipment).startsWith("9") || String(item.shipment).startsWith("8") || String(item.shipment).startsWith("65") ? "EXPOS / INTRAS" : "CLIENTES");
+
       document.getElementById("mdl-cliente").innerText = item.cliente || "--";
       document.getElementById("mdl-transportista").innerText = item.transportista || "--";
       document.getElementById("mdl-destino").innerText = item.destino || "--";
+      document.getElementById("mdl-estatus-plan").innerText = item.estatusPlan || "--";
       document.getElementById("mdl-cita").innerText = item.citaCarga || "--";
       document.getElementById("mdl-limite").innerText = item.limiteSalida || "--";
-      document.getElementById("mdl-folio").innerText = item.folio || "SIN FOLIO";
-      
+      document.getElementById("mdl-tiempo-rest").innerText = item.tiempoRestante || "--";
+      document.getElementById("mdl-folio").innerText = item.folioCompacto ? `${item.folio} (${item.folioCompacto})` : (item.folio || "SIN FOLIO");
+
       const armado = item.estatusArmado || "--";
-      let badgeArmado = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700">${armado}</span>`;
-      if (armado.includes("COMPLETO")) {
-        badgeArmado = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-[#037A48] border border-emerald-300">🟢 ${armado}</span>`;
+      let badgeArmado = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-800">${escapeHtml(armado)}</span>`;
+      if (armado.includes("LISTO PARA CARGA") || armado.includes("COMPLETO")) {
+        badgeArmado = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-[#037A48] border border-emerald-300">🟢 ${escapeHtml(armado)}</span>`;
       } else if (armado.includes("PENDIENTE") || armado.includes("EN PROCESO")) {
-        badgeArmado = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-[#E07A00] border border-amber-300">🟠 ${armado}</span>`;
+        badgeArmado = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-[#E07A00] border border-amber-300">🟠 ${escapeHtml(armado)}</span>`;
       } else if (armado.includes("CRÍTICO")) {
-        badgeArmado = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-[#D92D20] border border-rose-300">🔴 ${armado}</span>`;
+        badgeArmado = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-[#D92D20] border border-rose-300">🔴 ${escapeHtml(armado)}</span>`;
       }
       document.getElementById("mdl-armado").innerHTML = badgeArmado;
 
+      document.getElementById("mdl-picking").innerText = item.picking || "--";
       document.getElementById("mdl-restos-armadas").innerText = (item.armadas || item.totalRestos) ? `${item.armadas || 0} / ${item.totalRestos || 0}` : "--";
       document.getElementById("mdl-pct-restos").innerText = item.pctRestos ? `${item.pctRestos}%` : "--";
-      document.getElementById("mdl-pct-tareas").innerText = item.pctTareas ? `${item.pctTareas}%` : "--";
+      document.getElementById("mdl-pct-tareas").innerText = item.pctTareas ? `${item.pctTareas}%` : (item.avanceTareas || "--");
 
       document.getElementById("mdl-izel").innerText = item.salidaIzel || "Sin Salida";
       document.getElementById("mdl-puntualidad").innerText = item.puntualidadCita || "--";
       document.getElementById("mdl-ejecutados").innerText = item.ejecutados || "--";
-      
+      document.getElementById("mdl-notas-texto").innerText = item.notasBot || "Sin notas registradas.";
+      document.getElementById("input-mdl-nota").value = "";
+      document.getElementById("mdl-auditor-input").value = getAuditorActual();
+
+      const btnListo = document.getElementById("btn-mdl-listo-carga");
+      if (esListoParaCargar(item)) {
+        btnListo.disabled = true;
+        btnListo.className = "bg-emerald-100 text-[#037A48] border border-emerald-300 text-[11px] font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 cursor-default";
+        btnListo.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Liberado · Listo para Carga</span>`;
+      } else {
+        btnListo.disabled = false;
+        btnListo.className = "bg-[#037A48] hover:bg-emerald-700 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-sm";
+        btnListo.innerHTML = `<i class="fa-solid fa-check-double text-[#C0D838]"></i><span>Marcar Listo para Carga</span>`;
+      }
+
       document.getElementById("modal-detalle").classList.remove("hidden");
     }
 
@@ -550,37 +1310,307 @@
       document.getElementById("modal-detalle").classList.add("hidden");
     }
 
-    async function cargarDatos(forzarActualizacion = false) {
-      const msg = document.getElementById("mensaje-estado-carga");
-      const icon = document.getElementById("icono-sync");
-      
+    async function marcarListoDesdeModal() {
+      if (!viajeModalActivo) return;
+      const auditor = (document.getElementById("mdl-auditor-input").value || getAuditorActual()).trim().toUpperCase();
+      if (!auditor) {
+        mostrarToast("Ingresa el nombre del auditor antes de liberar.", "warning");
+        return;
+      }
+      if (!confirm(`¿Confirmas marcar el Shipment ${viajeModalActivo.shipment} como LISTO PARA CARGA por ${auditor}?`)) {
+        return;
+      }
+
+      if (!getAppsScriptUrl()) {
+        mostrarToast("Acción de escritura no disponible en modo lectura directa. Configura una URL /exec en Config (⚙️) si deseas escribir en Sheets.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById("btn-mdl-listo-carga");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Liberando...</span>`;
+
       try {
-        icon.classList.add("fa-spin");
-        msg.innerText = forzarActualizacion ? "Calculando fórmulas en Google Sheets..." : "Sincronizando...";
-        
-        const urlPeticion = forzarActualizacion 
-          ? `${APPS_SCRIPT_URL}?vista=monitoreo&accion=actualizar`
-          : `${APPS_SCRIPT_URL}?vista=monitoreo`;
+        const fechaStr = new Date().toLocaleString("es-MX");
+        const resp = await fetch(getAppsScriptUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "marcarListoParaCarga",
+            shipment: viajeModalActivo.shipment,
+            auditor: auditor,
+            fecha: fechaStr,
+            canal: "WEB"
+          })
+        });
+        const resJson = await resp.json();
+        if (resJson.success) {
+          viajeModalActivo.estatusArmado = "AUDITADO - LISTO PARA CARGA";
+          viajeModalActivo.picking = "LISTO PARA CARGAR";
+          localStorage.setItem(STORAGE_AUDITOR_KEY, auditor);
 
-        const respuesta = await fetch(urlPeticion);
-        const json = await respuesta.json();
+          if (typeof registrarProcesoViaje === "function") {
+            registrarProcesoViaje({
+              numeroViaje: viajeModalActivo.shipment,
+              proceso: "SEMAFORO_MONITOREO",
+              estatus: "AUDITADO - LISTO PARA CARGA",
+              usuario: auditor,
+              cliente: viajeModalActivo.cliente || "",
+              destino: viajeModalActivo.destino || "",
+              observaciones: "Liberado desde Semáforo V2"
+            });
+          }
 
-        if (json.embarquesCliente) datosNacionales = json.embarquesCliente;
-        if (json.exposIntras) datosExpos = json.exposIntras;
-        if (json.kpisOficiales) kpisOficiales = json.kpisOficiales;
-
-        msg.innerText = "Sincronizado con DASHBOARD";
-        setTimeout(() => { msg.innerText = ""; }, 2500);
-        renderTodo();
+          mostrarToast(resJson.message || `Shipment ${viajeModalActivo.shipment} marcado Listo para Carga.`, "success");
+          abrirModal(viajeModalActivo);
+          renderTodo();
+          setTimeout(() => cargarDatos(false), 1200);
+        } else {
+          mostrarToast(resJson.message || "No se pudo liberar el shipment.", "error");
+          abrirModal(viajeModalActivo);
+        }
       } catch (err) {
-        console.error("Error al obtener datos:", err);
-        msg.innerText = "Error al conectar con Sheets.";
-      } finally {
-        icon.classList.remove("fa-spin");
+        console.error(err);
+        mostrarToast("Error de red al marcar Listo para Carga.", "error");
+        abrirModal(viajeModalActivo);
       }
     }
 
-    // Función para subir directamente el archivo CSV desde la interfaz
+    async function guardarNotaDesdeModal() {
+      if (!viajeModalActivo) return;
+      const nota = document.getElementById("input-mdl-nota").value.trim();
+      if (!nota) {
+        mostrarToast("Escribe una nota o incidencia antes de guardar.", "warning");
+        return;
+      }
+
+      if (!getAppsScriptUrl()) {
+        mostrarToast("Guardar notas requiere una URL /exec de Apps Script configurada en Config (⚙️).", "warning");
+        return;
+      }
+
+      const auditor = (document.getElementById("mdl-auditor-input").value || getAuditorActual()).trim().toUpperCase();
+      const btn = document.getElementById("btn-mdl-guardar-nota");
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch(getAppsScriptUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "registrarIncidencia",
+            shipment: viajeModalActivo.shipment,
+            mensaje: nota,
+            tipo: "NOTA",
+            usuario: auditor,
+            canal: "WEB"
+          })
+        });
+        const resJson = await resp.json();
+        if (resJson.success) {
+          const pref = `[${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })} ${auditor}] ${nota}`;
+          viajeModalActivo.notasBot = viajeModalActivo.notasBot ? `${pref} | ${viajeModalActivo.notasBot}` : pref;
+          document.getElementById("mdl-notas-texto").innerText = viajeModalActivo.notasBot;
+          document.getElementById("input-mdl-nota").value = "";
+          mostrarToast("Nota operativa registrada.", "success");
+          renderTodo();
+        } else {
+          mostrarToast(resJson.message || "Esta acción requiere el Backend V2 configurado en Config.", "warning");
+        }
+      } catch (err) {
+        mostrarToast("Error al guardar nota en Apps Script.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ==================== CARGA DE DATOS DESDE GOOGLE SHEETS ====================
+    async function cargarDatos(forzarActualizacion = false) {
+      if (sincronizandoAhora) return;
+      sincronizandoAhora = true;
+
+      const msg = document.getElementById("mensaje-estado-carga");
+      const icon = document.getElementById("icono-sync");
+      const indicador = document.getElementById("indicador-conexion");
+
+      try {
+        icon.classList.add("fa-spin");
+        indicador.className = "w-2 h-2 rounded-full bg-amber-400";
+        msg.innerText = forzarActualizacion ? "Actualizando desde LiveTrax semaforo..." : "Sincronizando desde Matriz...";
+
+        const sheetId = getSheetId();
+        const [gvizMatriz, gvizDash] = await Promise.all([
+          consultarHojaGoogle(sheetId, SHEET_MATRIZ_NAME),
+          consultarHojaGoogle(sheetId, SHEET_DASHBOARD_NAME, "L5:L5").catch(() => null)
+        ]);
+
+        let completadosSheet = "";
+        if (gvizDash && gvizDash.table && gvizDash.table.rows && gvizDash.table.rows[0]) {
+          completadosSheet = celdaTexto(gvizDash.table.rows[0], 0);
+        }
+
+        const datos = transformarMatrizLiveTrax(gvizMatriz, completadosSheet);
+        datosNacionales = datos.embarquesCliente;
+        datosExpos = datos.exposIntras;
+        kpisOficiales = datos.kpisOficiales;
+
+        sincronizarCacheSam21DesdeMonitoreo([...datosNacionales, ...datosExpos]);
+
+        indicador.className = "w-2 h-2 rounded-full bg-emerald-400";
+        document.getElementById("ultima-sync-label").innerText = `Sync: ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
+        msg.innerText = "Sincronizado con LiveTrax (Matriz)";
+        setTimeout(() => { msg.innerText = ""; }, 2500);
+        renderTodo();
+      } catch (err) {
+        console.error("Error al obtener datos de Google Sheets:", err);
+        indicador.className = "w-2 h-2 rounded-full bg-rose-500";
+        msg.innerText = "Error al leer Google Sheet (verifica acceso de lectura).";
+      } finally {
+        icon.classList.remove("fa-spin");
+        sincronizandoAhora = false;
+      }
+    }
+
+    // ==================== CACHÉ COMPARTIDO SAM 21 + SUBIDA CSV ====================
+    function parseCsvLine(line) {
+      const cols = [];
+      let actual = "";
+      let enComillas = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (enComillas && line[i + 1] === '"') {
+            actual += '"';
+            i++;
+          } else {
+            enComillas = !enComillas;
+          }
+        } else if (ch === "," && !enComillas) {
+          cols.push(actual.trim());
+          actual = "";
+        } else {
+          actual += ch;
+        }
+      }
+      cols.push(actual.trim());
+      return cols;
+    }
+
+    function guardarCacheHCargaParaSam21(csvText, nombreArchivo) {
+      try {
+        const lines = csvText.split(/\r\n|\n/);
+        if (lines.length <= 1) return;
+
+        let avanceWmsMap = {};
+        try {
+          const previo = localStorage.getItem("SAM21_avanceWmsMap");
+          if (previo) avanceWmsMap = JSON.parse(previo);
+        } catch (e) {}
+
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          const cols = parseCsvLine(line);
+          if (cols.length < 11) continue;
+
+          const shipment = String(cols[10] || "").replace(/\|/g, "").trim();
+          if (!shipment || isNaN(Number(shipment))) continue;
+
+          const statusHCarga = String(cols[6] || "").toUpperCase();
+          const picadas = parseFloat(String(cols[39] || "0").replace(/,/g, "")) || 0;
+          const totalRestos = parseFloat(String(cols[38] || "0").replace(/,/g, "")) || 0;
+          const bahia = cols[46] || "";
+
+          let pct = 0;
+          if (totalRestos > 0) pct = Math.round((picadas / totalRestos) * 100);
+
+          if (!avanceWmsMap[shipment] || picadas >= (avanceWmsMap[shipment].picadas || 0)) {
+            avanceWmsMap[shipment] = {
+              picadas: Math.round(picadas),
+              total: Math.round(totalRestos),
+              pct: pct,
+              bahia: bahia,
+              status: statusHCarga,
+              solicitado: true
+            };
+          }
+
+          if (statusHCarga.includes("LISTO PARA CARGA") || statusHCarga.includes("DESPACHADO") || statusHCarga.includes("EJECUTADO")) {
+            const claveDedup = `${shipment}|${statusHCarga}`;
+            if (!trackingRegistradosSesion.has(claveDedup) && typeof registrarProcesoViaje === "function") {
+              trackingRegistradosSesion.add(claveDedup);
+              registrarProcesoViaje({
+                numeroViaje: shipment,
+                proceso: "SEMAFORO_MONITOREO",
+                estatus: statusHCarga,
+                usuario: "SEMAFORO WMS",
+                cliente: cols[12] || "",
+                destino: "",
+                observaciones: `Cargado desde CSV ${nombreArchivo || "H.CARGA"}`
+              });
+            }
+          }
+        }
+
+        localStorage.setItem("SAM21_avanceWmsMap", JSON.stringify(avanceWmsMap));
+        localStorage.setItem("SAM21_hCargaOrigen", nombreArchivo || "Semáforo H.CARGA");
+        localStorage.setItem("SAM21_lastSaved", new Date().toISOString());
+      } catch (err) {
+        console.warn("No se pudo guardar caché compartido de H.CARGA para SAM 21:", err);
+      }
+    }
+
+    function sincronizarCacheSam21DesdeMonitoreo(listaViajes) {
+      if (!Array.isArray(listaViajes) || listaViajes.length === 0) return;
+      try {
+        let avanceWmsMap = {};
+        const previo = localStorage.getItem("SAM21_avanceWmsMap");
+        if (previo) avanceWmsMap = JSON.parse(previo);
+
+        listaViajes.forEach(item => {
+          const sh = String(item.shipment || "").replace(/\|/g, "").trim();
+          if (!sh || isNaN(Number(sh))) return;
+
+          const picadas = Math.round(parseFloat(item.armadas) || 0);
+          const total = Math.round(parseFloat(item.totalRestos) || 0);
+          const pct = Math.round(parseFloat(item.pctRestos) || 0);
+          const status = String(item.estatusArmado || "").toUpperCase();
+          const solicitado = (picadas > 0 || total > 0 || (status && !status.includes("NO SOLICITADO") && status !== "-" && status !== "--"));
+
+          if (solicitado && (!avanceWmsMap[sh] || picadas >= (avanceWmsMap[sh].picadas || 0))) {
+            avanceWmsMap[sh] = {
+              picadas: picadas,
+              total: total,
+              pct: pct,
+              bahia: (avanceWmsMap[sh] && avanceWmsMap[sh].bahia) || "",
+              status: status || "EN PROCESO",
+              solicitado: true
+            };
+          }
+
+          if (status.includes("LISTO PARA CARGA") || status.includes("DESPACHADO") || status.includes("EJECUTADO")) {
+            const claveDedup = `${sh}|${status}`;
+            if (!trackingRegistradosSesion.has(claveDedup) && typeof registrarProcesoViaje === "function") {
+              trackingRegistradosSesion.add(claveDedup);
+              registrarProcesoViaje({
+                numeroViaje: sh,
+                proceso: "SEMAFORO_MONITOREO",
+                estatus: status,
+                usuario: "SEMAFORO WMS",
+                cliente: item.cliente || "",
+                destino: item.destino || "",
+                observaciones: `Cita: ${item.citaCarga || "--"} | Salida: ${item.limiteSalida || "--"}`
+              });
+            }
+          }
+        });
+
+        localStorage.setItem("SAM21_avanceWmsMap", JSON.stringify(avanceWmsMap));
+      } catch (err) {
+        console.warn("Error al sincronizar caché desde monitoreo:", err);
+      }
+    }
+
     function subirArchivoCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -588,27 +1618,37 @@
       const msg = document.getElementById("mensaje-estado-carga");
       const icon = document.getElementById("icono-sync");
       icon.classList.add("fa-spin");
-      msg.innerText = `Subiendo y procesando ${file.name}...`;
+      msg.innerText = `Procesando ${file.name}...`;
 
       const reader = new FileReader();
-      reader.onload = async function(e) {
+      reader.onload = async function (e) {
         const contenidoCsv = e.target.result;
+        guardarCacheHCargaParaSam21(contenidoCsv, file.name);
+        if (!getAppsScriptUrl()) {
+          mostrarToast("CSV guardado en caché local SAM 21. Para subirlo a Sheets, configura una URL /exec en Config (⚙️).", "info");
+          msg.innerText = "CSV guardado en caché local";
+          icon.classList.remove("fa-spin");
+          event.target.value = "";
+          setTimeout(() => { msg.innerText = ""; }, 4000);
+          return;
+        }
         try {
-          const resp = await fetch(APPS_SCRIPT_URL, {
+          const resp = await fetch(getAppsScriptUrl(), {
             method: "POST",
             body: contenidoCsv,
             headers: { "Content-Type": "text/plain;charset=utf-8" }
           });
           const resJson = await resp.json();
           if (resJson.success) {
-            msg.innerText = "¡CSV Procesado y Semáforos Actualizados!";
+            mostrarToast("CSV IZEL procesado y semáforos actualizados.", "success");
+            msg.innerText = "¡CSV procesado!";
             cargarDatos(false);
           } else {
-            msg.innerText = "Aviso: " + resJson.message;
+            mostrarToast(resJson.message || "Aviso al procesar CSV.", "warning");
           }
         } catch (err) {
           console.error(err);
-          msg.innerText = "Error al enviar CSV a Apps Script.";
+          mostrarToast("Error al enviar CSV a Apps Script.", "error");
         } finally {
           icon.classList.remove("fa-spin");
           event.target.value = "";
@@ -618,47 +1658,351 @@
       reader.readAsText(file, "ISO-8859-1");
     }
 
+    // ==================== VISTAS, TEMA Y MONITOR ====================
     function cambiarVista(modo) {
+      vistaActual = modo;
       const pNac = document.getElementById("panel-nacionales");
       const pExp = document.getElementById("panel-expos");
       const cont = document.getElementById("contenedor-tablas");
-      
+
       const bAmbos = document.getElementById("btn-tab-ambos");
       const bNac = document.getElementById("btn-tab-nacionales");
       const bExp = document.getElementById("btn-tab-expos");
 
       [bAmbos, bNac, bExp].forEach(b => {
-        b.className = "px-2.5 py-1 rounded font-semibold text-[11px] text-slate-300 hover:text-white transition";
+        b.className = "px-2.5 py-1 rounded font-semibold text-[11px] text-slate-300 hover:text-white transition cursor-pointer";
       });
 
-      if (modo === 'ambos') {
-        cont.className = "max-w-[1850px] mx-auto px-4 pb-8 w-full flex-1 grid grid-cols-1 xl:grid-cols-2 gap-6 items-start";
+      if (modo === "ambos") {
+        cont.className = "max-w-[1920px] mx-auto px-3 pb-8 w-full flex-1 grid grid-cols-1 xl:grid-cols-2 gap-4 items-start";
         pNac.classList.remove("hidden");
         pExp.classList.remove("hidden");
-        bAmbos.className = "px-2.5 py-1 rounded font-semibold text-[11px] bg-[#C0D838] text-[#182237]";
-      } else if (modo === 'nacionales') {
-        cont.className = "max-w-[1850px] mx-auto px-4 pb-8 w-full flex-1 flex flex-col gap-6 items-start";
+        bAmbos.className = "px-2.5 py-1 rounded font-semibold text-[11px] bg-[#C0D838] text-[#182237] cursor-pointer";
+      } else if (modo === "nacionales") {
+        cont.className = "max-w-[1920px] mx-auto px-3 pb-8 w-full flex-1 flex flex-col gap-4 items-start";
         pNac.classList.remove("hidden");
         pExp.classList.add("hidden");
-        bNac.className = "px-2.5 py-1 rounded font-semibold text-[11px] bg-[#C0D838] text-[#182237]";
-      } else if (modo === 'expos') {
-        cont.className = "max-w-[1850px] mx-auto px-4 pb-8 w-full flex-1 flex flex-col gap-6 items-start";
+        bNac.className = "px-2.5 py-1 rounded font-semibold text-[11px] bg-[#C0D838] text-[#182237] cursor-pointer";
+      } else if (modo === "expos") {
+        cont.className = "max-w-[1920px] mx-auto px-3 pb-8 w-full flex-1 flex flex-col gap-4 items-start";
         pNac.classList.add("hidden");
         pExp.classList.remove("hidden");
-        bExp.className = "px-2.5 py-1 rounded font-semibold text-[11px] bg-[#C0D838] text-[#182237]";
+        bExp.className = "px-2.5 py-1 rounded font-semibold text-[11px] bg-[#C0D838] text-[#182237] cursor-pointer";
       }
     }
 
-    document.getElementById("filtro-texto").addEventListener("input", renderTodo);
-    document.getElementById("filtro-folio").addEventListener("change", renderTodo);
+    function aplicarTema(tema) {
+      document.documentElement.setAttribute("data-theme", tema);
+      localStorage.setItem(STORAGE_THEME_KEY, tema);
+      const icono = document.getElementById("icono-tema");
+      const texto = document.getElementById("texto-tema");
+      if (tema === "oscuro") {
+        icono.className = "fa-solid fa-sun text-[#C0D838]";
+        texto.innerText = "Claro";
+      } else {
+        icono.className = "fa-solid fa-moon text-[#C0D838]";
+        texto.innerText = "Oscuro";
+      }
+    }
 
+    function alternarTema() {
+      const actual = document.documentElement.getAttribute("data-theme") || "traxion";
+      aplicarTema(actual === "traxion" ? "oscuro" : "traxion");
+    }
+
+    function alternarModoMonitor() {
+      const activo = document.body.classList.toggle("monitor-mode");
+      if (activo) {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        mostrarToast("Modo Monitor activado (Esc para salir).", "info");
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    // ==================== CONFIGURACIÓN ====================
+    function abrirModalConfig() {
+      document.getElementById("cfg-sheet-id").value = getSheetId();
+      document.getElementById("cfg-apps-url").value = getAppsScriptUrl();
+      document.getElementById("cfg-auditor").value = getAuditorActual();
+      document.getElementById("cfg-ping-resultado").classList.add("hidden");
+      document.getElementById("modal-config").classList.remove("hidden");
+    }
+
+    function cerrarModalConfig() {
+      document.getElementById("modal-config").classList.add("hidden");
+    }
+
+    function restablecerUrlDefault() {
+      document.getElementById("cfg-sheet-id").value = DEFAULT_SHEET_ID;
+      document.getElementById("cfg-apps-url").value = DEFAULT_APPS_SCRIPT_URL;
+    }
+
+    async function probarConexionConfig() {
+      const sheetId = (document.getElementById("cfg-sheet-id").value || "").trim() || DEFAULT_SHEET_ID;
+      const box = document.getElementById("cfg-ping-resultado");
+      box.classList.remove("hidden");
+      box.innerText = `Probando lectura directa de Google Sheet (${sheetId})...`;
+      try {
+        const gvizMatriz = await consultarHojaGoogle(sheetId, SHEET_MATRIZ_NAME);
+        const datos = transformarMatrizLiveTrax(gvizMatriz, "");
+        box.innerText = JSON.stringify({
+          status: "success",
+          fuente: "Google Sheets Directo (Matriz)",
+          sheetId: sheetId,
+          clientesActivos: datos.embarquesCliente.length,
+          exposActivos: datos.exposIntras.length,
+          kpis: datos.kpisOficiales
+        }, null, 2);
+      } catch (err) {
+        box.innerText = "Error al leer Google Sheet: " + err.message;
+      }
+    }
+
+    function guardarConfig() {
+      const sheetId = (document.getElementById("cfg-sheet-id").value || "").trim() || DEFAULT_SHEET_ID;
+      const url = (document.getElementById("cfg-apps-url").value || "").trim();
+      const auditor = (document.getElementById("cfg-auditor").value || "MARTIN").trim().toUpperCase();
+      localStorage.setItem(STORAGE_SHEET_ID_KEY, sheetId);
+      localStorage.setItem(STORAGE_URL_KEY, url);
+      localStorage.setItem(STORAGE_AUDITOR_KEY, auditor);
+      cerrarModalConfig();
+      mostrarToast("Configuración guardada. Sincronizando...", "success");
+      cargarDatos(false);
+    }
+
+    // ==================== CEREBRO CHATBOT DRAWER ====================
+    function abrirChatbot() {
+      document.getElementById("drawer-chatbot").classList.remove("hidden");
+      if (!botInicializado) {
+        botInicializado = true;
+        agregarMensajeBot(
+          "👋 Hola *" + getAuditorActual() + "*. Soy *GEMA*, el Cerebro Operativo de *TRAXIÓN MX21*.\nPregúntame por cualquier Shipment, Cliente, Andenes, Atrasos, Pending, Auditados, o usa los botones rápidos de arriba.",
+          ["Resumen operativo", "Críticos", "Andenes", "Atrasos", "Pending"]
+        );
+      }
+      setTimeout(() => document.getElementById("bot-input").focus(), 100);
+    }
+
+    function cerrarChatbot() {
+      document.getElementById("drawer-chatbot").classList.add("hidden");
+    }
+
+    function formatearTextoBotHtml(texto) {
+      return escapeHtml(texto)
+        .replace(/\*([^*]+)\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-[11px]">$1</code>')
+        .replace(/\n/g, "<br>");
+    }
+
+    function agregarMensajeUsuario(texto) {
+      const cont = document.getElementById("bot-mensajes");
+      const div = document.createElement("div");
+      div.className = "flex justify-end";
+      div.innerHTML = `<div class="bg-[#182237] text-white px-3.5 py-2 rounded-2xl rounded-tr-xs max-w-[85%] shadow-xs">${escapeHtml(texto)}</div>`;
+      cont.appendChild(div);
+      cont.scrollTop = cont.scrollHeight;
+    }
+
+    function agregarMensajeBot(texto, suggestions = []) {
+      const cont = document.getElementById("bot-mensajes");
+      const wrap = document.createElement("div");
+      wrap.className = "flex flex-col items-start gap-1.5";
+
+      const burbuja = document.createElement("div");
+      burbuja.className = "tx-subtle border px-3.5 py-2.5 rounded-2xl rounded-tl-xs max-w-[92%] shadow-xs leading-relaxed";
+      burbuja.innerHTML = formatearTextoBotHtml(texto);
+
+      const barraAcciones = document.createElement("div");
+      barraAcciones.className = "flex flex-wrap items-center gap-1.5";
+
+      const btnCopiar = document.createElement("button");
+      btnCopiar.type = "button";
+      btnCopiar.className = "text-[10px] font-semibold px-2 py-0.5 rounded border tx-card hover:opacity-80 cursor-pointer";
+      btnCopiar.innerHTML = '<i class="fa-regular fa-copy mr-1"></i>Copiar';
+      btnCopiar.onclick = () => {
+        navigator.clipboard.writeText(texto).then(() => mostrarToast("Copiado para WhatsApp / reporte.", "success"));
+      };
+      barraAcciones.appendChild(btnCopiar);
+
+      if (Array.isArray(suggestions)) {
+        suggestions.slice(0, 4).forEach(s => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#C0D838]/20 border border-[#C0D838]/50 hover:bg-[#C0D838]/35 transition cursor-pointer";
+          chip.innerText = s;
+          chip.onclick = () => {
+            if (s.endsWith(" ")) {
+              const inp = document.getElementById("bot-input");
+              inp.value = s;
+              inp.focus();
+            } else {
+              enviarChipBot(s);
+            }
+          };
+          barraAcciones.appendChild(chip);
+        });
+      }
+
+      wrap.appendChild(burbuja);
+      wrap.appendChild(barraAcciones);
+      cont.appendChild(wrap);
+      cont.scrollTop = cont.scrollHeight;
+    }
+
+    function enviarChipBot(texto) {
+      document.getElementById("bot-input").value = texto;
+      enviarMensajeChat(null);
+    }
+
+    function resolverBotLocalFallback(textoOriginal) {
+      const q = textoOriginal.toLowerCase().trim();
+      const todos = [...datosNacionales, ...datosExpos];
+      const matchNum = textoOriginal.match(/\b(\d{5,14})\b/);
+
+      if (matchNum) {
+        const ship = matchNum[1];
+        const v = todos.find(x => String(x.shipment) === ship || String(x.folioCompacto || "") === ship);
+        if (v) {
+          return {
+            reply: `${v.semaforo} *Shipment ${v.shipment}* (Modo Local)\n• Cliente: *${v.cliente}*\n• Límite Salida: \`${v.limiteSalida}\` | Restante: *${v.tiempoRestante}*\n• Tareas: *${v.avanceTareas}* | Picking: *${v.picking}*\n• Folio: *${v.folio}*\n\n_Nota: Configura la URL del Backend V2 en Config para acciones y consulta histórica completa._`,
+            suggestions: ["Resumen operativo", "Críticos"]
+          };
+        }
+      }
+
+      if (q.includes("critico") || q.includes("crítico") || q.includes("rojo")) {
+        const cr = todos.filter(v => v.semaforo === "🔴").slice(0, 10);
+        return {
+          reply: cr.length
+            ? `🔴 *Críticos (${cr.length}):*\n` + cr.map(c => `• \`${c.shipment}\` | ${c.cliente} | *${c.tiempoRestante}*`).join("\n")
+            : "No hay embarques críticos activos.",
+          suggestions: ["Resumen operativo", "Sin folio"]
+        };
+      }
+
+      if (q.includes("riesgo") || q.includes("naranja")) {
+        const ri = todos.filter(v => v.semaforo === "🟠").slice(0, 10);
+        return {
+          reply: ri.length
+            ? `🟠 *En Riesgo (${ri.length}):*\n` + ri.map(c => `• \`${c.shipment}\` | ${c.cliente} | *${c.tiempoRestante}*`).join("\n")
+            : "No hay embarques en riesgo.",
+          suggestions: ["Resumen operativo", "Críticos"]
+        };
+      }
+
+      if (q.includes("listo")) {
+        const li = todos.filter(esListoParaCargar);
+        return {
+          reply: li.length
+            ? `✅ *Listos para Carga (${li.length}):*\n` + li.map(c => `• \`${c.shipment}\` | ${c.cliente}`).join("\n")
+            : "No hay embarques marcados como Listos para Carga.",
+          suggestions: ["Resumen operativo"]
+        };
+      }
+
+      if (q.includes("sin folio")) {
+        const sf = todos.filter(v => String(v.folio || "").toUpperCase().includes("SIN FOLIO"));
+        return {
+          reply: sf.length
+            ? `🚫 *Sin Folio (${sf.length}):*\n` + sf.map(c => `• \`${c.shipment}\` | ${c.cliente}`).join("\n")
+            : "Todos los embarques tienen folio.",
+          suggestions: ["Resumen operativo"]
+        };
+      }
+
+      return {
+        reply: `📊 *Resumen en Memoria (Modo Local)*\n• Clientes: *${datosNacionales.length}* | EXPOS: *${datosExpos.length}*\n• 🔴 Críticos: *${kpisOficiales.criticos}* | 🟠 Riesgo: *${kpisOficiales.enRiesgo}*\n• 🟢 Tiempo: *${kpisOficiales.enTiempo}* | ✅ Completados: *${kpisOficiales.completados}*\n\n_Tip: Pega la URL del Web App V2 en el botón Config (⚙️) para activar acciones del Chatbot en el nuevo Sheet._`,
+        suggestions: ["Críticos", "Sin folio", "Listos para cargar"]
+      };
+    }
+
+    async function enviarMensajeChat(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById("bot-input");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      input.value = "";
+      agregarMensajeUsuario(texto);
+
+      const cont = document.getElementById("bot-mensajes");
+      const typing = document.createElement("div");
+      typing.className = "text-[11px] italic px-2";
+      typing.style.color = "var(--text-muted)";
+      typing.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Consultando cerebro operativo...';
+      cont.appendChild(typing);
+      cont.scrollTop = cont.scrollHeight;
+
+      try {
+        const appsUrl = getAppsScriptUrl();
+        if (!appsUrl) {
+          typing.remove();
+          const localRes = resolverBotLocalFallback(texto);
+          agregarMensajeBot(localRes.reply, localRes.suggestions);
+          return;
+        }
+        const resp = await fetch(appsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "chat",
+            message: texto,
+            user: getAuditorActual(),
+            channel: "WEB"
+          })
+        });
+        const json = await resp.json();
+        typing.remove();
+
+        if (json && json.reply && json.intent) {
+          agregarMensajeBot(json.reply, json.suggestions || []);
+          if (json.refreshRequired) {
+            cargarDatos(false);
+          }
+        } else {
+          const localRes = resolverBotLocalFallback(texto);
+          agregarMensajeBot(localRes.reply, localRes.suggestions);
+        }
+      } catch (err) {
+        typing.remove();
+        const localRes = resolverBotLocalFallback(texto);
+        agregarMensajeBot(localRes.reply, localRes.suggestions);
+      }
+    }
+
+    // ==================== INICIALIZACIÓN Y EVENTOS ====================
+    document.getElementById("filtro-texto").addEventListener("input", renderTodo);
+    document.getElementById("filtro-semaforo").addEventListener("change", renderTodo);
+    document.getElementById("filtro-folio").addEventListener("change", renderTodo);
+    document.getElementById("filtro-armado").addEventListener("change", renderTodo);
+    document.getElementById("orden-tabla").addEventListener("change", renderTodo);
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        cerrarModal();
+        cerrarModalConfig();
+        cerrarChatbot();
+        if (document.body.classList.contains("monitor-mode")) {
+          document.body.classList.remove("monitor-mode");
+        }
+      }
+    });
+
+    // Reloj independiente cada 1 segundo (sin re-renderizar las tablas)
     setInterval(() => {
-      document.getElementById("reloj-sistema").innerText = new Date().toLocaleTimeString('es-MX');
-      renderTodo();
+      document.getElementById("reloj-sistema").innerText = new Date().toLocaleTimeString("es-MX");
     }, 1000);
 
+    // Sincronización automática cada 60 segundos
     setInterval(() => cargarDatos(false), 60000);
 
+    aplicarTema(localStorage.getItem(STORAGE_THEME_KEY) || "traxion");
+    document.getElementById("reloj-sistema").innerText = new Date().toLocaleTimeString("es-MX");
     cargarDatos(false);
   </script>
 </body>
