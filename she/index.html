@@ -1,1742 +1,1411 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TRAXIÓN - Monitor de Andenes | TSE-09-SIGEO-PR</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        /* TSE-09-SIGEO-PR: Paleta Institucional Oficial y Estatus (CÓDIGOS HEX) */
-        :root {
-            /* Colores Base y Estructura */
-            --header-dark: #182237;
-            --header-dark-deep: #100848;
-            --bg-layout: #F4F6F8;
-            --card-bg: #FFFFFF;
-            --border-soft: #E5E7EB;
-            --border-card: #D1D5DB;
-            --text-main: #1D2939;
-            --text-muted: #6B7280;
-            
-            /* Acento Institucional Traxión */
-            --accent-lime: #C0D838;
-            --accent-lime-hover: #cbd51b;
-            --accent-lime-bright: #D0E934;
-            
-            /* Estatus y Semaforización Oficial */
-            --status-green-txt: #037A48;
-            --status-green-bg: #ECFDF3;
-            --status-green-border: #A6F4C5;
-
-            --status-orange-txt: #E07A00;
-            --status-orange-bg: #FFF4E5;
-            --status-orange-border: #FFD699;
-
-            --status-blue-txt: #0070C0;
-            --status-blue-bg: #EFF8FF;
-            --status-blue-border: #B2DDFF;
-
-            --status-red-txt: #D92D20;
-            --status-red-bg: #FEE4E2;
-            --status-red-border: #FECDCA;
-
-            --status-gray-txt: #475467;
-            --status-gray-bg: #F2F4F7;
-            --status-gray-border: #D0D5DD;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Montserrat', sans-serif;
-            user-select: none;
-        }
-
-        body {
-            background-color: var(--bg-layout);
-            color: var(--text-main);
-            min-height: 100vh;
-            padding: 16px 20px 30px 20px;
-        }
-
-        /* 5.3 Header Institucional Oficial #182237 */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: linear-gradient(135deg, var(--header-dark) 0%, var(--header-dark-deep) 100%);
-            border-bottom: 4px solid var(--accent-lime);
-            padding: 14px 24px;
-            border-radius: 10px;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 16px rgba(16, 8, 72, 0.15);
-            gap: 16px;
-            flex-wrap: wrap;
-            color: #FFFFFF;
-        }
-
-        .brand-container {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .logo-box {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .logo-title {
-            font-size: 24px;
-            font-weight: 900;
-            letter-spacing: 3px;
-            color: #FFFFFF;
-            line-height: 1.1;
-        }
-
-        .logo-sub {
-            font-size: 10px;
-            color: var(--accent-lime);
-            font-weight: 700;
-            letter-spacing: 2px;
-        }
-
-        .header-center {
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex-grow: 1;
-        }
-
-        .header-title {
-            font-size: 22px;
-            font-weight: 900;
-            color: #FFFFFF;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 5px;
-        }
-
-        .header-meta-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .doc-code-pill {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(192, 216, 56, 0.4);
-            color: var(--accent-lime-bright);
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        /* 5.1 Subtítulo / Metadatos (Fecha/Hora) 12px-13px Regular/Medium */
-        .ultimo-movimiento-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            color: #E5E7EB;
-            transition: all 0.3s ease;
-        }
-
-        .ultimo-movimiento-badge.pulse {
-            border-color: var(--accent-lime);
-            box-shadow: 0 0 12px rgba(192, 216, 56, 0.5);
-            transform: scale(1.02);
-        }
-
-        .mov-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: var(--accent-lime);
-            display: inline-block;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .admin-toggle-box {
-            display: flex;
-            align-items: center;
-        }
-
-        .btn-mode {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #FFFFFF;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            text-transform: uppercase;
-        }
-
-        .btn-mode:hover {
-            border-color: var(--accent-lime);
-            background: rgba(255, 255, 255, 0.18);
-        }
-
-        .btn-mode.active {
-            background: var(--accent-lime);
-            color: #100848;
-            border-color: var(--accent-lime);
-            font-weight: 800;
-            box-shadow: 0 0 12px rgba(192, 216, 56, 0.4);
-        }
-
-        /* 3.2 Tarjetas KPI (Cards) según Sección 5.1 & 6.3.1 con iconos circulares */
-        .stats-bar {
-            display: flex;
-            gap: 10px;
-        }
-
-        .stat-box {
-            background: var(--card-bg);
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 2px solid var(--border-soft);
-            text-align: center;
-            min-width: 95px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Tarjetas estáticas: solo métricas informativas sin cursor pointer ni elevación */
-        .stat-box.stat-static {
-            cursor: default !important;
-            user-select: none;
-        }
-
-        .stat-box.stat-static:hover {
-            transform: none !important;
-            border-color: var(--border-soft) !important;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
-        }
-
-        .stat-box:not(.stat-static):hover {
-            transform: translateY(-2px);
-            border-color: var(--accent-lime);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-
-        .stat-box.filter-active {
-            border-color: var(--header-dark);
-            box-shadow: 0 0 0 3px rgba(192, 216, 56, 0.5);
-            background: #F8FAFC;
-        }
-
-        .stat-icon-circle {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            margin-bottom: 2px;
-        }
-
-        .stat-label {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        /* 5.1 Números de Métricas Principales (KPIs): 28px-32px Bold */
-        .stat-value {
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--text-main);
-            display: flex;
-            align-items: baseline;
-            justify-content: center;
-            gap: 4px;
-            line-height: 1.1;
-        }
-
-        .stat-subtext {
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        /* Barra de aviso de filtro interactivo */
-        .filter-status-banner {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            background: #FFFFFF;
-            border: 1px solid var(--accent-lime);
-            border-left: 5px solid var(--accent-lime);
-            border-radius: 6px;
-            padding: 9px 18px;
-            margin-bottom: 14px;
-            font-size: 12px;
-            color: var(--text-main);
-            font-weight: 600;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        }
-
-        .filter-status-banner.visible {
-            display: flex;
-        }
-
-        .btn-clear-filter {
-            background: var(--header-dark);
-            border: none;
-            color: #FFFFFF;
-            padding: 5px 12px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-clear-filter:hover {
-            background: var(--header-dark-deep);
-            color: var(--accent-lime);
-        }
-
-        /* Pestañas de Bodegas */
-        .nav-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .tab-btn {
-            background: var(--card-bg);
-            border: 1px solid var(--border-soft);
-            color: var(--text-muted);
-            padding: 10px 22px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .tab-btn:hover {
-            border-color: var(--border-card);
-            color: var(--text-main);
-        }
-
-        .tab-btn.active {
-            background: var(--header-dark);
-            color: #FFFFFF;
-            border-color: var(--header-dark);
-            border-bottom: 3px solid var(--accent-lime);
-            box-shadow: 0 4px 10px rgba(24, 34, 55, 0.15);
-        }
-
-        /* 5.1 Encabezados de Tarjetas y Secciones: 13px-14px Bold Mayúsculas */
-        .section-label {
-            width: 100%;
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--header-dark);
-            margin: 16px 0 10px 0;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding-bottom: 4px;
-            border-bottom: 2px solid var(--border-soft);
-            position: relative;
-        }
-
-        .section-label::after {
-            content: "";
-            position: absolute;
-            bottom: -2px;
-            left: 0;
-            width: 80px;
-            height: 2px;
-            background: var(--accent-lime);
-        }
-
-        .section-tag {
-            background: var(--accent-lime);
-            color: var(--header-dark);
-            font-size: 10px;
-            padding: 2px 7px;
-            border-radius: 4px;
-            font-weight: 800;
-        }
-
-        /* Grilla de Andenes */
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        /* Tarjeta de Andén Operativo */
-        .dock-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-soft);
-            border-top: 3px solid var(--border-card);
-            border-radius: 8px;
-            padding: 10px;
-            min-height: 155px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-            cursor: default;
-            transition: all 0.2s ease;
-        }
-
-        .dock-card.dimmed {
-            opacity: 0.18 !important;
-            filter: grayscale(80%);
-            transform: scale(0.96);
-        }
-
-        .dock-card.highlighted {
-            transform: scale(1.03);
-            z-index: 10;
-            box-shadow: 0 0 16px rgba(192, 216, 56, 0.6) !important;
-            border-color: var(--accent-lime) !important;
-            animation: pulseCard 1.8s infinite ease-in-out;
-        }
-
-        @keyframes pulseCard {
-            0% { transform: scale(1.02); }
-            50% { transform: scale(1.045); }
-            100% { transform: scale(1.02); }
-        }
-
-        body.modo-editor-on .dock-card {
-            cursor: pointer;
-        }
-
-        body.modo-editor-on .dock-card:hover {
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 6px 16px rgba(16, 8, 72, 0.12);
-            border-color: var(--accent-lime) !important;
-        }
-
-        .dock-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-soft);
-            padding-bottom: 6px;
-        }
-
-        .dock-num {
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--header-dark);
-        }
-
-        /* 5.1 Badges / Textos de Estatus: 10px-11px Bold */
-        .dock-status-pill {
-            font-size: 10px;
-            font-weight: 800;
-            padding: 2px 6px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        /* Indicador de Apertura / Inicio de Proceso (db / db2) arriba del camión */
-        .dock-apertura {
-            font-size: 10px;
-            font-weight: 700;
-            color: var(--status-blue-txt);
-            background: var(--status-blue-bg);
-            border: 1px solid var(--status-blue-border);
-            padding: 3px 6px;
-            border-radius: 4px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            width: fit-content;
-            max-width: 100%;
-            white-space: normal;
-            line-height: 1.25;
-            margin-bottom: 3px;
-        }
-
-        .dock-body {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            font-size: 11px;
-            padding: 6px 0;
-            justify-content: flex-start;
-        }
-
-        .dock-linea {
-            font-weight: 700;
-            color: var(--header-dark);
-            font-size: 11px;
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .dock-eco {
-            font-size: 11px;
-            color: var(--header-dark-deep);
-            font-weight: 800;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .dock-operador {
-            font-size: 10px;
-            color: var(--text-muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .dock-obs {
-            font-size: 9.5px;
-            color: #9CA3AF;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            font-style: italic;
-        }
-
-        .dock-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid var(--border-soft);
-            padding-top: 4px;
-            font-size: 10px;
-            min-height: 18px;
-            gap: 4px;
-        }
-
-        .dock-tipo {
-            font-weight: 800;
-            color: var(--header-dark);
-            font-size: 10px;
-            background: #F2F4F7;
-            padding: 1px 5px;
-            border-radius: 3px;
-        }
-
-        .dock-timestamp {
-            font-size: 9px;
-            font-weight: 600;
-            color: var(--text-muted);
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            white-space: nowrap;
-        }
-
-        .dock-timestamp.badge-time {
-            background: #F2F4F7;
-            padding: 2px 6px;
-            border-radius: 4px;
-            color: var(--header-dark);
-            font-weight: 700;
-            border: 1px solid var(--border-soft);
-        }
-
-        /* Clases condicionales conforme a Paleta de Estatus TSE-09-SIGEO-PR (Sección 5.3) */
-        .status-libre { 
-            background-color: var(--status-green-bg); 
-            color: var(--status-green-txt); 
-            border: 1px solid var(--status-green-border);
-        }
-        .card-libre { border-top-color: var(--status-green-txt); }
-
-        .status-ocupada { 
-            background-color: var(--status-orange-bg); 
-            color: var(--status-orange-txt); 
-            border: 1px solid var(--status-orange-border);
-        }
-        .card-ocupada { border-top-color: var(--status-orange-txt); }
-
-        .status-retirar { 
-            background-color: var(--status-blue-bg); 
-            color: var(--status-blue-txt); 
-            border: 1px solid var(--status-blue-border);
-        }
-        .card-retirar { border-top-color: var(--status-blue-txt); }
-
-        .status-servicio { 
-            background-color: var(--status-red-bg); 
-            color: var(--status-red-txt); 
-            border: 1px solid var(--status-red-border);
-        }
-        .card-servicio { border-top-color: var(--status-red-txt); }
-
-        .status-deshabilitada { 
-            background-color: var(--status-gray-bg); 
-            color: var(--status-gray-txt); 
-            border: 1px solid var(--status-gray-border);
-        }
-        .card-deshabilitada { 
-            border-top-color: var(--status-gray-txt); 
-            background-color: #FAFAFA; 
-            opacity: 0.75; 
-        }
-
-        /* Pie de página normativo confidencial (Pág 2 & 9 del documento) */
-        footer.normativa-footer {
-            margin-top: 32px;
-            padding-top: 14px;
-            border-top: 1px solid var(--border-soft);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 11px;
-            color: var(--text-muted);
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .footer-legal {
-            max-width: 780px;
-            line-height: 1.4;
-        }
-
-        .footer-source {
-            font-weight: 700;
-            color: var(--header-dark);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* Modales */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(16, 8, 72, 0.65);
-            backdrop-filter: blur(4px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal-card {
-            background: #FFFFFF;
-            border-top: 4px solid var(--accent-lime);
-            border-radius: 10px;
-            width: 440px;
-            max-width: 92vw;
-            padding: 24px;
-            box-shadow: 0 16px 36px rgba(16, 8, 72, 0.25);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-        }
-
-        .modal-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--header-dark);
-            text-transform: uppercase;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 24px;
-            cursor: pointer;
-            line-height: 1;
-        }
-
-        .form-group {
-            margin-bottom: 12px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .form-control {
-            width: 100%;
-            background: #F9FAFB;
-            border: 1px solid var(--border-soft);
-            color: var(--text-main);
-            padding: 9px 12px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .form-control:focus {
-            border-color: var(--header-dark);
-            background: #FFFFFF;
-        }
-
-        .btn-submit {
-            width: 100%;
-            background: var(--header-dark);
-            color: var(--accent-lime);
-            border: none;
-            padding: 12px;
-            border-radius: 6px;
-            font-weight: 800;
-            font-size: 13px;
-            cursor: pointer;
-            margin-top: 8px;
-            letter-spacing: 0.5px;
-            transition: all 0.2s;
-        }
-
-        .btn-submit:hover {
-            background: var(--header-dark-deep);
-            color: #FFFFFF;
-        }
-
-        .toast-notify {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            background: var(--header-dark);
-            color: #FFFFFF;
-            border-left: 4px solid var(--accent-lime);
-            border-radius: 6px;
-            padding: 12px 20px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-            display: none;
-            z-index: 2000;
-            font-size: 13px;
-            font-weight: 600;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAXIÓN — Monitor Visual de Andenes MX21</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Montserrat', Calibri, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #F4F5F6;
+      color: #63666A;
+      min-height: 100vh;
+    }
+
+    .yard-asphalt {
+      background-color: #DDE0E3;
+      background-image:
+        radial-gradient(rgba(99, 102, 106, 0.12) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 0);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+    }
+
+    .roof-corrugated {
+      background-color: #ECEEEF;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #FFFFFF 0px,
+        #FFFFFF 2px,
+        #D5D8DC 2px,
+        #D5D8DC 5px
+      );
+    }
+
+    .na-stripes {
+      background: repeating-linear-gradient(
+        -45deg,
+        #1e293b,
+        #1e293b 4px,
+        #334155 4px,
+        #334155 8px
+      );
+    }
+
+    .fs-stripes {
+      background: repeating-linear-gradient(
+        -45deg,
+        #450a0a,
+        #450a0a 4px,
+        #7f1d1d 4px,
+        #7f1d1d 8px
+      );
+    }
+
+    /* Animaciones verticales de entrada en reversa y salida hacia adelante */
+    @keyframes truck-reverse-in-top {
+      0%   { transform: translateY(-60px); opacity: 0; }
+      20%  { opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes truck-reverse-in-bottom {
+      0%   { transform: translateY(60px); opacity: 0; }
+      20%  { opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes truck-pull-out-top {
+      0%   { transform: translateY(0); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(-64px); opacity: 0; }
+    }
+    @keyframes truck-pull-out-bottom {
+      0%   { transform: translateY(0); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(64px); opacity: 0; }
+    }
+    @keyframes badge-pulse-move {
+      0%   { box-shadow: 0 0 0 0 rgba(208, 223, 0, 0.65); border-color: #D0DF00; transform: scale(1.02); }
+      70%  { box-shadow: 0 0 0 10px rgba(208, 223, 0, 0); border-color: #D0DF00; transform: scale(1); }
+      100% { box-shadow: 0 0 0 0 rgba(208, 223, 0, 0); transform: scale(1); }
+    }
+    @keyframes dot-blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.35; }
+    }
+    @keyframes retirar-glow {
+      0%, 100% { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.65); }
+      50%      { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 1), 0 0 8px rgba(251, 191, 36, 0.35); }
+    }
+
+    .anim-reverse-top    { animation: truck-reverse-in-top 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-reverse-bottom { animation: truck-reverse-in-bottom 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-out-top        { animation: truck-pull-out-top 1.0s cubic-bezier(0.4, 0, 1, 1) forwards; }
+    .anim-out-bottom     { animation: truck-pull-out-bottom 1.0s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+    .ultimo-movimiento-badge.pulse {
+      animation: badge-pulse-move 1.2s ease;
+    }
+
+    .live-dot {
+      animation: dot-blink 1.8s ease-in-out infinite;
+    }
+
+    .dock-retirar-pulse {
+      animation: retirar-glow 2s ease-in-out infinite;
+    }
+
+    .dock-slot {
+      overflow: hidden;
+      cursor: pointer;
+      transition: filter 0.14s ease, transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      user-select: none;
+    }
+    .dock-slot:hover {
+      filter: brightness(0.97);
+      border-color: #D0DF00 !important;
+      box-shadow: 0 0 0 2px rgba(208, 223, 0, 0.55);
+      z-index: 2;
+    }
+    .dock-slot:active {
+      transform: scale(0.988);
+    }
+
+    body.modo-editor-on .dock-slot {
+      box-shadow: inset 0 0 0 1px rgba(99, 102, 106, 0.25);
+    }
+
+    .btn-filter.active {
+      background: #63666A;
+      color: #FFFFFF;
+      border-color: #63666A;
+      box-shadow: inset 0 -3px 0 #D0DF00;
+    }
+
+    .btn-mode.active {
+      background: #D0DF00;
+      color: #3A3C3F;
+      border-color: #D0DF00;
+      box-shadow: 0 0 12px rgba(208, 223, 0, 0.45);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 60, 63, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .form-control {
+      width: 100%;
+      background: #F4F5F6;
+      border: 1px solid #E2E4E6;
+      color: #3A3C3F;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-control:focus {
+      border-color: #63666A;
+      box-shadow: 0 0 0 2px #EFF5B8;
+      background: #FFFFFF;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #ECEEEF; }
+    ::-webkit-scrollbar-thumb { background: #63666A; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4A4D50; }
+  </style>
 </head>
-<body>
+<body class="p-2.5 sm:p-4">
 
-    <header>
-        <div class="brand-container">
-            <!-- 7. DISEÑO DE LOGOS AUTORIZADOS (TRAXION VIDA EN MOVIMIENTO) -->
-            <div class="logo-box">
-                <div class="logo-title">TRAXION</div>
-                <div class="logo-sub">VIDA EN MOVIMIENTO</div>
-            </div>
+  <div class="w-full max-w-[1520px] mx-auto flex flex-col gap-3">
+
+    <!-- ======================== HEADER PRINCIPAL ======================== -->
+    <header class="bg-[#63666A] border border-[#525559] border-b-4 border-b-[#D0DF00] rounded-xl px-4 py-3 shadow-md flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <!-- Marca -->
+      <div class="flex items-center justify-between xl:justify-start gap-3 shrink-0">
+        <div>
+          <div class="text-xl sm:text-2xl font-black tracking-[0.14em] text-[#FFFFFF] uppercase leading-none">TRAXION</div>
+          <div class="text-[9px] font-bold tracking-[0.18em] text-[#D0DF00] uppercase mt-0.5">Vida en Movimiento</div>
         </div>
-
-        <div class="header-center">
-            <div class="header-title">Monitor de Andenes</div>
-            <div class="header-meta-row">
-                <span class="doc-code-pill">DOC: TSE-09-SIGEO-PR</span>
-                <div id="ultimoMovimiento" class="ultimo-movimiento-badge">
-                    <span class="mov-dot" id="movDot"></span>
-                    <span id="movTexto">Cargando último movimiento...</span>
-                </div>
-            </div>
+        <div class="h-8 w-px bg-white/25 hidden sm:block"></div>
+        <div class="hidden sm:block">
+          <div class="text-xs font-extrabold text-[#FFFFFF] tracking-wide uppercase leading-tight">Monitor Visual MX21</div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="firebaseDot" class="w-2 h-2 rounded-full bg-[#ECEEEF] live-dot inline-block"></span>
+            <span id="firebaseStatusText" class="text-[9.5px] font-bold text-[#ECEEEF] uppercase tracking-wider">Conectando...</span>
+            <span class="text-white/40 text-[9.5px]">•</span>
+            <span id="lastSyncTime" class="text-[9.5px] font-semibold text-[#ECEEEF]">--:--:--</span>
+          </div>
         </div>
+      </div>
 
-        <div class="header-right">
-            <div class="admin-toggle-box">
-                <button id="btnModoEditor" class="btn-mode" onclick="toggleModoEditor()">
-                    🔒 Modo Editor
-                </button>
-            </div>
-
-            <!-- 5.3 y 6.2 Tarjetas KPI con Iconografía circular recomendada -->
-            <div class="stats-bar">
-                <!-- 1. Total (Estática) -->
-                <div class="stat-box stat-static" id="boxTotal" title="Total de andenes instalados en la bodega">
-                    <div class="stat-icon-circle" style="background: #F2F4F7; color: var(--header-dark);">📊</div>
-                    <div class="stat-label">Total</div>
-                    <div class="stat-value" id="statTotal">41</div>
-                </div>
-
-                <!-- 2. % Operativo (Estática) -->
-                <div class="stat-box stat-static" id="boxPctOperativo" title="Porcentaje Operativo (Libres + En Uso vs Capacidad Total)">
-                    <div class="stat-icon-circle" style="background: rgba(192, 216, 56, 0.25); color: #182237;">📈</div>
-                    <div class="stat-label">% Operativo</div>
-                    <div class="stat-value" style="color: var(--header-dark);">
-                        <span id="statPctOperativo">0%</span>
-                    </div>
-                </div>
-
-                <!-- 3. % Fuera de Servicio (Estática) -->
-                <div class="stat-box stat-static" id="boxPctServicio" title="Porcentaje Fuera de Servicio vs Total">
-                    <div class="stat-icon-circle" style="background: var(--status-red-bg); color: var(--status-red-txt);">⚠️</div>
-                    <div class="stat-label">% Fuera Serv.</div>
-                    <div class="stat-value" style="color: var(--status-red-txt);">
-                        <span id="statPctInactivo">0%</span>
-                    </div>
-                </div>
-
-                <!-- Tarjetas Interactivas con Filtro / Hover -->
-                <div class="stat-box" id="boxLibres" data-filter="LIBRES" onclick="aplicarFiltro('LIBRES')" onmouseenter="hoverFiltro('LIBRES')" onmouseleave="hoverSalida()" title="Pasa por encima para resaltar andenes Libres">
-                    <div class="stat-icon-circle" style="background: var(--status-green-bg); color: var(--status-green-txt);">⏱️</div>
-                    <div class="stat-label">Libres</div>
-                    <div class="stat-value">
-                        <span id="statLibres" style="color: var(--status-green-txt);">0</span>
-                    </div>
-                </div>
-                <div class="stat-box" id="boxOcupados" data-filter="OCUPADOS" onclick="aplicarFiltro('OCUPADOS')" onmouseenter="hoverFiltro('OCUPADOS')" onmouseleave="hoverSalida()" title="Pasa por encima para resaltar andenes En Uso">
-                    <div class="stat-icon-circle" style="background: var(--status-orange-bg); color: var(--status-orange-txt);">🚛</div>
-                    <div class="stat-label">En Uso</div>
-                    <div class="stat-value">
-                        <span id="statOcupados" style="color: var(--status-orange-txt);">0</span>
-                    </div>
-                </div>
-                <div class="stat-box" id="boxServicio" data-filter="SERVICIO" onclick="aplicarFiltro('SERVICIO')" onmouseenter="hoverFiltro('SERVICIO')" onmouseleave="hoverSalida()" title="Pasa por encima para resaltar andenes Fuera de Servicio">
-                    <div class="stat-icon-circle" style="background: var(--status-red-bg); color: var(--status-red-txt);">🛑</div>
-                    <div class="stat-label">Fuera de Servicio</div>
-                    <div class="stat-value">
-                        <span id="statServicio" style="color: var(--status-red-txt);">0</span>
-                    </div>
-                </div>
-            </div>
+      <!-- Centro: Último movimiento en tiempo real -->
+      <div class="flex flex-col items-start xl:items-center flex-1 min-w-0">
+        <div id="ultimoMovimiento" class="ultimo-movimiento-badge w-full xl:w-auto max-w-full inline-flex items-center gap-2 bg-[#4F5256] border border-[#D0DF00]/50 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs text-[#FFFFFF] transition-all">
+          <span class="w-2 h-2 rounded-full bg-[#D0DF00] shrink-0" id="movDot"></span>
+          <span id="movTexto" class="truncate">Sincronizando andenes en tiempo real...</span>
         </div>
+      </div>
+
+      <!-- Derecha: Modo Editor y KPIs -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <!-- Botón Modo Editor -->
+        <button type="button" id="btnModoEditor" class="btn-mode bg-[#4F5256] border border-white/30 hover:border-[#D0DF00] text-[#FFFFFF] px-3 py-1.5 rounded-lg text-[10.5px] sm:text-[11px] font-extrabold transition flex items-center gap-1.5 cursor-pointer" onclick="toggleModoEditor()">
+          🔒 Activar Modo Editor
+        </button>
+
+        <!-- Barra de KPIs dinámicos -->
+        <div class="flex items-center gap-1.5">
+          <div class="bg-[#FFFFFF] border border-[#E2E4E6] border-t-[3px] border-t-[#D0DF00] rounded-lg px-2.5 py-1 text-center min-w-[56px] shadow-sm">
+            <div class="text-[8px] font-bold text-[#63666A] uppercase tracking-wider">Total</div>
+            <div class="text-base font-black text-[#3A3C3F] leading-tight" id="statTotal">41</div>
+          </div>
+          <div class="bg-[#FFFFFF] border border-[#E2E4E6] border-t-[3px] border-t-[#D0DF00] rounded-lg px-2.5 py-1 text-center min-w-[56px] shadow-sm">
+            <div class="text-[8px] font-bold text-[#63666A] uppercase tracking-wider">Libres</div>
+            <div class="text-base font-black text-[#3A3C3F] leading-tight bg-[#EFF5B8] rounded px-1" id="statLibres">0</div>
+          </div>
+          <div class="bg-[#FFFFFF] border border-[#E2E4E6] border-t-[3px] border-t-[#D0DF00] rounded-lg px-2.5 py-1 text-center min-w-[56px] shadow-sm">
+            <div class="text-[8px] font-bold text-[#63666A] uppercase tracking-wider">En Uso</div>
+            <div class="text-base font-black text-[#63666A] leading-tight" id="statOcupados">0</div>
+          </div>
+          <div class="bg-[#FFFFFF] border border-[#E2E4E6] border-t-[3px] border-t-[#D0DF00] rounded-lg px-2.5 py-1 text-center min-w-[60px] shadow-sm">
+            <div class="text-[8px] font-bold text-[#63666A] uppercase tracking-wider">F.S./Desh.</div>
+            <div class="text-base font-black text-[#63666A] leading-tight" id="statServicio">0</div>
+          </div>
+        </div>
+      </div>
     </header>
 
-    <div class="nav-tabs">
-        <button class="tab-btn active" id="tabRoja" onclick="seleccionarBodega('ROJA')">
-            <span>🔴</span> Bodega Roja (41 Andenes Operativos)
-        </button>
-        <button class="tab-btn" id="tabNaranja" onclick="seleccionarBodega('NARANJA')">
-            <span>🟠</span> Bodega Naranja (30 Andenes)
-        </button>
-    </div>
+    <!-- ======================== PESTAÑAS DE BODEGA ======================== -->
+    <nav class="flex flex-wrap items-center gap-2.5" aria-label="Selector de bodega">
+      <button type="button" id="tabRoja" class="btn-filter active inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#E2E4E6] text-[#63666A] hover:border-[#63666A] px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-bold transition cursor-pointer shadow-sm" onclick="seleccionarBodega('ROJA')">
+        <span id="tabRojaDot" class="w-2.5 h-2.5 rounded-full bg-[#D0DF00] inline-block shrink-0"></span>
+        Bodega Roja (41 Andenes Operativos)
+      </button>
+      <button type="button" id="tabNaranja" class="btn-filter inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#E2E4E6] text-[#63666A] hover:border-[#63666A] px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-bold transition cursor-pointer shadow-sm" onclick="seleccionarBodega('NARANJA')">
+        <span id="tabNaranjaDot" class="w-2.5 h-2.5 rounded-full bg-[#63666A] inline-block shrink-0"></span>
+        Bodega Naranja (30 Rampas)
+      </button>
+    </nav>
 
-    <!-- Barra de aviso de filtro activo -->
-    <div id="filterBanner" class="filter-status-banner">
-        <span>🔍 Filtro de consulta activo: <strong id="filterBannerTexto" style="color: var(--header-dark-deep);">Todos</strong></span>
-        <button class="btn-clear-filter" onclick="aplicarFiltro('TODOS')">✕ Restablecer visualización</button>
-    </div>
-
-    <div id="pantallaAndenes"></div>
-
-    <!-- Pie de página institucional y confidencialidad normativa Traxión -->
-    <footer class="normativa-footer">
-        <div class="footer-legal">
-            <strong>TRAXIÓN Y SUBSIDIARIAS</strong> • Este documento y su contenido corresponden a información operacional para fines internos; su uso no autorizado está prohibido y sancionado conforme al Código de Ética de la Compañía.
+    <!-- ======================== CONTENEDOR VISUAL DE PATIO ======================== -->
+    <section class="w-full rounded-2xl overflow-hidden shadow-sm border border-[#E2E4E6] bg-[#FFFFFF]">
+      <!-- Barra superior de ayuda y leyenda -->
+      <div class="bg-[#ECEEEF] border-b border-[#E2E4E6] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] text-[#63666A]">
+        <span id="hintTexto" class="font-bold tracking-wide text-[#3A3C3F]">
+          Modo Lectura: Toca cualquier andén para ver su detalle completo
+        </span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold text-[#63666A]">
+          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#059669] border border-[#a3e635]"></i>Carga</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#1d4ed8] border border-[#38bdf8]"></i>Descarga</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#d84315] border border-[#fb923c]"></i>Ocupada (Otro)</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#d97706] border border-[#fde047]"></i>Para Retirar</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500"></i>Libre</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-3 h-2.5 rounded-sm fs-stripes border border-red-400/70"></i>Fuera de Servicio</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-3 h-2.5 rounded-sm na-stripes border border-slate-500"></i>Deshabilitada</span>
         </div>
-        <div class="footer-source">
-            <span>📡 Fuente:</span>
-            <span>Firebase RTDB & WMS Traxión • Frecuencia: Tiempo Real</span>
-        </div>
-    </footer>
+      </div>
 
-    <!-- Notificación Toast -->
-    <div id="toastNotify" class="toast-notify"></div>
+      <!-- Patio de maniobras (Asfalto) -->
+      <div class="yard-asphalt overflow-x-auto p-3 sm:p-4">
+        <div id="warehousesGrid" class="w-full mx-auto grid grid-cols-1 gap-4 items-start">
 
-    <!-- Modal para Contraseña de Modo Editor -->
-    <div class="modal-overlay" id="modalPassword">
-        <div class="modal-card" style="width: 360px;">
-            <div class="modal-header">
-                <div class="modal-title">Autorización de Edición</div>
-                <button class="close-btn" onclick="cerrarModalPassword()">&times;</button>
+          <!-- ======================================================= -->
+          <!-- 1. BODEGA NARANJA (Acostada: Nave arriba, 30 rampas abajo) -->
+          <!-- ======================================================= -->
+          <div id="cardBodegaNaranja" class="hidden w-full bg-[#FFFFFF] p-3 rounded-xl border border-[#E2E4E6] shadow-sm overflow-x-auto">
+            <div class="w-full min-w-[1160px] flex flex-col">
+              <!-- Franja superior horizontal: Nave industrial naranja -->
+              <div class="relative roof-corrugated rounded-md border-2 border-[#63666A] h-[126px] flex items-center justify-between overflow-hidden px-3 mb-2">
+                <!-- Cumbrera central horizontal -->
+                <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3px] bg-[#63666A]/40"></div>
+                <!-- Marcadores de esquina (izq) -->
+                <div class="absolute top-0 left-0 w-4 h-4 bg-[#63666A] border-2 border-[#FFFFFF] flex items-center justify-center z-10"><div class="w-1.5 h-1.5 bg-[#D0DF00]"></div></div>
+                <div class="absolute bottom-0 left-0 w-4 h-4 bg-[#63666A] border-2 border-[#FFFFFF] flex items-center justify-center z-10"><div class="w-1.5 h-1.5 bg-[#D0DF00]"></div></div>
+                <!-- Marcadores de esquina (der) -->
+                <div class="absolute top-0 right-0 w-4 h-4 bg-[#63666A] border-2 border-[#FFFFFF] flex items-center justify-center z-10"><div class="w-1.5 h-1.5 bg-[#D0DF00]"></div></div>
+                <div class="absolute bottom-0 right-0 w-4 h-4 bg-[#63666A] border-2 border-[#FFFFFF] flex items-center justify-center z-10"><div class="w-1.5 h-1.5 bg-[#D0DF00]"></div></div>
+
+                <!-- Izquierda: Recepción -->
+                <div class="relative z-10 ml-3 bg-[#63666A] border border-[#D0DF00] rounded px-3 py-1.5 text-center shadow-sm">
+                  <span class="text-[9px] font-black text-[#FFFFFF] tracking-widest">RECEPCIÓN</span>
+                </div>
+
+                <!-- Centro: Placa horizontal de KPIs -->
+                <div class="relative z-10 bg-[#63666A] border-2 border-[#D0DF00] rounded-xl px-5 py-2.5 flex items-center gap-4 shadow-md">
+                  <div class="text-left leading-tight">
+                    <div class="text-sm font-black text-[#FFFFFF] tracking-wider">MX21</div>
+                    <div class="text-[9.5px] font-black text-[#D0DF00] tracking-wide">BODEGA NARANJA</div>
+                  </div>
+                  <div class="h-7 w-px bg-white/25"></div>
+                  <div class="text-sm font-extrabold text-[#D0DF00] tracking-wide">
+                    <span id="naranjaActiveCount">0</span> ACT.
+                  </div>
+                  <div class="h-7 w-px bg-white/25"></div>
+                  <div class="flex items-center gap-3.5 text-[10px] font-bold">
+                    <span class="text-[#EFF5B8]">LIB <span id="naranjaLibreCount" class="font-black text-xs text-[#FFFFFF]">0</span></span>
+                    <span class="text-[#D0DF00]">USO <span id="naranjaUsoCount" class="font-black text-xs text-[#FFFFFF]">0</span></span>
+                    <span class="text-[#ECEEEF]">F.S. <span id="naranjaServCount" class="font-black text-xs text-[#FFFFFF]">0</span></span>
+                  </div>
+                </div>
+
+                <!-- Derecha: Etiqueta -->
+                <div class="relative z-10 mr-3 text-[9px] font-black text-[#63666A] bg-[#FFFFFF] px-2.5 py-1 rounded border border-[#63666A] tracking-wider shadow-sm">
+                  NAVE NARANJA
+                </div>
+              </div>
+
+              <!-- Fila inferior: Entrada de Recepción + 30 rampas verticales -->
+              <div class="grid grid-cols-[68px_1fr] gap-2 items-stretch mb-1.5">
+                <div class="h-[142px] rounded bg-[#EFF5B8] border-2 border-[#63666A] flex flex-col items-center justify-center text-center px-1 shadow-inner">
+                  <span class="text-[8px] font-black text-[#3A3C3F] tracking-wide leading-tight"><span class="text-sm leading-none mb-1 inline-block">↑</span><br />ENTRADA<br />DE<br />RECEPCIÓN</span>
+                </div>
+                <div id="dockColNaranja" class="grid grid-cols-[repeat(30,minmax(34px,1fr))] gap-[3px]"></div>
+              </div>
+
+              <!-- Encabezado inferior -->
+              <div class="grid grid-cols-[68px_1fr] gap-2">
+                <div class="bg-[#63666A] border-b-2 border-[#D0DF00] text-[#FFFFFF] rounded-md py-1 px-1.5 text-center text-[9.5px] font-black tracking-wide">
+                  ACCESO
+                </div>
+                <div class="bg-[#63666A] border-b-2 border-[#D0DF00] text-[#FFFFFF] rounded-md py-1 px-2 text-center text-[10px] font-black tracking-wide">
+                  RAMPAS 1 – 30 (LADO INFERIOR)
+                </div>
+              </div>
             </div>
-            <form id="formPassword" onsubmit="validarPasswordEditor(event)">
-                <div class="form-group">
-                    <label>Contraseña de Acceso Operativo</label>
-                    <input type="password" id="inputPassEditor" class="form-control" placeholder="Ingresa contraseña" autofocus required>
-                </div>
-                <button type="submit" class="btn-submit">DESBLOQUEAR EDICIÓN</button>
-            </form>
-        </div>
-    </div>
+          </div>
 
-    <!-- Modal de Edición de Andén -->
-    <div class="modal-overlay" id="modalEdit">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div class="modal-title" id="modalTitle">Editar Andén</div>
-                <button class="close-btn" onclick="cerrarModal()">&times;</button>
+          <!-- ======================================================= -->
+          <!-- 2. BODEGA ROJA (Acostada: Lado B arriba / Lado A abajo)  -->
+          <!-- ======================================================= -->
+          <div id="cardBodegaRoja" class="w-full bg-[#FFFFFF] p-3 rounded-xl border border-[#E2E4E6] shadow-sm overflow-x-auto">
+            <div class="w-full min-w-[1080px] flex flex-col">
+              <!-- Fila superior: Lado B (Pares 2-54) -->
+              <div class="bg-[#63666A] border-b-2 border-[#D0DF00] text-[#FFFFFF] rounded-md py-1 px-3 text-center text-[10px] font-black tracking-wide mb-1.5">
+                LADO B • PARES (2–54) • 20 ANDENES
+              </div>
+              <div id="dockColB" class="grid grid-cols-[repeat(20,minmax(46px,1fr))] gap-[3px] mb-2"></div>
+
+              <!-- Franja central horizontal: Nave industrial roja -->
+              <div class="relative roof-corrugated rounded-md border-2 border-[#63666A] h-[108px] flex items-center justify-between overflow-hidden px-3 mb-2">
+                <!-- Cumbrera central horizontal -->
+                <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3px] bg-[#63666A]/40"></div>
+                <!-- Marcadores de esquina (izq) -->
+                <div class="absolute top-0 left-0 w-4 h-4 bg-[#63666A] border-2 border-[#FFFFFF] flex items-center justify-center z-10"><div class="w-1.5 h-1.5 bg-[#D0DF00]"></div></div>
+                <div class="absolute bottom-0 left-0 w-4 h-4 bg-[#63666A] border-2 border-[#FFFFFF] flex items-center justify-center z-10"><div class="w-1.5 h-1.5 bg-[#D0DF00]"></div></div>
+                <!-- Marcadores de esquina (der) -->
+                <div class="absolute top-0 right-0 w-4 h-4 bg-[#63666A] border-2 border-[#FFFFFF] flex items-center justify-center z-10"><div class="w-1.5 h-1.5 bg-[#D0DF00]"></div></div>
+                <div class="absolute bottom-0 right-0 w-4 h-4 bg-[#63666A] border-2 border-[#FFFFFF] flex items-center justify-center z-10"><div class="w-1.5 h-1.5 bg-[#D0DF00]"></div></div>
+
+                <!-- Izquierda: Indicador de lados -->
+                <div class="relative z-10 ml-3 flex flex-col gap-1 bg-[#63666A] border border-[#D0DF00] rounded-md px-2.5 py-1.5 text-[8.5px] font-black leading-tight text-[#FFFFFF] shadow-sm">
+                  <span><span class="text-[#D0DF00]">↑</span> LADO B (PARES)</span>
+                  <span><span class="text-[#D0DF00]">↓</span> LADO A (IMPARES)</span>
+                </div>
+
+                <!-- Centro: Placa horizontal de KPIs -->
+                <div class="relative z-10 bg-[#63666A] border-2 border-[#D0DF00] rounded-xl px-5 py-2.5 flex items-center gap-4 shadow-md">
+                  <div class="text-left leading-tight">
+                    <div class="text-sm font-black text-[#FFFFFF] tracking-wider">MX21</div>
+                    <div class="text-[9.5px] font-black text-[#D0DF00] tracking-wide">BODEGA ROJA</div>
+                  </div>
+                  <div class="h-7 w-px bg-white/25"></div>
+                  <div class="text-sm font-extrabold text-[#D0DF00] tracking-wide">
+                    <span id="rojaActiveCount">0</span> ACT.
+                  </div>
+                  <div class="h-7 w-px bg-white/25"></div>
+                  <div class="flex items-center gap-3.5 text-[10px] font-bold">
+                    <span class="text-[#EFF5B8]">LIB <span id="rojaLibreCount" class="font-black text-xs text-[#FFFFFF]">0</span></span>
+                    <span class="text-[#D0DF00]">USO <span id="rojaUsoCount" class="font-black text-xs text-[#FFFFFF]">0</span></span>
+                    <span class="text-[#ECEEEF]">F.S. <span id="rojaServCount" class="font-black text-xs text-[#FFFFFF]">0</span></span>
+                  </div>
+                </div>
+
+                <!-- Derecha: Etiqueta -->
+                <div class="relative z-10 mr-3 text-[9px] font-black text-[#63666A] bg-[#FFFFFF] px-2.5 py-1 rounded border border-[#63666A] tracking-wider shadow-sm">
+                  NAVE ROJA
+                </div>
+              </div>
+
+              <!-- Fila inferior: Lado A (Impares 3-55) -->
+              <div id="dockColA" class="grid grid-cols-[repeat(21,minmax(46px,1fr))] gap-[3px] mb-1.5"></div>
+              <div class="bg-[#63666A] border-t-2 border-[#D0DF00] text-[#FFFFFF] rounded-md py-1 px-3 text-center text-[10px] font-black tracking-wide">
+                LADO A • IMPARES (3–55) • 21 ANDENES
+              </div>
             </div>
-            <form id="formEdit">
-                <div class="form-group">
-                    <label>Estado Actual</label>
-                    <select id="editEstado" class="form-control">
-                        <option value="LIBRE">LIBRE</option>
-                        <option value="OCUPADA">OCUPADA</option>
-                        <option value="PARA RETIRAR">PARA RETIRAR</option>
-                        <option value="FUERA DE SERVICIO">FUERA DE SERVICIO</option>
-                        <option value="DESHABILITADA">DESHABILITADA</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Tipo de Movimiento</label>
-                    <select id="editTipoViaje" class="form-control">
-                        <option value="N/A">N/A</option>
-                        <option value="CARGA">CARGA</option>
-                        <option value="DESCARGA">DESCARGA</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Fecha y Hora de Apertura (Columna D)</label>
-                    <input type="text" id="editApertura" class="form-control" placeholder="Ej: 11/11 14:30 o DD/MM/AAAA HH:MM">
-                </div>
-                <div class="form-group">
-                    <label>Línea de Transporte</label>
-                    <input type="text" id="editLinea" class="form-control" placeholder="Ej: CASTORES">
-                </div>
-                <div class="form-group">
-                    <label>Número Económico</label>
-                    <input type="text" id="editEconomico" class="form-control" placeholder="Ej: 55458">
-                </div>
-                <div class="form-group">
-                    <label>Montacarguista</label>
-                    <input type="text" id="editMontacarguista" class="form-control" placeholder="Nombre del operador">
-                </div>
-                <div class="form-group">
-                    <label># Montacargas</label>
-                    <input type="text" id="editNumeroMontacargas" class="form-control" placeholder="Ej: MC-02">
-                </div>
-                <div class="form-group">
-                    <label>Observaciones / Sellos</label>
-                    <input type="text" id="editComentarios" class="form-control" placeholder="Detalles de carga / sellos">
-                </div>
-                <button type="submit" id="btnGuardarEdit" class="btn-submit">GUARDAR CAMBIOS EN SISTEMA</button>
-            </form>
+          </div>
+
         </div>
+      </div>
+
+      <!-- Barra inferior de estado -->
+      <div class="bg-[#ECEEEF] border-t border-[#E2E4E6] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#63666A]">
+        <span class="font-semibold">
+          Fuente: <strong class="text-[#3A3C3F]">Firebase Realtime DB</strong> · <strong class="text-[#3A3C3F]">Cloud Firestore</strong> · <strong class="text-[#3A3C3F]">Google Sheets</strong>
+        </span>
+        <span id="lastActionLabel" class="font-bold text-[#3A3C3F] bg-[#EFF5B8] px-2 py-0.5 rounded empty:hidden"></span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ======================== MODAL DETALLE (SOLO LECTURA) ======================== -->
+  <div class="modal-overlay" id="modalDetalle" onclick="handleBackdropClick(event, 'modalDetalle')">
+    <div class="bg-[#FFFFFF] border border-[#E2E4E6] rounded-xl w-full max-w-[420px] shadow-2xl overflow-hidden">
+      <div class="bg-[#63666A] border-b-[3px] border-[#D0DF00] px-5 py-3.5 flex items-start justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-[#D0DF00]" id="detBodega">Bodega</div>
+          <div class="text-xl font-black text-[#FFFFFF] flex items-center gap-2 mt-0.5">
+            <span id="detTitulo">Andén —</span>
+          </div>
+        </div>
+        <button type="button" class="text-white/80 hover:text-[#D0DF00] text-2xl leading-none cursor-pointer" onclick="cerrarModalDetalle()">&times;</button>
+      </div>
+
+      <div class="p-5">
+        <div class="mb-4 flex items-center justify-between gap-2 bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg px-3 py-2">
+          <span class="text-[10px] font-bold text-[#63666A] uppercase tracking-wider">Estado Actual</span>
+          <span id="detEstadoBadge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-md">LIBRE</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs mb-4">
+          <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg p-2.5">
+            <div class="text-[9px] font-bold text-[#63666A] uppercase tracking-wider">Tipo Movimiento</div>
+            <div id="detTipoViaje" class="font-extrabold text-[#2C2E30] mt-0.5">—</div>
+          </div>
+          <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg p-2.5">
+            <div class="text-[9px] font-bold text-[#63666A] uppercase tracking-wider">Número Económico</div>
+            <div id="detEconomico" class="font-extrabold text-[#2C2E30] mt-0.5">—</div>
+          </div>
+          <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg p-2.5 col-span-2">
+            <div class="text-[9px] font-bold text-[#63666A] uppercase tracking-wider">Línea de Transporte</div>
+            <div id="detLinea" class="font-extrabold text-[#2C2E30] mt-0.5">—</div>
+          </div>
+          <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg p-2.5">
+            <div class="text-[9px] font-bold text-[#63666A] uppercase tracking-wider">Montacarguista</div>
+            <div id="detMontacarguista" class="font-bold text-[#2C2E30] mt-0.5">—</div>
+          </div>
+          <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg p-2.5">
+            <div class="text-[9px] font-bold text-[#63666A] uppercase tracking-wider"># Montacargas</div>
+            <div id="detNumeroMontacargas" class="font-bold text-[#2C2E30] mt-0.5">—</div>
+          </div>
+          <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg p-2.5 col-span-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[9px] font-bold text-[#63666A] uppercase tracking-wider">Fecha y Hora de Movimiento</div>
+              <span id="detTiempoTranscurrido" class="text-[9.5px] font-bold bg-[#EFF5B8] text-[#3A3C3F] px-2 py-0.5 rounded hidden"></span>
+            </div>
+            <div id="detFechaApertura" class="font-extrabold text-[#2C2E30] mt-0.5">—</div>
+          </div>
+          <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg p-2.5 col-span-2">
+            <div class="text-[9px] font-bold text-[#63666A] uppercase tracking-wider">Observaciones / Comentarios</div>
+            <div id="detComentarios" class="font-semibold text-[#2C2E30] mt-0.5 break-words">—</div>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" class="flex-1 bg-[#ECEEEF] hover:bg-[#E2E4E6] text-[#63666A] font-bold text-xs py-2.5 rounded-lg transition cursor-pointer" onclick="cerrarModalDetalle()">
+            Cerrar
+          </button>
+          <button type="button" class="flex-1 bg-[#D0DF00] hover:brightness-95 text-[#3A3C3F] border border-[#63666A]/20 font-black text-xs py-2.5 rounded-lg transition cursor-pointer" onclick="solicitarEdicionDesdeDetalle()">
+            🔒 Editar este andén
+          </button>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Firebase SDK v10 -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, set, off } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  <!-- ======================== MODAL CONTRASEÑA MODO EDITOR ======================== -->
+  <div class="modal-overlay" id="modalPassword" onclick="handleBackdropClick(event, 'modalPassword')">
+    <div class="bg-[#FFFFFF] border border-[#E2E4E6] rounded-xl w-full max-w-[340px] shadow-2xl overflow-hidden">
+      <div class="bg-[#63666A] border-b-[3px] border-[#D0DF00] px-5 py-3.5 flex items-center justify-between">
+        <div class="text-base font-extrabold text-[#FFFFFF]">Acceso a Edición</div>
+        <button type="button" class="text-white/80 hover:text-[#D0DF00] text-2xl leading-none cursor-pointer" onclick="cerrarModalPassword()">&times;</button>
+      </div>
+      <form id="formPassword" onsubmit="validarPasswordEditor(event)" class="p-5">
+        <div class="mb-3.5">
+          <label class="block text-[10.5px] font-bold text-[#63666A] uppercase tracking-wider mb-1.5">Contraseña de Autorización</label>
+          <input type="password" id="inputPassEditor" class="form-control" placeholder="Ingresa contraseña" autofocus required />
+        </div>
+        <button type="submit" class="w-full bg-[#D0DF00] hover:brightness-95 text-[#3A3C3F] border border-[#63666A]/20 font-black text-xs py-3 rounded-lg transition cursor-pointer">
+          DESBLOQUEAR EDICIÓN
+        </button>
+      </form>
+    </div>
+  </div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyB-3LoDsFnCayc1nuri8Kof3l4UIkAsXgc",
-            authDomain: "andenes-c5905.firebaseapp.com",
-            databaseURL: "https://andenes-c5905-default-rtdb.firebaseio.com",
-            projectId: "andenes-c5905",
-            storageBucket: "andenes-c5905.firebasestorage.app",
-            messagingSenderId: "149209651462",
-            appId: "1:149209651462:android:0a3019b5e660cff7006687"
-        };
+  <!-- ======================== MODAL EDICIÓN DE ANDÉN ======================== -->
+  <div class="modal-overlay" id="modalEdit" onclick="handleBackdropClick(event, 'modalEdit')">
+    <div class="bg-[#FFFFFF] border border-[#E2E4E6] rounded-xl w-full max-w-[440px] shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="bg-[#63666A] border-b-[3px] border-[#D0DF00] px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div class="text-base font-extrabold text-[#FFFFFF]" id="modalTitle">Editar Andén</div>
+        <button type="button" class="text-white/80 hover:text-[#D0DF00] text-2xl leading-none cursor-pointer" onclick="cerrarModal()">&times;</button>
+      </div>
+      <form id="formEdit" class="space-y-3 p-5 overflow-y-auto">
+        <div id="editFechaInfoWrap" class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold text-[#63666A] uppercase tracking-wider text-[9.5px]">Fecha de Movimiento</span>
+          <span id="editFechaAperturaTexto" class="font-bold text-[#3A3C3F]">Se registrará al guardar</span>
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-[#63666A] uppercase tracking-wider mb-1">Estado Actual</label>
+          <select id="editEstado" class="form-control">
+            <option value="LIBRE">LIBRE</option>
+            <option value="OCUPADA">OCUPADA</option>
+            <option value="PARA RETIRAR">PARA RETIRAR</option>
+            <option value="FUERA DE SERVICIO">FUERA DE SERVICIO</option>
+            <option value="DESHABILITADA">DESHABILITADA</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-[#63666A] uppercase tracking-wider mb-1">Tipo de Movimiento</label>
+          <select id="editTipoViaje" class="form-control">
+            <option value="N/A">N/A</option>
+            <option value="CARGA">CARGA</option>
+            <option value="DESCARGA">DESCARGA</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-[#63666A] uppercase tracking-wider mb-1">Línea de Transporte</label>
+          <input type="text" id="editLinea" class="form-control" placeholder="Ej: CASTORES" />
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-[#63666A] uppercase tracking-wider mb-1">Número Económico</label>
+          <input type="text" id="editEconomico" class="form-control" placeholder="Ej: 55458" />
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-[#63666A] uppercase tracking-wider mb-1">Montacarguista</label>
+          <input type="text" id="editMontacarguista" class="form-control" placeholder="Nombre del operador" />
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-[#63666A] uppercase tracking-wider mb-1"># Montacargas</label>
+          <input type="text" id="editNumeroMontacargas" class="form-control" placeholder="Ej: MC-02" />
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-[#63666A] uppercase tracking-wider mb-1">Observaciones / Comentarios</label>
+          <input type="text" id="editComentarios" class="form-control" placeholder="Detalles de carga / sellos" />
+        </div>
+        <button type="submit" id="btnGuardarEdit" class="w-full bg-[#D0DF00] hover:brightness-95 text-[#3A3C3F] border border-[#63666A]/20 font-black text-xs py-3 rounded-lg transition cursor-pointer mt-2">
+          GUARDAR CAMBIOS EN FIREBASE Y GOOGLE SHEETS
+        </button>
+      </form>
+    </div>
+  </div>
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const firestore = getFirestore(app);
+  <!-- ======================== FIREBASE SDK v10 ======================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        const BODEGAS = {
-            ROJA: { 
-                clave: "ROJA", 
-                nombre: "Bodega Roja", 
-                total: 41, 
-                url: "https://script.google.com/macros/s/AKfycbz4c44iX_Mub1K582emr7So5XX3Ixv6LZpn7C9lDCczdTTnNFq8xtFzvEERMOh7vC3Tww/exec?consola=2",
-                tieneLados: true,
-                ladoB: [2, 4, 6, 8, 10, 14, 16, 18, 20, 22, 24, 32, 34, 36, 40, 42, 46, 50, 52, 54],
-                ladoA: [3, 5, 7, 9, 11, 13, 21, 23, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55]
-            },
-            NARANJA: { 
-                clave: "NARANJA", 
-                nombre: "Bodega Naranja", 
-                total: 30, 
-                url: "https://script.google.com/macros/s/AKfycbz4c44iX_Mub1K582emr7So5XX3Ixv6LZpn7C9lDCczdTTnNFq8xtFzvEERMOh7vC3Tww/exec",
-                tieneLados: false
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-3LoDsFnCayc1nuri8Kof3l4UIkAsXgc",
+      authDomain: "andenes-c5905.firebaseapp.com",
+      databaseURL: "https://andenes-c5905-default-rtdb.firebaseio.com",
+      projectId: "andenes-c5905",
+      storageBucket: "andenes-c5905.firebasestorage.app",
+      messagingSenderId: "149209651462",
+      appId: "1:149209651462:android:0a3019b5e660cff7006687"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const firestore = getFirestore(app);
+
+    const BODEGAS = {
+      ROJA: {
+        clave: "ROJA",
+        nombre: "Bodega Roja",
+        total: 41,
+        url: "https://script.google.com/macros/s/AKfycbz4c44iX_Mub1K582emr7So5XX3Ixv6LZpn7C9lDCczdTTnNFq8xtFzvEERMOh7vC3Tww/exec?consola=2",
+        tieneLados: true,
+        ladoB: [2, 4, 6, 8, 10, 14, 16, 18, 20, 22, 24, 32, 34, 36, 40, 42, 46, 50, 52, 54],
+        ladoA: [3, 5, 7, 9, 11, 13, 21, 23, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55]
+      },
+      NARANJA: {
+        clave: "NARANJA",
+        nombre: "Bodega Naranja",
+        total: 30,
+        url: "https://script.google.com/macros/s/AKfycbz4c44iX_Mub1K582emr7So5XX3Ixv6LZpn7C9lDCczdTTnNFq8xtFzvEERMOh7vC3Tww/exec",
+        tieneLados: false,
+        rampas: Array.from({ length: 30 }, (_, i) => i + 1)
+      }
+    };
+
+    // Estado global reactivo
+    const andenesMap = {
+      NARANJA: new Map(),
+      ROJA: new Map()
+    };
+    const primeraCarga = {
+      NARANJA: true,
+      ROJA: true
+    };
+    // animState[clave].get(num) = { mode: 'in' | 'out', animClass, prevData?, timerId }
+    const animState = {
+      NARANJA: new Map(),
+      ROJA: new Map()
+    };
+    const conexionOk = {
+      NARANJA: false,
+      ROJA: false
+    };
+
+    let bodegaActual = "ROJA"; // "ROJA" | "NARANJA"
+    let modoEditorActivo = false;
+    let currentBodegaEdit = null;
+    let currentAndenEdit = null;
+    let detalleActual = null; // { clave, num }
+    let pendingEditTarget = null; // { clave, num }
+
+    // ======================== UTILIDADES ========================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function obtenerListaActiva(clave) {
+      const b = BODEGAS[clave];
+      return b.tieneLados ? [...b.ladoA, ...b.ladoB] : b.rampas;
+    }
+
+    function obtenerIsSideA(clave, num) {
+      if (clave === "NARANJA") return false;
+      return BODEGAS.ROJA.ladoB.includes(num);
+    }
+
+    function normalizarEstado(data) {
+      return ((data && data.estado) ? data.estado : "LIBRE").toUpperCase().trim();
+    }
+
+    function formatearFechaActualMX() {
+      const now = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(now.getDate())}/${p(now.getMonth() + 1)}/${now.getFullYear()} ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+    }
+
+    function extraerFechaMovimiento(data) {
+      if (!data) return "";
+      const raw = data.fechaApertura || data.fecha || data.fechaMovimiento || data.updatedAt || "";
+      if (!raw) return "";
+      if (typeof raw === "string") return raw.trim();
+      const p = (n) => String(n).padStart(2, "0");
+      let d = null;
+      if (typeof raw === "number") {
+        d = new Date(raw);
+      } else if (typeof raw === "object" && typeof raw.seconds === "number") {
+        d = new Date(raw.seconds * 1000);
+      }
+      if (d && !isNaN(d.getTime())) {
+        return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      }
+      return String(raw).trim();
+    }
+
+    function formatearFechaCorta(fechaStr) {
+      if (!fechaStr) return "";
+      const m = fechaStr.match(/^(\d{1,2}\/\d{1,2})\/\d{2,4}\s+(\d{1,2}:\d{2})/);
+      if (m) return `${m[1]} ${m[2]}`;
+      return fechaStr.length > 11 ? fechaStr.slice(0, 11) : fechaStr;
+    }
+
+    function calcularTiempoTranscurrido(fechaStr) {
+      if (!fechaStr) return "";
+      const m = fechaStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!m) return "";
+      const fecha = new Date(
+        parseInt(m[3], 10),
+        parseInt(m[2], 10) - 1,
+        parseInt(m[1], 10),
+        parseInt(m[4], 10),
+        parseInt(m[5], 10),
+        m[6] ? parseInt(m[6], 10) : 0
+      );
+      if (isNaN(fecha.getTime())) return "";
+      const diffMs = Date.now() - fecha.getTime();
+      if (diffMs < 0) return "";
+      const totalMin = Math.floor(diffMs / 60000);
+      if (totalMin < 1) return "hace <1 min";
+      if (totalMin < 60) return `hace ${totalMin} min`;
+      const horas = Math.floor(totalMin / 60);
+      const mins = totalMin % 60;
+      if (horas < 24) return mins > 0 ? `hace ${horas}h ${mins}m` : `hace ${horas}h`;
+      const dias = Math.floor(horas / 24);
+      const remHoras = horas % 24;
+      return remHoras > 0 ? `hace ${dias}d ${remHoras}h` : `hace ${dias}d`;
+    }
+
+    function esOcupadoVisual(estado) {
+      return estado === "OCUPADA" || estado === "OCUPADO" || estado === "PARA RETIRAR";
+    }
+
+    function obtenerTipoVisualCamion(data) {
+      const estado = normalizarEstado(data);
+      const tipo = ((data && data.tipoViaje) ? data.tipoViaje : "").toUpperCase().trim();
+      if (estado === "PARA RETIRAR") return "retirar";
+      if (tipo === "CARGA") return "carga";
+      if (tipo === "DESCARGA") return "descarga";
+      return "ocupada";
+    }
+
+    function obtenerBadgeColorEstado(estado) {
+      if (estado === "LIBRE") return "bg-[#2e7d32] text-white";
+      if (estado === "PARA RETIRAR") return "bg-[#d97706] text-white";
+      if (estado === "FUERA DE SERVICIO") return "bg-[#c62828] text-white";
+      if (estado === "DESHABILITADA" || estado === "DESHABILITADO") return "bg-[#334155] text-white";
+      return "bg-[#d84315] text-white";
+    }
+
+    function actualizarEstadoConexion(clave, ok, errMsg = "") {
+      conexionOk[clave] = ok;
+      const dot = document.getElementById("firebaseDot");
+      const text = document.getElementById("firebaseStatusText");
+      const syncTime = document.getElementById("lastSyncTime");
+      if (ok && syncTime) {
+        syncTime.textContent = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+      if (!dot || !text) return;
+
+      if (conexionOk.NARANJA && conexionOk.ROJA) {
+        dot.className = "w-2 h-2 rounded-full bg-[#D0DF00] live-dot inline-block";
+        text.className = "text-[9.5px] font-bold text-[#D0DF00] uppercase tracking-wider";
+        text.textContent = "EN VIVO";
+      } else if (errMsg) {
+        dot.className = "w-2 h-2 rounded-full bg-[#3A3C3F] border border-[#FFFFFF] inline-block";
+        text.className = "text-[9.5px] font-bold text-[#ECEEEF] uppercase tracking-wider";
+        text.textContent = "ERROR DE RED";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-[#ECEEEF] live-dot inline-block";
+        text.className = "text-[9.5px] font-bold text-[#ECEEEF] uppercase tracking-wider";
+        text.textContent = "CONECTANDO...";
+      }
+    }
+
+    // ======================== SVG TRACTOCAMIÓN (VERTICAL) ========================
+    function getTruckSVGVertical(visualType, isTop, animClass = "", compact = false) {
+      let body = "#1e293b", bodyShade = "#0f172a", cab = "#38bdf8", cabDark = "#0284c7";
+      if (visualType === "carga") {
+        body = "#059669"; bodyShade = "#047857"; cab = "#a3e635"; cabDark = "#65a30d";
+      } else if (visualType === "retirar") {
+        body = "#d97706"; bodyShade = "#b45309"; cab = "#fde047"; cabDark = "#ca8a04";
+      } else if (visualType === "ocupada") {
+        body = "#c2410c"; bodyShade = "#9a3412"; cab = "#fb923c"; cabDark = "#ea580c";
+      }
+
+      // isTop: cabina arriba, puertas traseras abajo tocando la nave
+      // !isTop: puertas traseras arriba tocando la nave, cabina abajo
+      const transform = isTop
+        ? 'transform="translate(16, 0) rotate(90)"'
+        : 'transform="translate(0, 46) rotate(-90)"';
+      const w = compact ? 19 : 23;
+      const h = compact ? 54 : 66;
+      return `
+        <svg width="${w}" height="${h}" viewBox="0 0 16 46" class="shrink-0 ${animClass}">
+          <g ${transform}>
+            <!-- Sombra bajo el tractocamión -->
+            <rect x="2" y="13" width="42" height="2" rx="1" fill="#000000" opacity="0.28" />
+            <!-- Espejos laterales -->
+            <rect x="4" y="1" width="1.2" height="2" rx="0.4" fill="#cbd5e1" />
+            <rect x="4" y="13" width="1.2" height="2" rx="0.4" fill="#cbd5e1" />
+            <!-- Ruedas delanteras y doble eje trasero -->
+            <rect x="3" y="1.6" width="3" height="1.4" rx="0.4" fill="#0f172a" />
+            <rect x="3" y="13" width="3" height="1.4" rx="0.4" fill="#0f172a" />
+            <rect x="32" y="1.2" width="3.5" height="1.2" rx="0.3" fill="#0f172a" />
+            <rect x="36.5" y="1.2" width="3.5" height="1.2" rx="0.3" fill="#0f172a" />
+            <rect x="32" y="13.6" width="3.5" height="1.2" rx="0.3" fill="#0f172a" />
+            <rect x="36.5" y="13.6" width="3.5" height="1.2" rx="0.3" fill="#0f172a" />
+            <!-- Tanques de combustible y chasis -->
+            <rect x="8.5" y="2.6" width="4.5" height="1.4" rx="0.4" fill="#94a3b8" />
+            <rect x="8.5" y="12" width="4.5" height="1.4" rx="0.4" fill="#94a3b8" />
+            <rect x="12" y="5.5" width="4" height="5" fill="#334155" />
+            <!-- Cabina detallada -->
+            <rect x="1.5" y="2.5" width="11" height="11" rx="2.2" fill="${cab}" stroke="${cabDark}" stroke-width="0.7" />
+            <!-- Cofre / parrilla -->
+            <rect x="1.5" y="4" width="2" height="8" rx="0.6" fill="#0f172a" opacity="0.45" />
+            <!-- Parabrisas con reflejo -->
+            <rect x="3.8" y="3.8" width="3" height="8.4" rx="0.6" fill="#0f172a" opacity="0.88" />
+            <line x1="4.5" y1="4.5" x2="6" y2="7.5" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.7" />
+            <!-- Escapes verticales -->
+            <circle cx="11.2" cy="3.2" r="0.8" fill="#e2e8f0" />
+            <circle cx="11.2" cy="12.8" r="0.8" fill="#e2e8f0" />
+            <!-- Caja seca con techo acanalado -->
+            <rect x="15" y="1.8" width="29.5" height="12.4" rx="1.2" fill="${body}" stroke="#e2e8f0" stroke-width="0.9" />
+            <rect x="15.5" y="2.3" width="28.5" height="2" fill="${bodyShade}" opacity="0.35" />
+            <rect x="15.5" y="11.7" width="28.5" height="2" fill="${bodyShade}" opacity="0.35" />
+            <line x1="21" y1="2.2" x2="21" y2="13.8" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.7" />
+            <line x1="27" y1="2.2" x2="27" y2="13.8" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.7" />
+            <line x1="33" y1="2.2" x2="33" y2="13.8" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.7" />
+            <line x1="39" y1="2.2" x2="39" y2="13.8" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.7" />
+            <!-- Puertas traseras pegadas al andén -->
+            <line x1="43.8" y1="2.2" x2="43.8" y2="13.8" stroke="#f8fafc" stroke-width="1" />
+          </g>
+        </svg>
+      `;
+    }
+
+    // ======================== ÚLTIMO MOVIMIENTO ========================
+    function registrarUltimoMovimiento(clave, num, data) {
+      const badge = document.getElementById("ultimoMovimiento");
+      const dot = document.getElementById("movDot");
+      const texto = document.getElementById("movTexto");
+      const actionLabel = document.getElementById("lastActionLabel");
+      if (!badge || !dot || !texto) return;
+
+      const bodegaNombre = BODEGAS[clave].nombre;
+      const estado = normalizarEstado(data);
+      const eco = (data && data.economico) ? `(Eco: ${escapeHtml(data.economico)})` : "";
+      const hora = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      if (estado === "LIBRE") {
+        dot.style.backgroundColor = "#2e7d32";
+      } else if (estado === "OCUPADA" || estado === "OCUPADO") {
+        dot.style.backgroundColor = "#d84315";
+      } else if (estado === "PARA RETIRAR") {
+        dot.style.backgroundColor = "#d97706";
+      } else {
+        dot.style.backgroundColor = "#c62828";
+      }
+
+      texto.innerHTML = `<strong>Último:</strong> ${escapeHtml(bodegaNombre)} #${num} pasó a <strong class="text-[#D0DF00]">${escapeHtml(estado)}</strong> ${eco} • <span class="text-[#ECEEEF]/80">${hora}</span>`;
+
+      if (actionLabel) {
+        actionLabel.textContent = `${bodegaNombre} #${num} → ${estado} (${hora})`;
+      }
+
+      badge.classList.remove("pulse");
+      void badge.offsetWidth;
+      badge.classList.add("pulse");
+    }
+
+    // ======================== ANIMACIONES POR DIFF REAL ========================
+    function programarAnimacion(clave, num, mode, prevData = null) {
+      const store = animState[clave];
+      const existing = store.get(num);
+      if (existing && existing.timerId) {
+        clearTimeout(existing.timerId);
+      }
+
+      const isTop = obtenerIsSideA(clave, num);
+      const animClass = mode === "in"
+        ? (isTop ? "anim-reverse-top" : "anim-reverse-bottom")
+        : (isTop ? "anim-out-top" : "anim-out-bottom");
+      const duration = mode === "in" ? 1200 : 1020;
+
+      const timerId = setTimeout(() => {
+        store.delete(num);
+        renderWarehouse(clave);
+      }, duration);
+
+      store.set(num, { mode, animClass, prevData, timerId });
+    }
+
+    // ======================== CONEXIÓN SIMULTÁNEA FIREBASE RTDB ========================
+    function conectarBodega(clave) {
+      const bodegaRef = ref(db, `bodegas/${clave}/andenes`);
+
+      onValue(bodegaRef, (snapshot) => {
+        // Clonar mapa previo ANTES de limpiar para diffing real
+        const prevMap = new Map(andenesMap[clave]);
+        const newMap = new Map();
+
+        if (snapshot.exists()) {
+          snapshot.forEach((childSnap) => {
+            const data = childSnap.val();
+            if (data) {
+              const num = parseInt(data.numero || data.numeroCelda || childSnap.key, 10);
+              if (!isNaN(num)) {
+                newMap.set(num, data);
+              }
             }
-        };
-
-        let bodegaActual = BODEGAS.ROJA;
-        let andenesMap = new Map();
-        let aperturasSheetMap = new Map(); // Mapa en memoria para APERTURA (Columna D de db / db2)
-        let currentAndenEdit = null;
-        let primeraCarga = true;
-        let modoEditorActivo = false;
-        let rtdbRefActual = null;
-        let rtdbUltimoMovRef = null;
-        let filtroSeleccionado = 'TODOS';
-        let filtroFijo = false;
-
-        function cargarUltimoMovimientoCache(clave) {
-            try {
-                const cached = localStorage.getItem(`ultimoMov_${clave}`);
-                if (cached) {
-                    const mov = JSON.parse(cached);
-                    if (mov && (mov.numero || mov.num)) {
-                        renderizarBadgeMovimiento(mov.numero || mov.num, mov, mov.hora);
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.warn("No se pudo leer la caché local:", e);
-            }
-            const texto = document.getElementById('movTexto');
-            if (texto) {
-                texto.innerHTML = "Sin movimientos registrados";
-            }
+          });
         }
 
-        function mostrarToast(mensaje) {
-            const toast = document.getElementById('toastNotify');
-            toast.innerText = mensaje;
-            toast.style.display = 'block';
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 3000);
+        andenesMap[clave] = newMap;
+        actualizarEstadoConexion(clave, true);
+
+        if (!primeraCarga[clave]) {
+          const listaActiva = obtenerListaActiva(clave);
+          listaActiva.forEach((num) => {
+            const prevData = prevMap.get(num) || { estado: "LIBRE" };
+            const newData = newMap.get(num) || { estado: "LIBRE" };
+            const prevEstado = normalizarEstado(prevData);
+            const newEstado = normalizarEstado(newData);
+
+            const prevOcupado = esOcupadoVisual(prevEstado);
+            const newOcupado = esOcupadoVisual(newEstado);
+
+            if (!prevOcupado && newOcupado) {
+              programarAnimacion(clave, num, "in");
+            } else if (prevOcupado && !newOcupado) {
+              programarAnimacion(clave, num, "out", prevData);
+            }
+
+            if (prevEstado !== newEstado && clave === bodegaActual) {
+              registrarUltimoMovimiento(clave, num, newData);
+            }
+          });
+        } else {
+          primeraCarga[clave] = false;
+          if (conexionOk.NARANJA && conexionOk.ROJA) {
+            const movTexto = document.getElementById("movTexto");
+            if (movTexto && movTexto.textContent.startsWith("Sincronizando")) {
+              movTexto.innerHTML = `<strong>Listo:</strong> Monitoreando <strong>${escapeHtml(BODEGAS[bodegaActual].nombre)} (${BODEGAS[bodegaActual].total} andenes)</strong> en tiempo real`;
+            }
+          }
         }
 
-        window.toggleModoEditor = function() {
-            if (modoEditorActivo) {
-                modoEditorActivo = false;
-                document.body.classList.remove('modo-editor-on');
-                const btn = document.getElementById('btnModoEditor');
-                btn.classList.remove('active');
-                btn.innerHTML = '🔒 Modo Editor';
-            } else {
-                document.getElementById('inputPassEditor').value = '';
-                document.getElementById('modalPassword').classList.add('active');
-            }
-        };
+        renderAll();
+      }, (error) => {
+        console.error(`Error Realtime DB (${clave}):`, error);
+        actualizarEstadoConexion(clave, false, error.message);
+      });
+    }
 
-        window.cerrarModalPassword = function() {
-            document.getElementById('modalPassword').classList.remove('active');
-        };
+    // ======================== CÁLCULO DE ESTADÍSTICAS ========================
+    function calcularStatsBodega(clave) {
+      const lista = obtenerListaActiva(clave);
+      const map = andenesMap[clave];
+      let libres = 0;
+      let ocupados = 0;
+      let servicio = 0;
 
-        window.validarPasswordEditor = function(e) {
-            e.preventDefault();
-            const pass = document.getElementById('inputPassEditor').value;
-            if (pass === "DesarrolloSHE" || pass.toLowerCase() === "roja" || pass.toLowerCase() === "naranja") {
-                modoEditorActivo = true;
-                document.body.classList.add('modo-editor-on');
-                const btn = document.getElementById('btnModoEditor');
-                btn.classList.add('active');
-                btn.innerHTML = '✏️ Modo Editor Activo';
-                cerrarModalPassword();
-            } else {
-                alert("Contraseña de autorización incorrecta");
-            }
-        };
+      lista.forEach((num) => {
+        const data = map.get(num) || { estado: "LIBRE" };
+        const st = normalizarEstado(data);
+        if (st === "LIBRE") {
+          libres++;
+        } else if (st === "FUERA DE SERVICIO" || st === "DESHABILITADA" || st === "DESHABILITADO") {
+          servicio++;
+        } else {
+          ocupados++;
+        }
+      });
 
-        window.seleccionarBodega = function(clave) {
-            bodegaActual = BODEGAS[clave];
-            primeraCarga = true;
-            document.getElementById('tabRoja').classList.toggle('active', clave === 'ROJA');
-            document.getElementById('tabNaranja').classList.toggle('active', clave === 'NARANJA');
-            
-            cargarUltimoMovimientoCache(clave);
-            filtroSeleccionado = 'TODOS';
-            filtroFijo = false;
-            actualizarUIFiltro();
-            consultarAperturasSheet();
-            conectarRealtimeDB();
-        };
+      return { total: BODEGAS[clave].total, libres, ocupados, servicio };
+    }
 
-        // Función robusta para consultar APERTURA (Columna D) sin bloqueo CORS usando JSONP / Fetch
-        window.recibirAperturasJSONP = function(resData) {
-            if (!resData) return;
-            procesarDatosApertura(resData);
-        };
+    function actualizarKPIs() {
+      const statsN = calcularStatsBodega("NARANJA");
+      const statsR = calcularStatsBodega("ROJA");
 
-        function procesarDatosApertura(resData) {
-            aperturasSheetMap.clear();
-            if (Array.isArray(resData)) {
-                resData.forEach((row, idx) => {
-                    if (!row) return;
-                    let numAnden = row.numero || row.anden || row.celda || row.numeroCelda || (Array.isArray(row) ? row[0] : null);
-                    let valApertura = row.apertura || row.APERTURA || row.columnaD || row.D || (Array.isArray(row) ? row[3] : null);
-                    if (numAnden && valApertura) {
-                        aperturasSheetMap.set(parseInt(numAnden), String(valApertura).trim());
-                    }
-                });
-            } else if (typeof resData === 'object') {
-                Object.keys(resData).forEach(key => {
-                    const val = resData[key];
-                    const apertura = (typeof val === 'object' && val !== null) 
-                        ? (val.apertura || val.APERTURA || val.columnaD || val.D || val[3]) 
-                        : val;
-                    if (apertura) {
-                        aperturasSheetMap.set(parseInt(key), String(apertura).trim());
-                    }
-                });
-            }
-            console.log(`⏱️ [TRAXIÓN] Aperturas cargadas para ${bodegaActual.clave}:`, aperturasSheetMap.size);
-            renderGrid();
+      // Badges internos de cada bodega
+      document.getElementById("naranjaActiveCount").textContent = statsN.ocupados;
+      document.getElementById("naranjaLibreCount").textContent = statsN.libres;
+      document.getElementById("naranjaUsoCount").textContent = statsN.ocupados;
+      document.getElementById("naranjaServCount").textContent = statsN.servicio;
+
+      document.getElementById("rojaActiveCount").textContent = statsR.ocupados;
+      document.getElementById("rojaLibreCount").textContent = statsR.libres;
+      document.getElementById("rojaUsoCount").textContent = statsR.ocupados;
+      document.getElementById("rojaServCount").textContent = statsR.servicio;
+
+      // Header KPIs dinámicos exclusivamente para la bodega activa
+      const statsActiva = bodegaActual === "ROJA" ? statsR : statsN;
+
+      document.getElementById("statTotal").textContent = statsActiva.total;
+      document.getElementById("statLibres").textContent = statsActiva.libres;
+      document.getElementById("statOcupados").textContent = statsActiva.ocupados;
+      document.getElementById("statServicio").textContent = statsActiva.servicio;
+    }
+
+    // ======================== RENDER DE ANDENES ========================
+    function buildTooltip(clave, num, data) {
+      const estado = normalizarEstado(data);
+      const partes = [`${BODEGAS[clave].nombre} — Andén ${num}`, `Estado: ${estado}`];
+      if (estado !== "LIBRE") {
+        if (data.tipoViaje && data.tipoViaje !== "N/A") partes.push(`Mov: ${data.tipoViaje}`);
+        if (data.linea) partes.push(`Línea: ${data.linea}`);
+        if (data.economico) partes.push(`Eco: ${data.economico}`);
+        if (data.montacarguista) partes.push(`Operador: ${data.montacarguista}`);
+        if (data.numeroMontacargas) partes.push(`MC: ${data.numeroMontacargas}`);
+        if (data.comentarios) partes.push(`Obs: ${data.comentarios}`);
+        const fecha = extraerFechaMovimiento(data);
+        if (fecha) partes.push(`Fecha: ${fecha}`);
+      }
+      return partes.join(" | ");
+    }
+
+    function renderSide(containerId, dockNumbers, isTop, clave) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const map = andenesMap[clave];
+      const anims = animState[clave];
+      const isNaranja = clave === "NARANJA";
+
+      container.innerHTML = dockNumbers.map((num) => {
+        const realData = map.get(num) || { numero: String(num), estado: "LIBRE" };
+        const anim = anims.get(num);
+
+        // Si el camión está saliendo (ghost), renderizar temporalmente el camión previo saliendo
+        const isExiting = anim && anim.mode === "out" && anim.prevData;
+        const renderData = isExiting ? anim.prevData : realData;
+        const estado = normalizarEstado(renderData);
+        const visualType = esOcupadoVisual(estado) ? obtenerTipoVisualCamion(renderData) : null;
+        const animClass = anim ? anim.animClass : "";
+
+        let bgClass = "bg-slate-600/90 border-amber-400/70";
+        let extraClass = "";
+        let badgeColor = isTop ? "bg-blue-600" : "bg-red-600";
+
+        if (estado === "LIBRE") {
+          badgeColor = "bg-emerald-700";
+        } else if (estado === "FUERA DE SERVICIO") {
+          bgClass = "fs-stripes border-red-400/80";
+          badgeColor = "bg-red-700";
+        } else if (estado === "DESHABILITADA" || estado === "DESHABILITADO") {
+          bgClass = "na-stripes border-slate-500";
+          badgeColor = "bg-slate-600";
+        } else if (visualType === "carga") {
+          badgeColor = "bg-emerald-600";
+        } else if (visualType === "descarga") {
+          badgeColor = "bg-blue-700";
+        } else if (visualType === "retirar") {
+          badgeColor = "bg-amber-500";
+          if (!isExiting) {
+            bgClass = "bg-amber-950/75 border-amber-400";
+            extraClass = "dock-retirar-pulse";
+          }
+        } else if (visualType === "ocupada") {
+          badgeColor = "bg-orange-600";
         }
 
-        async function consultarAperturasSheet() {
-            // 1. Intento por JSONP (evita errores de CORS de Google Apps Script)
-            const scriptId = 'jsonp_aperturas';
-            const oldScript = document.getElementById(scriptId);
-            if (oldScript) oldScript.remove();
+        const badgeSize = isNaranja ? "w-[20px] h-[20px] text-[8.5px]" : "w-[22px] h-[22px] text-[9.5px]";
+        const badge = `<span class="${badgeSize} rounded-full ${badgeColor} border border-white/80 font-black text-white flex items-center justify-center shrink-0 z-10 shadow-sm">${num}</span>`;
 
-            const script = document.createElement('script');
-            script.id = scriptId;
-            const callbackName = 'recibirAperturasJSONP';
-            const separator = bodegaActual.url.includes('?') ? '&' : '?';
-            const consolaParam = (bodegaActual.clave === 'ROJA') ? '2' : '1';
-            script.src = `${bodegaActual.url}${separator}accion=getAperturas&bodega=${bodegaActual.clave}&consola=${consolaParam}&callback=${callbackName}&t=${Date.now()}`;
-            script.onerror = async () => {
-                // 2. Si falla JSONP, intentar fetch estándar
-                try {
-                    const res = await fetch(`${bodegaActual.url}${separator}accion=getAperturas&bodega=${bodegaActual.clave}&consola=${consolaParam}&t=${Date.now()}`);
-                    if (res.ok) {
-                        const json = await res.json();
-                        procesarDatosApertura(json);
-                    }
-                } catch (e) {
-                    console.warn("Consulta alternativa Fetch Aperturas:", e.message);
-                }
-            };
-            document.body.appendChild(script);
+        let innerContent = "";
+        if (estado === "LIBRE") {
+          innerContent = `<span class="text-[8px] font-extrabold text-emerald-300 tracking-wide my-auto">LIBRE</span>`;
+        } else if (estado === "FUERA DE SERVICIO") {
+          innerContent = `<span class="text-[8px] font-black text-rose-200 bg-red-950/85 px-1 py-0.5 rounded my-auto">F.S.</span>`;
+        } else if (estado === "DESHABILITADA" || estado === "DESHABILITADO") {
+          innerContent = `<span class="text-[7.5px] font-black text-slate-300 bg-slate-900/80 px-1 py-0.5 rounded my-auto">DESH.</span>`;
+        } else {
+          const truck = getTruckSVGVertical(visualType, isTop, animClass, isNaranja);
+          const linea = (renderData.linea || "").trim();
+          const eco = (renderData.economico || "").trim();
+          const line1 = linea || eco || estado;
+          const line2 = (linea && eco) ? eco : "";
+          const fechaMov = extraerFechaMovimiento(renderData);
+          const fechaCorta = formatearFechaCorta(fechaMov);
+          const labelColor = visualType === "retirar" ? "text-amber-200" : "text-white";
+          const labelSize = isNaranja ? "text-[7.5px]" : "text-[8.5px]";
+          const fechaSize = isNaranja ? "text-[6.5px]" : "text-[7.5px]";
+          const label = `
+            <div class="w-full px-0.5 text-center leading-tight min-w-0">
+              <div class="${labelSize} font-black ${labelColor} w-full truncate">${escapeHtml(line1)}</div>
+              ${line2 ? `<div class="${labelSize} font-bold text-amber-300/95 w-full truncate">${escapeHtml(line2)}</div>` : ""}
+              ${fechaCorta ? `<div class="${fechaSize} font-semibold text-slate-200/90 w-full truncate">${escapeHtml(fechaCorta)}</div>` : ""}
+            </div>
+          `;
+          innerContent = isTop
+            ? `<div class="flex flex-col items-center justify-end gap-1 w-full min-w-0 flex-1 overflow-hidden">${label}${truck}</div>`
+            : `<div class="flex flex-col items-center justify-start gap-1 w-full min-w-0 flex-1 overflow-hidden">${truck}${label}</div>`;
         }
 
-        window.aplicarFiltro = function(filtro) {
-            if (filtroSeleccionado === filtro && filtroFijo) {
-                filtroSeleccionado = 'TODOS';
-                filtroFijo = false;
-            } else {
-                filtroSeleccionado = filtro;
-                filtroFijo = (filtro !== 'TODOS');
-            }
-            actualizarUIFiltro();
-            aplicarClasesResaltado();
-        };
+        const bayHeight = clave === "ROJA" ? "h-[150px]" : "h-[142px]";
+        const titleAttr = escapeHtml(buildTooltip(clave, num, realData));
 
-        window.hoverFiltro = function(filtro) {
-            if (filtroFijo) return; // Si el usuario fijó un filtro con clic, se respeta
-            filtroSeleccionado = filtro;
-            actualizarUIFiltro();
-            aplicarClasesResaltado();
-        };
+        return `
+          <div onclick="window.handleDockClick('${clave}', ${num})" title="${titleAttr}" class="dock-slot ${extraClass} w-full ${bayHeight} rounded py-1.5 px-0.5 border flex flex-col items-center justify-between gap-1 ${bgClass}">
+            ${isTop ? `${innerContent}${badge}` : `${badge}${innerContent}`}
+          </div>
+        `;
+      }).join("");
+    }
 
-        window.hoverSalida = function() {
-            if (filtroFijo) return;
-            filtroSeleccionado = 'TODOS';
-            actualizarUIFiltro();
-            aplicarClasesResaltado();
-        };
+    function renderWarehouse(clave) {
+      if (clave === "NARANJA") {
+        renderSide("dockColNaranja", BODEGAS.NARANJA.rampas, false, "NARANJA");
+      } else {
+        renderSide("dockColB", BODEGAS.ROJA.ladoB, true, "ROJA");
+        renderSide("dockColA", BODEGAS.ROJA.ladoA, false, "ROJA");
+      }
+      actualizarKPIs();
+    }
 
-        function actualizarUIFiltro() {
-            const boxes = ['boxLibres', 'boxOcupados', 'boxServicio'];
-            boxes.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.classList.toggle('filter-active', el.getAttribute('data-filter') === filtroSeleccionado && filtroSeleccionado !== 'TODOS');
-                }
-            });
+    function renderAll() {
+      renderWarehouse("NARANJA");
+      renderWarehouse("ROJA");
+    }
 
-            const banner = document.getElementById('filterBanner');
-            const texto = document.getElementById('filterBannerTexto');
+    // ======================== CAMBIO DE BODEGA (PESTAÑAS) ========================
+    window.seleccionarBodega = function(clave) {
+      if (!BODEGAS[clave]) return;
+      bodegaActual = clave;
 
-            if (filtroSeleccionado === 'TODOS') {
-                banner.classList.remove('visible');
-            } else {
-                banner.classList.add('visible');
-                const tipoInteraccion = filtroFijo ? "Fijado con clic" : "Vista previa (hover)";
-                if (filtroSeleccionado === 'LIBRES') {
-                    texto.innerHTML = `<span style="color: var(--status-green-txt);">ANDENES LIBRES OPERATIVOS</span> <small style="color: var(--text-muted); font-weight: normal;">(${tipoInteraccion})</small>`;
-                } else if (filtroSeleccionado === 'OCUPADOS') {
-                    texto.innerHTML = `<span style="color: var(--status-orange-txt);">ANDENES EN OPERACIÓN (OCUPADO / PARA RETIRAR)</span> <small style="color: var(--text-muted); font-weight: normal;">(${tipoInteraccion})</small>`;
-                } else if (filtroSeleccionado === 'SERVICIO') {
-                    texto.innerHTML = `<span style="color: var(--status-red-txt);">ANDENES FUERA DE SERVICIO / DESHABILITADOS</span> <small style="color: var(--text-muted); font-weight: normal;">(${tipoInteraccion})</small>`;
-                }
-            }
+      const tabRoja = document.getElementById("tabRoja");
+      const tabNaranja = document.getElementById("tabNaranja");
+      const tabRojaDot = document.getElementById("tabRojaDot");
+      const tabNaranjaDot = document.getElementById("tabNaranjaDot");
+      if (tabRoja) tabRoja.classList.toggle("active", clave === "ROJA");
+      if (tabNaranja) tabNaranja.classList.toggle("active", clave === "NARANJA");
+      if (tabRojaDot) tabRojaDot.className = `w-2.5 h-2.5 rounded-full inline-block shrink-0 ${clave === "ROJA" ? "bg-[#D0DF00]" : "bg-[#63666A]"}`;
+      if (tabNaranjaDot) tabNaranjaDot.className = `w-2.5 h-2.5 rounded-full inline-block shrink-0 ${clave === "NARANJA" ? "bg-[#D0DF00]" : "bg-[#63666A]"}`;
+
+      const grid = document.getElementById("warehousesGrid");
+      const cardN = document.getElementById("cardBodegaNaranja");
+      const cardR = document.getElementById("cardBodegaRoja");
+
+      grid.className = "w-full mx-auto grid grid-cols-1 gap-4 items-start";
+      if (clave === "ROJA") {
+        cardR.classList.remove("hidden");
+        cardN.classList.add("hidden");
+      } else {
+        cardN.classList.remove("hidden");
+        cardR.classList.add("hidden");
+      }
+
+      const movTexto = document.getElementById("movTexto");
+      if (movTexto && movTexto.textContent.trim().startsWith("Listo:")) {
+        movTexto.innerHTML = `<strong>Listo:</strong> Monitoreando <strong>${escapeHtml(BODEGAS[bodegaActual].nombre)} (${BODEGAS[bodegaActual].total} andenes)</strong> en tiempo real`;
+      }
+
+      actualizarKPIs();
+    };
+
+    // ======================== MODO EDITOR Y CONTRASEÑA ========================
+    function actualizarUIModoEditor() {
+      const btn = document.getElementById("btnModoEditor");
+      const hint = document.getElementById("hintTexto");
+      if (modoEditorActivo) {
+        document.body.classList.add("modo-editor-on");
+        btn.classList.add("active");
+        btn.innerHTML = "✏️ Modo Editor Activo (Salir)";
+        if (hint) hint.textContent = "Modo Editor ACTIVO: Toca cualquier andén para editarlo (cambios en vivo a Firebase y Sheets)";
+      } else {
+        document.body.classList.remove("modo-editor-on");
+        btn.classList.remove("active");
+        btn.innerHTML = "🔒 Activar Modo Editor";
+        if (hint) hint.textContent = "Modo Lectura: Toca cualquier andén para ver su detalle completo";
+      }
+    }
+
+    window.toggleModoEditor = function() {
+      if (modoEditorActivo) {
+        modoEditorActivo = false;
+        actualizarUIModoEditor();
+      } else {
+        pendingEditTarget = null;
+        document.getElementById("inputPassEditor").value = "";
+        document.getElementById("modalPassword").classList.add("active");
+        setTimeout(() => document.getElementById("inputPassEditor").focus(), 50);
+      }
+    };
+
+    window.cerrarModalPassword = function() {
+      pendingEditTarget = null;
+      document.getElementById("modalPassword").classList.remove("active");
+    };
+
+    window.validarPasswordEditor = function(e) {
+      e.preventDefault();
+      const pass = document.getElementById("inputPassEditor").value;
+      if (pass === "DesarrolloSHE" || pass.toLowerCase() === "roja" || pass.toLowerCase() === "naranja") {
+        modoEditorActivo = true;
+        actualizarUIModoEditor();
+        const target = pendingEditTarget;
+        pendingEditTarget = null;
+        document.getElementById("modalPassword").classList.remove("active");
+        if (target) {
+          abrirModalEdit(target.clave, target.num);
+        }
+      } else {
+        alert("Contraseña de administrador incorrecta");
+      }
+    };
+
+    // ======================== CLIC EN ANDÉN Y MODALES ========================
+    window.handleDockClick = function(clave, num) {
+      if (modoEditorActivo) {
+        abrirModalEdit(clave, num);
+      } else {
+        abrirModalDetalle(clave, num);
+      }
+    };
+
+    function abrirModalDetalle(clave, num) {
+      detalleActual = { clave, num };
+      const data = andenesMap[clave].get(num) || { numero: String(num), estado: "LIBRE" };
+      const estado = normalizarEstado(data);
+      const esLibre = estado === "LIBRE";
+
+      document.getElementById("detBodega").textContent = BODEGAS[clave].nombre;
+      document.getElementById("detTitulo").textContent = `Andén ${num}`;
+
+      const badge = document.getElementById("detEstadoBadge");
+      badge.textContent = estado;
+      badge.className = `text-[10px] font-black uppercase px-2.5 py-1 rounded-md ${obtenerBadgeColorEstado(estado)}`;
+
+      document.getElementById("detTipoViaje").textContent = esLibre ? "—" : (data.tipoViaje && data.tipoViaje !== "N/A" ? data.tipoViaje : "—");
+      document.getElementById("detEconomico").textContent = esLibre ? "—" : (data.economico || "—");
+      document.getElementById("detLinea").textContent = esLibre ? "—" : (data.linea || "—");
+      document.getElementById("detMontacarguista").textContent = esLibre ? "—" : (data.montacarguista || "—");
+      document.getElementById("detNumeroMontacargas").textContent = esLibre ? "—" : (data.numeroMontacargas || "—");
+      document.getElementById("detComentarios").textContent = esLibre ? "—" : (data.comentarios || "—");
+
+      const fechaMov = esLibre ? "" : extraerFechaMovimiento(data);
+      document.getElementById("detFechaApertura").textContent = fechaMov || "—";
+      const elTrans = document.getElementById("detTiempoTranscurrido");
+      const transcurrido = esLibre ? "" : calcularTiempoTranscurrido(fechaMov);
+      if (transcurrido) {
+        elTrans.textContent = transcurrido;
+        elTrans.classList.remove("hidden");
+      } else {
+        elTrans.textContent = "";
+        elTrans.classList.add("hidden");
+      }
+
+      document.getElementById("modalDetalle").classList.add("active");
+    }
+
+    window.cerrarModalDetalle = function() {
+      document.getElementById("modalDetalle").classList.remove("active");
+    };
+
+    window.solicitarEdicionDesdeDetalle = function() {
+      if (!detalleActual) return;
+      const target = { ...detalleActual };
+      cerrarModalDetalle();
+      if (modoEditorActivo) {
+        abrirModalEdit(target.clave, target.num);
+      } else {
+        pendingEditTarget = target;
+        document.getElementById("inputPassEditor").value = "";
+        document.getElementById("modalPassword").classList.add("active");
+        setTimeout(() => document.getElementById("inputPassEditor").focus(), 50);
+      }
+    };
+
+    function abrirModalEdit(clave, num) {
+      currentBodegaEdit = clave;
+      currentAndenEdit = num;
+      const data = andenesMap[clave].get(num) || { numero: String(num), estado: "LIBRE" };
+      const estado = normalizarEstado(data);
+      const esLibre = estado === "LIBRE";
+
+      document.getElementById("modalTitle").textContent = `Editar Andén ${num} (${BODEGAS[clave].nombre})`;
+      document.getElementById("editEstado").value = estado;
+      document.getElementById("editTipoViaje").value = esLibre ? "N/A" : (data.tipoViaje || "N/A").toUpperCase();
+      document.getElementById("editLinea").value = esLibre ? "" : (data.linea || "");
+      document.getElementById("editEconomico").value = esLibre ? "" : (data.economico || "");
+      document.getElementById("editMontacarguista").value = esLibre ? "" : (data.montacarguista || "");
+      document.getElementById("editNumeroMontacargas").value = esLibre ? "" : (data.numeroMontacargas || "");
+      document.getElementById("editComentarios").value = esLibre ? "" : (data.comentarios || "");
+      const fechaEdit = esLibre ? "" : extraerFechaMovimiento(data);
+      document.getElementById("editFechaAperturaTexto").textContent = fechaEdit || "Se registrará al guardar";
+      document.getElementById("modalEdit").classList.add("active");
+    }
+
+    window.cerrarModal = function() {
+      document.getElementById("modalEdit").classList.remove("active");
+    };
+
+    window.handleBackdropClick = function(e, modalId) {
+      if (e.target.id === modalId) {
+        if (modalId === "modalPassword") window.cerrarModalPassword();
+        else document.getElementById(modalId).classList.remove("active");
+      }
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        window.cerrarModalDetalle();
+        window.cerrarModalPassword();
+        window.cerrarModal();
+      }
+    });
+
+    // ======================== GUARDADO TRIPLE (RTDB + FIRESTORE + SHEETS) ========================
+    document.getElementById("formEdit").onsubmit = async function(e) {
+      e.preventDefault();
+      if (!modoEditorActivo) {
+        alert("Debes activar primero el Modo Editor");
+        return;
+      }
+      if (!currentBodegaEdit || currentAndenEdit === null) return;
+
+      const bodega = BODEGAS[currentBodegaEdit];
+      const btnSubmit = document.getElementById("btnGuardarEdit");
+      const originalText = btnSubmit.textContent;
+      btnSubmit.textContent = "⏳ GUARDANDO EN FIREBASE Y GOOGLE SHEETS...";
+      btnSubmit.disabled = true;
+
+      const numStr = currentAndenEdit.toString();
+      const nuevoEstado = document.getElementById("editEstado").value;
+      const esInactivo = (
+        nuevoEstado === "LIBRE" ||
+        nuevoEstado === "FUERA DE SERVICIO" ||
+        nuevoEstado === "DESHABILITADA" ||
+        nuevoEstado === "DESHABILITADO"
+      );
+
+      const editTipoViaje = document.getElementById("editTipoViaje").value;
+      const editLinea = document.getElementById("editLinea").value.trim();
+      const editEconomico = document.getElementById("editEconomico").value.trim();
+      const editMontacarguista = document.getElementById("editMontacarguista").value.trim();
+      const editNumeroMontacargas = document.getElementById("editNumeroMontacargas").value.trim();
+      const editComentarios = document.getElementById("editComentarios").value.trim();
+
+      // --- CANDADO DE SEGURIDAD EN MODO EDITOR (SÓLO PARA ENRAMPES ACTIVOS) ---
+      if (!esInactivo) {
+        const camposVacios = [];
+        if (!editLinea) camposVacios.push("Línea de Transporte");
+        if (!editTipoViaje || editTipoViaje === "N/A") camposVacios.push("Tipo de Movimiento");
+        if (!editEconomico) camposVacios.push("Número Económico");
+        if (!editMontacarguista) camposVacios.push("Montacarguista");
+        if (!editNumeroMontacargas) camposVacios.push("# Montacargas");
+        if (!editComentarios) camposVacios.push("Observaciones");
+
+        if (camposVacios.length > 0) {
+          alert("⚠️ CANDADO DE SEGURIDAD:\n\nNo se puede guardar. Todos los siguientes campos son obligatorios para enrampar:\n- " + camposVacios.join("\n- "));
+          btnSubmit.textContent = originalText;
+          btnSubmit.disabled = false;
+          return;
+        }
+      }
+
+      const prevData = andenesMap[currentBodegaEdit].get(currentAndenEdit) || {};
+      const prevFecha = extraerFechaMovimiento(prevData);
+      const fechaAperturaFinal = esInactivo
+        ? ""
+        : (prevFecha && normalizarEstado(prevData) !== "LIBRE" ? prevFecha : formatearFechaActualMX());
+
+      const updatedData = {
+        id: numStr,
+        numero: numStr,
+        estado: nuevoEstado,
+        tipoViaje: esInactivo ? "N/A" : editTipoViaje,
+        linea: esInactivo ? "" : editLinea,
+        economico: esInactivo ? "" : editEconomico,
+        montacarguista: esInactivo ? "" : editMontacarguista,
+        numeroMontacargas: esInactivo ? "" : editNumeroMontacargas,
+        comentarios: esInactivo ? "" : editComentarios,
+        fechaApertura: fechaAperturaFinal
+      };
+
+      try {
+        // 1. Guardar en Firebase Realtime Database
+        await set(ref(db, `bodegas/${bodega.clave}/andenes/${numStr}`), updatedData);
+
+        // 2. Guardar en Cloud Firestore para sincronización instantánea con la App Android
+        try {
+          await setDoc(doc(firestore, "bodegas", bodega.clave, "andenes", numStr), updatedData, { merge: true });
+        } catch (errFs) {
+          console.warn("Aviso Cloud Firestore:", errFs);
         }
 
-        function aplicarClasesResaltado() {
-            const cards = document.querySelectorAll('.dock-card');
-            cards.forEach(card => {
-                const categoria = card.getAttribute('data-categoria');
+        // 3. Sincronizar simultáneamente con Google Sheets (Google Apps Script Web API)
+        try {
+          const formData = new URLSearchParams();
+          formData.append("numeroCelda", numStr);
+          formData.append("estado", nuevoEstado);
+          formData.append("linea", esInactivo ? "" : editLinea);
+          formData.append("economico", esInactivo ? "" : editEconomico);
+          formData.append("comentarios", esInactivo ? "" : editComentarios);
+          formData.append("tipoViaje", esInactivo ? "N/A" : editTipoViaje);
+          formData.append("montacarguista", esInactivo ? "" : editMontacarguista);
+          formData.append("numeroMontacargas", esInactivo ? "" : editNumeroMontacargas);
+          formData.append("fechaApertura", fechaAperturaFinal);
+          formData.append("guardia", "WEB EDITOR");
+          formData.append("supervisor", "ADMIN");
 
-                if (filtroSeleccionado === 'TODOS') {
-                    card.classList.remove('dimmed', 'highlighted');
-                } else if (filtroSeleccionado === categoria) {
-                    card.classList.remove('dimmed');
-                    card.classList.add('highlighted');
-                } else {
-                    card.classList.remove('highlighted');
-                    card.classList.add('dimmed');
-                }
-            });
+          await fetch(bodega.url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: formData.toString()
+          });
+        } catch (errApi) {
+          console.warn("Aviso Google Sheets API:", errApi);
         }
 
-        function conectarRealtimeDB() {
-            if (rtdbRefActual) {
-                off(rtdbRefActual);
-            }
-            if (rtdbUltimoMovRef) {
-                off(rtdbUltimoMovRef);
-            }
-
-            rtdbUltimoMovRef = ref(db, `bodegas/${bodegaActual.clave}/ultimo_movimiento`);
-            onValue(rtdbUltimoMovRef, (snapshot) => {
-                if (snapshot.exists()) {
-                    const mov = snapshot.val();
-                    if (mov && (mov.numero || mov.num)) {
-                        const num = mov.numero || mov.num;
-                        localStorage.setItem(`ultimoMov_${bodegaActual.clave}`, JSON.stringify(mov));
-                        renderizarBadgeMovimiento(num, mov, mov.hora);
-                    }
-                } else {
-                    cargarUltimoMovimientoCache(bodegaActual.clave);
-                }
-            });
-
-            rtdbRefActual = ref(db, `bodegas/${bodegaActual.clave}/andenes`);
-
-            onValue(rtdbRefActual, (snapshot) => {
-                andenesMap.clear();
-
-                if (snapshot.exists()) {
-                    let firstLogged = false;
-                    snapshot.forEach(childSnap => {
-                        const data = childSnap.val();
-                        if (data) {
-                            const numKey = childSnap.key;
-                            const num = parseInt(data.numero || data.numeroCelda || numKey);
-
-                            // Inspección en consola para verificar los campos reales que llegan desde Firebase/Sheets
-                            if (!firstLogged && (data.estado === "OCUPADA" || data.estado === "PARA RETIRAR")) {
-                                console.log(`🔍 [DEBUG TRAXIÓN] Campos reales en Andén ${num} (${bodegaActual.clave}):`, Object.keys(data), data);
-                                firstLogged = true;
-                            }
-
-                            if (!isNaN(num)) {
-                                const anterior = andenesMap.get(num);
-                                if (!primeraCarga && anterior && anterior.estado !== data.estado) {
-                                    registrarUltimoMovimiento(num, data);
-                                }
-                                andenesMap.set(num, data);
-                            }
-                        }
-                    });
-                }
-
-                if (primeraCarga) {
-                    primeraCarga = false;
-                }
-
-                renderGrid();
-            }, (error) => {
-                console.error("Error Realtime DB:", error);
-            });
-        }
-
-        function renderizarBadgeMovimiento(num, data, horaCustom) {
-            const dot = document.getElementById('movDot');
-            const texto = document.getElementById('movTexto');
-
-            const estado = (data.estado || "ACTUALIZADO").toUpperCase();
-            const eco = data.economico ? `(Eco: ${data.economico})` : '';
-            const hora = horaCustom || data.hora || new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-            if (estado === "LIBRE") {
-                dot.style.backgroundColor = "#037A48";
-            } else if (estado === "OCUPADA" || estado === "OCUPADO") {
-                dot.style.backgroundColor = "#E07A00";
-            } else if (estado === "PARA RETIRAR") {
-                dot.style.backgroundColor = "#0070C0";
-            } else {
-                dot.style.backgroundColor = "#D92D20";
-            }
-
-            texto.innerHTML = `<strong>Último:</strong> Andén ${num} • <strong>${estado}</strong> ${eco} • <span style="color: #cbd5e1;">${hora}</span>`;
-        }
-
-        function registrarUltimoMovimiento(num, data) {
-            const badge = document.getElementById('ultimoMovimiento');
-            const hora = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-            renderizarBadgeMovimiento(num, data, hora);
-
-            localStorage.setItem(`ultimoMov_${bodegaActual.clave}`, JSON.stringify({
-                numero: num,
-                estado: data.estado,
-                economico: data.economico || '',
-                linea: data.linea || '',
-                hora: hora
-            }));
-
-            badge.classList.remove('pulse');
-            void badge.offsetWidth;
-            badge.classList.add('pulse');
-        }
-
-        function renderGrid() {
-            const container = document.getElementById('pantallaAndenes');
-            container.innerHTML = "";
-
-            let countTotal = bodegaActual.total;
-            let countLibres = 0;
-            let countOcupados = 0;
-            let countServicio = 0;
-
-            let listaAndenesActivos = [];
-
-            if (bodegaActual.tieneLados) {
-                listaAndenesActivos = [...bodegaActual.ladoB, ...bodegaActual.ladoA];
-
-                // LADO B (PAR)
-                const labelB = document.createElement('div');
-                labelB.className = 'section-label';
-                labelB.innerHTML = `<span>LADO B (PAR)</span> <span class="section-tag">${bodegaActual.ladoB.length} ANDENES</span>`;
-                container.appendChild(labelB);
-
-                const gridB = document.createElement('div');
-                gridB.className = 'grid-container';
-                bodegaActual.ladoB.forEach(num => gridB.appendChild(createCard(num)));
-                container.appendChild(gridB);
-
-                // LADO A (IMPAR)
-                const labelA = document.createElement('div');
-                labelA.className = 'section-label';
-                labelA.innerHTML = `<span>LADO A (IMPAR)</span> <span class="section-tag">${bodegaActual.ladoA.length} ANDENES</span>`;
-                container.appendChild(labelA);
-
-                const gridA = document.createElement('div');
-                gridA.className = 'grid-container';
-                bodegaActual.ladoA.forEach(num => gridA.appendChild(createCard(num)));
-                container.appendChild(gridA);
-            } else {
-                for (let i = 1; i <= 30; i++) listaAndenesActivos.push(i);
-
-                const grid = document.createElement('div');
-                grid.className = 'grid-container';
-                for (let i = 1; i <= 30; i++) {
-                    grid.appendChild(createCard(i));
-                }
-                container.appendChild(grid);
-            }
-
-            listaAndenesActivos.forEach(num => {
-                const data = andenesMap.get(num) || { estado: 'LIBRE' };
-                const st = (data.estado || 'LIBRE').toUpperCase();
-                if (st === 'LIBRE') {
-                    countLibres++;
-                } else if (st === 'FUERA DE SERVICIO' || st === 'DESHABILITADA' || st === 'DESHABILITADO') {
-                    countServicio++;
-                } else {
-                    countOcupados++;
-                }
-            });
-
-            // Capacidad operativa real: andenes en servicio activo (Libres + En Uso)
-            const countOperativos = countLibres + countOcupados;
-
-            // Porcentajes directos contra el total de andenes instalados
-            const pctOperativo = countTotal > 0 ? ((countOperativos / countTotal) * 100).toFixed(1) : 0;
-            const pctServicio = countTotal > 0 ? ((countServicio / countTotal) * 100).toFixed(1) : 0;
-
-            document.getElementById('statTotal').innerText = countTotal;
-            document.getElementById('statPctOperativo').innerText = `${pctOperativo}%`;
-            document.getElementById('statPctInactivo').innerText = `${pctServicio}%`;
-
-            document.getElementById('statLibres').innerText = countLibres;
-            document.getElementById('statOcupados').innerText = countOcupados;
-            document.getElementById('statServicio').innerText = countServicio;
-
-            aplicarClasesResaltado();
-        }
-
-        function createCard(num) {
-            const data = andenesMap.get(num) || {
-                numero: num.toString(),
-                estado: "LIBRE",
-                linea: "",
-                economico: "",
-                tipoViaje: "",
-                comentarios: "",
-                montacarguista: ""
-            };
-
-            const estado = (data.estado || "LIBRE").toUpperCase();
-            const esLibre = (estado === "LIBRE");
-
-            const linea = esLibre ? "" : (data.linea || "");
-            const economico = esLibre ? "" : (data.economico || "");
-            const montacarguista = esLibre ? "" : (data.montacarguista || "");
-            const comentarios = esLibre ? "" : (data.comentarios || "");
-            const tipoViaje = esLibre ? "" : (data.tipoViaje || "");
-
-            // Función de búsqueda flexible de campos (ignora mayúsculas, minúsculas y espacios)
-            function buscarCampo(obj, patrones) {
-                if (!obj || typeof obj !== 'object') return "";
-                const keys = Object.keys(obj);
-                for (const patron of patrones) {
-                    const match = keys.find(k => k.toLowerCase().replace(/[\s_]/g, '') === patron.toLowerCase().replace(/[\s_]/g, ''));
-                    if (match && obj[match] !== undefined && obj[match] !== null && String(obj[match]).trim() !== "" && String(obj[match]).trim() !== "-") {
-                        return String(obj[match]).trim();
-                    }
-                }
-                return "";
-            }
-
-            // 1. Obtener APERTURA DIRECTAMENTE DE REALTIME DATABASE (o fallback a Google Sheets)
-            let aperturaLabel = "";
-            if (!esLibre) {
-                // Prioridad 1: Leer directamente del nodo de Firebase Realtime Database
-                const rawAperturaRTDB = buscarCampo(data, [
-                    'apertura', 'fechaApertura', 'horaApertura', 'aperturaProceso',
-                    'columnaD', 'colD', 'columna_d', 'fechadeapertura', 'horadeapertura',
-                    'inicio', 'fechainicio', 'horainicio', 'tiempoapertura', 'horaModificacion'
-                ]);
-
-                if (rawAperturaRTDB) {
-                    aperturaLabel = rawAperturaRTDB;
-                } else if (aperturasSheetMap.has(num)) {
-                    // Prioridad 2: Fallback desde la hoja Google Sheets si aún no existía en Realtime
-                    aperturaLabel = aperturasSheetMap.get(num);
-                }
-
-                // Prioridad 3: Respaldo en caché de último movimiento para este andén
-                if (!aperturaLabel) {
-                    try {
-                        const cached = localStorage.getItem(`ultimoMov_${bodegaActual.clave}`);
-                        if (cached) {
-                            const parsed = JSON.parse(cached);
-                            if (parsed && (parsed.numero == num || parsed.num == num) && (parsed.apertura || parsed.hora)) {
-                                aperturaLabel = parsed.apertura || parsed.hora;
-                            }
-                        }
-                    } catch(e){}
-                }
-
-                // Formatear a DD/MM/YY HH:MM estándar
-                if (aperturaLabel) {
-                    let d = new Date(aperturaLabel);
-                    if (!isNaN(d.getTime()) && (aperturaLabel.includes('T') || aperturaLabel.includes('-') || aperturaLabel.includes('/'))) {
-                        const dia = String(d.getDate()).padStart(2, '0');
-                        const mes = String(d.getMonth() + 1).padStart(2, '0');
-                        const anio = String(d.getFullYear()).slice(-2);
-                        const hr = String(d.getHours()).padStart(2, '0');
-                        const min = String(d.getMinutes()).padStart(2, '0');
-                        aperturaLabel = `${dia}/${mes}/${anio} ${hr}:${min}`;
-                    } else {
-                        aperturaLabel = aperturaLabel.replace(/'/g, '').trim();
-                        aperturaLabel = aperturaLabel.replace(/\/20(\d{2})/, '/$1');
-                    }
-                }
-            }
-
-            // 2. Extracción de fecha/hora de actualización o última modificación
-            let timeStampLabel = "";
-
-            const rawHora = buscarCampo(data, [
-                'horaModificacion', 'hora', 'horaIngreso', 'hora_ingreso', 'horallegada', 
-                'hora_llegada', 'time', 'hr', 'hora_inicio', 'horaInicio', 'hora_registro'
-            ]);
-
-            const rawFecha = buscarCampo(data, [
-                'fechaModificacion', 'fecha', 'fechaIngreso', 'fecha_ingreso', 'date', 
-                'dia', 'fecha_llegada', 'fechallegada', 'fecha_registro'
-            ]);
-
-            const rawTimestamp = buscarCampo(data, [
-                'ultimaModificacion', 'timestamp', 'updatedAt', 'fechaHora', 'fechayhora', 
-                'fecha_hora', 'marcatemporal', 'marca temporal', 'created_at', 'createdAt', 
-                'lastModified', 'tiempo', 'horaFecha'
-            ]);
-
-            if (rawFecha && rawHora) {
-                const fClean = rawFecha.split('T')[0].split(' ')[0];
-                timeStampLabel = `${fClean} ${rawHora}`;
-            } else if (rawHora) {
-                timeStampLabel = rawHora;
-            } else if (rawTimestamp) {
-                let tsNum = Number(rawTimestamp);
-                let d;
-                if (!isNaN(tsNum) && tsNum > 0) {
-                    if (tsNum < 10000000000) tsNum *= 1000;
-                    d = new Date(tsNum);
-                } else {
-                    d = new Date(rawTimestamp);
-                }
-
-                if (!isNaN(d.getTime())) {
-                    const dia = String(d.getDate()).padStart(2, '0');
-                    const mes = String(d.getMonth() + 1).padStart(2, '0');
-                    const anio = String(d.getFullYear()).slice(-2);
-                    const hr = String(d.getHours()).padStart(2, '0');
-                    const min = String(d.getMinutes()).padStart(2, '0');
-                    timeStampLabel = `${dia}/${mes}/${anio} ${hr}:${min}`;
-                } else {
-                    timeStampLabel = rawTimestamp.substring(0, 16);
-                }
-            } else if (rawFecha) {
-                timeStampLabel = rawFecha.substring(0, 10);
-            }
-
-            let statusClass = "status-libre";
-            let cardClass = "card-libre";
-            let categoria = "LIBRES";
-
-            if (estado === "OCUPADA" || estado === "OCUPADO") {
-                statusClass = "status-ocupada";
-                cardClass = "card-ocupada";
-                categoria = "OCUPADOS";
-            } else if (estado === "PARA RETIRAR") {
-                statusClass = "status-retirar";
-                cardClass = "card-retirar";
-                categoria = "OCUPADOS";
-            } else if (estado === "FUERA DE SERVICIO") {
-                statusClass = "status-servicio";
-                cardClass = "card-servicio";
-                categoria = "SERVICIO";
-            } else if (estado === "DESHABILITADA" || estado === "DESHABILITADO") {
-                statusClass = "status-deshabilitada";
-                cardClass = "card-deshabilitada";
-                categoria = "SERVICIO";
-            }
-
-            const card = document.createElement('div');
-            card.className = `dock-card ${cardClass}`;
-            card.setAttribute('data-num', num);
-            card.setAttribute('data-categoria', categoria);
-            
-            card.onclick = () => {
-                if (modoEditorActivo) {
-                    abrirModal(num, data);
-                }
-            };
-
-            card.innerHTML = `
-                <div class="dock-header">
-                    <div class="dock-num">Andén ${num}</div>
-                    <div class="dock-status-pill ${statusClass}">${estado}</div>
-                </div>
-                <div class="dock-body">
-                    ${!esLibre ? `<div class="dock-apertura" title="Apertura / Inicio de proceso: ${aperturaLabel}">⏱️ ${aperturaLabel}</div>` : ''}
-                    ${linea ? `<div class="dock-linea" title="${linea}">🚛 ${linea}</div>` : ''}
-                    ${economico ? `<div class="dock-eco">🆔 ${economico}</div>` : ''}
-                    ${montacarguista ? `<div class="dock-operador" title="${montacarguista}">🚜 ${montacarguista}</div>` : ''}
-                    ${comentarios ? `<div class="dock-obs" title="${comentarios}">📝 ${comentarios}</div>` : ''}
-                </div>
-                <div class="dock-footer">
-                    <div class="dock-tipo">${tipoViaje && tipoViaje !== 'N/A' ? tipoViaje : '—'}</div>
-                    ${timeStampLabel 
-                        ? `<div class="dock-timestamp badge-time" title="Registro: ${timeStampLabel}">⏱️ ${timeStampLabel}</div>` 
-                        : `<div class="dock-timestamp" style="color: #CBD5E1;">—:—</div>`
-                    }
-                </div>
-            `;
-
-            return card;
-        }
-
-        function abrirModal(num, data) {
-            currentAndenEdit = num;
-            const esLibre = (data.estado || "LIBRE").toUpperCase() === "LIBRE";
-
-            document.getElementById('modalTitle').innerText = `Editar Andén ${num} (${bodegaActual.nombre})`;
-            document.getElementById('editEstado').value = (data.estado || "LIBRE").toUpperCase();
-            document.getElementById('editTipoViaje').value = esLibre ? "N/A" : (data.tipoViaje || "N/A").toUpperCase();
-            
-            // Prioridad a Realtime DB para cargar en el formulario
-            const aperturaExistente = data.apertura || data.fechaApertura || aperturasSheetMap.get(num) || data.horaModificacion || "";
-            document.getElementById('editApertura').value = esLibre ? "" : aperturaExistente;
-            
-            document.getElementById('editLinea').value = esLibre ? "" : (data.linea || "");
-            document.getElementById('editEconomico').value = esLibre ? "" : (data.economico || "");
-            document.getElementById('editMontacarguista').value = esLibre ? "" : (data.montacarguista || "");
-            document.getElementById('editNumeroMontacargas').value = esLibre ? "" : (data.numeroMontacargas || "");
-            document.getElementById('editComentarios').value = esLibre ? "" : (data.comentarios || "");
-            document.getElementById('modalEdit').classList.add('active');
-        }
-
-        window.cerrarModal = function() {
-            document.getElementById('modalEdit').classList.remove('active');
-        };
-
-        document.getElementById('formEdit').onsubmit = async function(e) {
-            e.preventDefault();
-            if (!modoEditorActivo) {
-                alert("Debes activar primero el Modo Editor");
-                return;
-            }
-
-            const btnSubmit = document.getElementById('btnGuardarEdit');
-            const originalText = btnSubmit.innerText;
-            btnSubmit.innerText = "⏳ GUARDANDO EN SISTEMA...";
-            btnSubmit.disabled = true;
-
-            const numStr = currentAndenEdit.toString();
-            const nuevoEstado = document.getElementById('editEstado').value;
-            const esInactivo = (nuevoEstado === "LIBRE" || nuevoEstado === "FUERA DE SERVICIO" || nuevoEstado === "DESHABILITADA" || nuevoEstado === "DESHABILITADO");
-
-            const ahora = new Date();
-            const horaActual = ahora.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
-            const fechaActual = ahora.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit' });
-            const anioDosDigitos = String(ahora.getFullYear()).slice(-2);
-            const stampCompleto = `${fechaActual}/${anioDosDigitos} ${horaActual}`;
-
-            const editTipoViaje = document.getElementById('editTipoViaje').value;
-            let editApertura = document.getElementById('editApertura').value.trim();
-            if (!esInactivo && !editApertura) {
-                editApertura = stampCompleto;
-            }
-
-            const editLinea = document.getElementById('editLinea').value.trim();
-            const editEconomico = document.getElementById('editEconomico').value.trim();
-            const editMontacarguista = document.getElementById('editMontacarguista').value.trim();
-            const editNumeroMontacargas = document.getElementById('editNumeroMontacargas').value.trim();
-            const editComentarios = document.getElementById('editComentarios').value.trim();
-
-            if (!esInactivo) {
-                const camposVacios = [];
-                if (!editLinea) camposVacios.push("Línea de Transporte");
-                if (!editTipoViaje || editTipoViaje === "N/A") camposVacios.push("Tipo de Movimiento");
-                if (!editEconomico) camposVacios.push("Número Económico");
-                if (!editMontacarguista) camposVacios.push("Montacarguista");
-                if (!editNumeroMontacargas) camposVacios.push("# Montacargas");
-                if (!editComentarios) camposVacios.push("Observaciones / Sellos");
-
-                if (camposVacios.length > 0) {
-                    alert("⚠️ LINEAMIENTO DE CONTROL OPERATIVO:\n\nNo se puede guardar. Todos los siguientes campos son obligatorios para enrampar:\n- " + camposVacios.join("\n- "));
-                    btnSubmit.innerText = originalText;
-                    btnSubmit.disabled = false;
-                    return;
-                }
-            }
-
-            const updatedData = {
-                id: numStr,
-                numero: numStr,
-                estado: nuevoEstado,
-                tipoViaje: esInactivo ? "N/A" : editTipoViaje,
-                apertura: esInactivo ? "" : editApertura,
-                linea: esInactivo ? "" : editLinea,
-                economico: esInactivo ? "" : editEconomico,
-                montacarguista: esInactivo ? "" : editMontacarguista,
-                numeroMontacargas: esInactivo ? "" : editNumeroMontacargas,
-                comentarios: esInactivo ? "" : editComentarios,
-                ultimaModificacion: ahora.toISOString(),
-                horaModificacion: horaActual,
-                fechaModificacion: fechaActual
-            };
-
-            // Actualizar mapa local inmediatamente para que el reloj se pinte al instante
-            if (!esInactivo && editApertura) {
-                aperturasSheetMap.set(parseInt(numStr), editApertura);
-            } else {
-                aperturasSheetMap.delete(parseInt(numStr));
-            }
-
-            try {
-                // 1. Guardar en Firebase Realtime Database
-                await set(ref(db, `bodegas/${bodegaActual.clave}/andenes/${numStr}`), updatedData);
-
-                // 2. Registrar como último movimiento global
-                const infoUltimoMov = {
-                    numero: numStr,
-                    estado: nuevoEstado,
-                    linea: esInactivo ? "" : editLinea,
-                    economico: esInactivo ? "" : editEconomico,
-                    apertura: esInactivo ? "" : editApertura,
-                    hora: ahora.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-                    fecha: ahora.toLocaleDateString('es-MX')
-                };
-                await set(ref(db, `bodegas/${bodegaActual.clave}/ultimo_movimiento`), infoUltimoMov);
-                localStorage.setItem(`ultimoMov_${bodegaActual.clave}`, JSON.stringify(infoUltimoMov));
-                renderizarBadgeMovimiento(numStr, infoUltimoMov, infoUltimoMov.hora);
-
-                // 3. Guardar en Cloud Firestore
-                try {
-                    await setDoc(doc(firestore, "bodegas", bodegaActual.clave, "andenes", numStr), updatedData, { merge: true });
-                } catch (errFs) {
-                    console.warn("Aviso Cloud Firestore:", errFs);
-                }
-
-                // 4. Sincronizar simultáneamente con Google Sheets (Columna D = APERTURA)
-                try {
-                    const formData = new URLSearchParams();
-                    formData.append("numeroCelda", numStr);
-                    formData.append("estado", nuevoEstado);
-                    formData.append("apertura", esInactivo ? "" : editApertura);
-                    formData.append("columnaD", esInactivo ? "" : editApertura);
-                    formData.append("linea", esInactivo ? "" : editLinea);
-                    formData.append("economico", esInactivo ? "" : editEconomico);
-                    formData.append("comentarios", esInactivo ? "" : editComentarios);
-                    formData.append("tipoViaje", esInactivo ? "N/A" : editTipoViaje);
-                    formData.append("montacarguista", esInactivo ? "" : editMontacarguista);
-                    formData.append("numeroMontacargas", esInactivo ? "" : editNumeroMontacargas);
-                    formData.append("guardia", "WEB EDITOR");
-                    formData.append("supervisor", "ADMIN");
-                    formData.append("fechaModificacion", `${fechaActual} ${horaActual}`);
-
-                    await fetch(bodegaActual.url, {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                        body: formData.toString()
-                    });
-                } catch (errApi) {
-                    console.warn("Aviso Google Sheets API:", errApi);
-                }
-
-                cerrarModal();
-                mostrarToast(`✅ Andén ${numStr} actualizado correctamente.`);
-            } catch (err) {
-                alert("Error al guardar en Realtime Database: " + err.message);
-            } finally {
-                btnSubmit.innerText = originalText;
-                btnSubmit.disabled = false;
-            }
-        };
-
-        cargarUltimoMovimientoCache(bodegaActual.clave);
-        consultarAperturasSheet();
-        // Refresco periódico de aperturas desde Google Sheets cada 45 segundos
-        setInterval(consultarAperturasSheet, 45000);
-        conectarRealtimeDB();
-    </script>
+        cerrarModal();
+      } catch (err) {
+        alert("Error al guardar en Realtime Database: " + err.message);
+      } finally {
+        btnSubmit.textContent = originalText;
+        btnSubmit.disabled = false;
+      }
+    };
+
+    // ======================== ARRANQUE ========================
+    renderAll();
+    window.seleccionarBodega("ROJA");
+    conectarBodega("NARANJA");
+    conectarBodega("ROJA");
+  </script>
 </body>
 </html>
