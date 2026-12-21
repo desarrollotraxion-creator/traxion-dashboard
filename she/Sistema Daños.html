@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAXION · Control de Daños en Racks 3D</title>
+  <style>
+    :root {
+      --gray-main: #63666A;
+      --gray-dark: #3D4043;
+      --gray-mid: #7C8085;
+      --lime: #D0DF00;
+      --lime-soft: #EFF5B8;
+      --gray-soft: #ECEEEF;
+      --bg: #F4F5F6;
+      --card: #FFFFFF;
+      --border: #E2E4E6;
+      --text: #3D4043;
+      --muted: #63666A;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Montserrat', 'Calibri', 'Arial', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 540px;
+    }
+
+    /* Header Institucional Traxión Alterna */
+    .topbar {
+      background: var(--gray-main);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--lime);
+      flex-shrink: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .traxion-logo {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      padding-right: 14px;
+      border-right: 2px solid var(--lime);
+    }
+    .traxion-word {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      color: #FFFFFF;
+    }
+    .traxion-sub {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--lime);
+      margin-top: 2px;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+    .title-meta {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--gray-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .source-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 10px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .source-tag.online {
+      background: var(--lime);
+      color: var(--gray-dark);
+    }
+
+    /* 3 KPI Counters */
+    .kpi-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 4px 12px;
+      text-align: center;
+      min-width: 72px;
+    }
+    .kpi-num {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #FFFFFF;
+    }
+    .kpi-num.lime { color: var(--lime); }
+    .kpi-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gray-soft);
+    }
+
+    /* Header Controls */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button, select, input {
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .h-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .h-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .h-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .h-btn.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--gray-dark);
+    }
+    .h-icon {
+      width: 32px;
+      padding: 0;
+      font-size: 14px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gray-soft);
+      display: inline-block;
+    }
+    .h-btn.active .live-dot {
+      background: var(--gray-dark);
+      animation: livePulse 1.4s infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Main Split Layout */
+    .main-grid {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Slim Collapsible Sidebar */
+    .sidebar {
+      width: 320px;
+      flex-shrink: 0;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .app-shell.monitor-fullscreen .sidebar,
+    .app-shell.sidebar-collapsed .sidebar {
+      display: none;
+    }
+
+    .sidebar-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sidebar-head h2 {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gray-main);
+    }
+    .collapse-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--gray-main);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .collapse-btn:hover { border-color: var(--gray-main); }
+
+    .filters-box {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+    }
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--gray-main);
+      box-shadow: 0 0 0 2px rgba(208, 223, 0, 0.35);
+    }
+
+    .report-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg);
+    }
+    .report-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid transparent;
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .report-card.sev-crit { border-left-color: #D92D20; }
+    .report-card.sev-med { border-left-color: #E07A00; }
+    .report-card.sev-obs { border-left-color: #037A48; }
+    .report-card.sev-closed { border-left-color: #C5C9CE; }
+    .report-card:hover {
+      border-color: #BFC3C7;
+      box-shadow: 0 2px 6px rgba(99, 102, 106, 0.08);
+    }
+    .report-card.selected {
+      border-color: var(--gray-main);
+      background: #FAFCEF;
+      box-shadow: 0 0 0 2px rgba(208, 223, 0, 0.45), 0 3px 10px rgba(61, 64, 67, 0.12);
+    }
+    .card-l1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .card-loc {
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--gray-dark);
+    }
+    .card-elem {
+      font-size: 12px;
+      color: var(--gray-main);
+      margin-bottom: 5px;
+      line-height: 1.3;
+    }
+    .card-l3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--gray-mid);
+      font-weight: 600;
+    }
+    .folio {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+    }
+
+    /* Semáforo de Incidencias (Rojo / Naranja / Verde) */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .pill-crit { background: #FEE4E2; color: #B42318; border: 1px solid #F04438; }
+    .pill-med { background: #FFEDD5; color: #B54708; border: 1px solid #F79009; }
+    .pill-obs { background: #DCFCE7; color: #027A48; border: 1px solid #12B76A; }
+    .pill-closed { background: var(--bg); color: var(--gray-mid); border: 1px solid var(--border); }
+    .pill-status { background: var(--gray-soft); color: var(--gray-dark); border: 1px solid #C9CDD2; }
+
+    /* 3D Viewport */
+    .viewport-pane {
+      flex: 1;
+      position: relative;
+      background: var(--bg);
+      min-width: 0;
+      min-height: 360px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    #gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #gl-canvas:active { cursor: grabbing; }
+
+    .vp-toolbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .vp-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .vp-chip, .vp-select {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gray-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(99, 102, 106, 0.08);
+    }
+    .vp-chip:hover, .vp-select:hover { border-color: var(--gray-main); }
+    .vp-chip.active {
+      background: var(--gray-main);
+      border-color: var(--gray-main);
+      color: var(--lime);
+    }
+
+    .show-list-btn {
+      display: none;
+    }
+    .app-shell.sidebar-collapsed .show-list-btn,
+    .app-shell.monitor-fullscreen .show-list-btn {
+      display: inline-flex;
+    }
+
+    /* Projected Labels & 3D Pins */
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+    .rack-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--gray-main);
+      color: #FFFFFF;
+      border: 1px solid var(--lime);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    }
+    .bay-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--gray-dark);
+      border: 1px solid var(--border);
+    }
+    .pin-3d {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.14s ease, opacity 0.16s ease;
+    }
+    .pin-3d:hover { transform: translate(-50%, -105%) scale(1.06); }
+    .pin-3d.dimmed {
+      opacity: 0.56;
+      transform: translate(-50%, -100%) scale(0.92);
+    }
+    .pin-3d.dimmed:hover {
+      opacity: 1;
+      transform: translate(-50%, -105%) scale(1.04);
+    }
+    .pin-3d.selected {
+      transform: translate(-50%, -104%) scale(1.08);
+      filter: drop-shadow(0 6px 14px rgba(61, 64, 67, 0.34));
+    }
+    .pin-3d.selected:hover {
+      transform: translate(-50%, -108%) scale(1.11);
+    }
+    .pin-bubble {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 4px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(61, 64, 67, 0.22);
+    }
+    .pin-sub {
+      max-width: 175px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.94;
+      line-height: 1.2;
+    }
+    .pin-crit { background: #D92D20; color: #FFFFFF; border: 1.5px solid #FFFFFF; }
+    .pin-med { background: #E07A00; color: #FFFFFF; border: 1.5px solid #FFFFFF; }
+    .pin-obs { background: #037A48; color: #FFFFFF; border: 1.5px solid #FFFFFF; }
+    .pin-closed { background: var(--gray-soft); color: var(--gray-mid); border: 1.5px solid var(--border); }
+    .pin-stem {
+      width: 2px;
+      height: 14px;
+      background: var(--gray-main);
+    }
+    .pin-stem-crit { background: #D92D20; }
+    .pin-stem-med { background: #E07A00; }
+    .pin-stem-obs { background: #037A48; }
+    .pin-stem-closed { background: #9CA3AF; }
+    .pin-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 1.5px solid #FFFFFF;
+      position: relative;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .pin-dot-crit { background: #D92D20; }
+    .pin-dot-med { background: #E07A00; }
+    .pin-dot-obs { background: #037A48; }
+    .pin-dot-closed { background: #9CA3AF; }
+    .pin-3d.selected .pin-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      border: 2px solid currentColor;
+      color: inherit;
+      opacity: 0.8;
+      animation: pinSonar 1.5s ease-out infinite;
+    }
+    .pin-3d.selected .pin-dot-crit::after { border-color: #D92D20; }
+    .pin-3d.selected .pin-dot-med::after { border-color: #E07A00; }
+    .pin-3d.selected .pin-dot-obs::after { border-color: #037A48; }
+    .pin-3d.selected .pin-dot-closed::after { border-color: #9CA3AF; }
+    @keyframes pinSonar {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    .live-alert-banner {
+      position: absolute;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--gray-main);
+      color: #FFFFFF;
+      border: 2px solid var(--lime);
+      box-shadow: 0 10px 25px rgba(61, 64, 67, 0.28);
+      font-size: 12px;
+      font-weight: 700;
+      max-width: calc(100% - 24px);
+      cursor: pointer;
+    }
+    .live-alert-banner.open { display: inline-flex; }
+    .alert-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--lime);
+      flex-shrink: 0;
+    }
+
+    .vp-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 4;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      color: var(--gray-main);
+    }
+
+    /* Floating Detail Card */
+    .detail-card {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 335px;
+      max-width: calc(100% - 24px);
+      max-height: calc(100% - 66px);
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(61, 64, 67, 0.18);
+      z-index: 8;
+      display: none;
+    }
+    .detail-card.open { display: block; }
+    .detail-head {
+      background: var(--gray-main);
+      color: #FFFFFF;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--lime);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      border-radius: 9px 9px 0 0;
+    }
+    .detail-head .folio { color: var(--lime); font-size: 11px; }
+    .detail-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .detail-body { padding: 11px 12px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 11px;
+    }
+    .detail-grid strong {
+      display: block;
+      color: var(--gray-mid);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .detail-photo {
+      width: 100%;
+      max-height: 130px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      margin-bottom: 5px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--gray-dark);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gray-main); background: var(--bg); }
+    .btn-lime {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--gray-dark);
+    }
+    .btn-lime:hover { background: #C2D000; }
+    .btn-gray {
+      background: var(--gray-main);
+      border-color: var(--gray-main);
+      color: #FFFFFF;
+    }
+    .btn-gray:hover { background: var(--gray-dark); }
+
+    .detail-actions {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .status-box {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 64, 67, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 490px;
+      max-width: 100%;
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--lime);
+      box-shadow: 0 20px 45px rgba(61, 64, 67, 0.28);
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      text-transform: uppercase;
+      color: var(--gray-dark);
+    }
+    .modal p { margin: 0 0 12px; color: var(--gray-main); font-size: 12px; line-height: 1.45; }
+    .steps-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--gray-dark);
+    }
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .qr-box img {
+      width: 200px;
+      height: 200px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 6px;
+    }
+
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gray-main);
+      color: #FFFFFF;
+      border: 1.5px solid var(--lime);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      z-index: 70;
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { height: auto; min-height: 100vh; }
+      .main-grid { flex-direction: column; overflow: visible; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 46vh; }
+      .viewport-pane { height: 62vh; min-height: 360px; }
+      .detail-card { width: calc(100% - 24px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Header Institucional Traxión Alterna -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="traxion-logo">
+          <span class="traxion-word">TRAXION</span>
+          <span class="traxion-sub">VIDA EN MOVIMIENTO</span>
+        </div>
+        <div class="title-block">
+          <h1>Control de Daños en Racks 3D</h1>
+          <div class="title-meta">
+            <span>Nave A–T · 20 Racks · 3,840 palets</span>
+            <span>· Actualizado: <strong id="live-clock">--:--:--</strong></span>
+            <span id="conn-badge" class="source-tag">Modo Local (Demo)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div id="kpi-active" class="kpi-num">0</div>
+          <div class="kpi-lbl">Activos</div>
+        </div>
+        <div class="kpi-box">
+          <div id="kpi-crit" class="kpi-num lime">0</div>
+          <div class="kpi-lbl">Críticos</div>
+        </div>
+        <div class="kpi-box">
+          <div id="kpi-closed" class="kpi-num">0</div>
+          <div class="kpi-lbl">Cerrados</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-live" class="h-btn" type="button" title="Actualizar monitor automáticamente cada 10s">
+          <span class="live-dot"></span> En vivo
+        </button>
+        <button id="btn-qr" class="h-btn" type="button">QR Celular</button>
+        <button id="btn-sync" class="h-btn h-icon" type="button" title="Sincronizar ahora">↻</button>
+        <button id="btn-config" class="h-btn h-icon" type="button" title="Configurar Google Sheets">⚙</button>
+      </div>
+    </header>
+
+    <!-- Main Monitor Workspace -->
+    <div class="main-grid">
+      <!-- Slim Sidebar (Lista de daños) -->
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <h2>Daños Reportados (<span id="tab-count">0</span>)</h2>
+          <button id="btn-collapse-sidebar" class="collapse-btn" type="button" title="Ocultar lista">«</button>
+        </div>
+
+        <div class="filters-box">
+          <input id="filter-search" class="input" type="search" placeholder="Buscar folio, larguero, inspector…" />
+          <div class="filter-row">
+            <select id="filter-rack" class="select">
+              <option value="">Rack: Todos</option>
+            </select>
+            <select id="filter-mode" class="select">
+              <option value="ACTIVOS">Ver: Activos</option>
+              <option value="CRITICOS">Solo Críticos</option>
+              <option value="TODOS">Todos</option>
+              <option value="CERRADOS">Cerrados</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="report-list" class="report-list"></div>
+      </aside>
+
+      <!-- Full-Focus 3D Viewport -->
+      <main id="viewport-pane" class="viewport-pane">
+        <canvas id="gl-canvas"></canvas>
+        <div id="overlay-layer" class="overlay-layer"></div>
+
+        <!-- Minimalist Floating Toolbar -->
+        <div class="vp-toolbar">
+          <div class="vp-group">
+            <button id="btn-show-sidebar" class="vp-chip show-list-btn" type="button">☰ Lista</button>
+            <button id="vp-overview" class="vp-chip active" type="button">Nave A–T</button>
+            <button id="vp-isolate" class="vp-chip" type="button">Aislar Rack</button>
+            <select id="vp-rack-jump" class="vp-select">
+              <option value="">Ir a Rack…</option>
+            </select>
+          </div>
+          <div class="vp-group">
+            <button id="btn-sound" class="vp-chip" type="button" title="Activar/silenciar alerta sonora">🔊</button>
+            <button id="vp-monitor-mode" class="vp-chip" type="button">Pantalla Monitor</button>
+          </div>
+        </div>
+
+        <div id="live-alert-banner" class="live-alert-banner" title="Clic para enfocar daño">
+          <span class="alert-dot"></span>
+          <span id="live-alert-text">Nuevo reporte recibido</span>
+        </div>
+
+        <div class="vp-hint">
+          Arrastra para rotar · Rueda para zoom · Clic en un pin 3D para enfocar
+        </div>
+
+        <!-- Floating Detail Card -->
+        <div id="detail-card" class="detail-card">
+          <div class="detail-head">
+            <div>
+              <div id="d-folio" class="folio"></div>
+              <div id="d-title" style="font-weight:800; font-size:13px; margin-top:2px;"></div>
+            </div>
+            <button id="d-close" class="detail-close" type="button" title="Cerrar detalle">✕</button>
+          </div>
+
+          <div class="detail-body">
+            <div id="d-badges" class="badges"></div>
+
+            <div class="detail-grid">
+              <div><strong>Ubicación</strong><span id="d-ubicacion"></span></div>
+              <div><strong>Elemento</strong><span id="d-elemento"></span></div>
+              <div><strong>Tipo de daño</strong><span id="d-tipo"></span></div>
+              <div><strong>Reportó / Fecha</strong><span id="d-reporto"></span></div>
+            </div>
+
+            <p id="d-comentarios" style="margin:0 0 8px; font-size:12px; color:#3D4043;"></p>
+            <img id="d-photo" class="detail-photo" style="display:none;" alt="Evidencia del daño" />
+            <a id="d-photo-link" target="_blank" rel="noopener" style="display:none; font-size:11px; color:#63666A; font-weight:700; margin-bottom:8px; text-decoration:underline;">Abrir foto en Google Drive ↗</a>
+
+            <div class="detail-actions">
+              <button id="d-refocus" class="btn btn-lime" type="button" style="flex:1;">Re-enfocar 3D</button>
+              <button id="d-isolate" class="btn" type="button" style="flex:1;">Aislar Rack</button>
+            </div>
+
+            <div class="status-box">
+              <div class="field-row-2">
+                <select id="d-status-sel" class="select">
+                  <option value="Abierto">Abierto</option>
+                  <option value="En reparación">En reparación</option>
+                  <option value="Cerrado">Cerrado</option>
+                </select>
+                <button id="d-save-status" class="btn btn-gray" type="button">Guardar estatus</button>
+              </div>
+              <input id="d-notas" class="input" type="text" placeholder="Notas de reparación o cierre…" />
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Google Sheets Configuration Modal -->
+  <div id="config-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Conectar con Google Sheets</h2>
+      <p>Pega la URL <code>/exec</code> de tu Aplicación Web de Google Apps Script para sincronizar los reportes del celular en tiempo real.</p>
+
+      <div class="steps-box">
+        <strong>Resumen rápido:</strong><br />
+        1. En Apps Script pega <code>Sistema_Danos_Racks_AppsScript.gs</code> en <code>Código.gs</code>.<br />
+        2. Crea <code>Form.html</code> con <code>Formulario_Danos_Racks_Movil.html</code> (celular).<br />
+        3. Ejecuta <code>inicializarSistemaRacks</code> e implementa como Aplicación Web (Acceso: <em>Cualquier usuario</em>).
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;" for="cfg-url">URL de Aplicación Web (/exec)</label>
+        <input id="cfg-url" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div id="cfg-test-msg" style="font-size:12px; margin-bottom:10px; min-height:16px;"></div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+        <button id="cfg-local" class="btn" type="button">Modo local (demo)</button>
+        <div style="display:flex; gap:6px;">
+          <button id="cfg-test" class="btn" type="button">Probar</button>
+          <button id="cfg-save" class="btn btn-lime" type="button">Guardar y sincronizar</button>
+          <button id="cfg-close" class="btn" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Mobile Capture Modal -->
+  <div id="qr-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Reportar desde el Celular</h2>
+      <p>Escanea este QR con la cámara de tu celular para abrir el formulario móvil. Cada reporte aparecerá automáticamente en este monitor 3D.</p>
+
+      <div id="qr-ready-box">
+        <div class="qr-box">
+          <img id="qr-img" alt="Código QR para celular" />
+          <div id="qr-fallback" style="display:none; font-size:11px; color:#63666A;">
+            Sin conexión para imagen QR; copia el enlace de abajo.
+          </div>
+          <input id="qr-mobile-url" class="input" type="text" readonly />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;" for="qr-monitor-url">Enlace directo Pantalla Monitor (?vista=monitor)</label>
+          <input id="qr-monitor-url" class="input" type="text" readonly />
+        </div>
+      </div>
+
+      <div id="qr-missing-box" class="steps-box" style="display:none;">
+        Primero configura la URL <code>/exec</code> de Google Apps Script en <strong>⚙ Configurar</strong> para generar tu código QR de celular.
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;">
+        <button id="qr-open-config" class="btn" type="button">Configurar URL</button>
+        <button id="qr-copy-btn" class="btn btn-lime" type="button">Copiar link celular</button>
+        <button id="qr-close" class="btn" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop" style="z-index:60;">
+    <img id="lightbox-img" class="lightbox-img" alt="Evidencia ampliada" />
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // 1. CONSTANTS & WAREHOUSE PARAMETRIC GEOMETRY (Racks A-T, 16x6)
+      // =========================================================================
+      const BAYS = 16;
+      const BAY_W = 2.60;
+      const TOTAL_W = BAYS * BAY_W;   // 41.60 m
+      const HALF_W = TOTAL_W / 2;     // 20.80 m
+      const UPRIGHTS = BAYS + 1;      // 17
+      const RACK_D = 1.10;
+      const HALF_D = RACK_D / 2;      // 0.55 m
+      const UPRIGHT_H = 9.10;
+      const LEVELS = [0.22, 1.72, 3.22, 4.72, 6.22, 7.72];
+
+      const FLUE_GAP = 0.30;
+      const PAIR_D = RACK_D + FLUE_GAP + RACK_D; // 2.50 m
+      const AISLE_W = 3.20;
+      const PAIR_PITCH = PAIR_D + AISLE_W;       // 5.70 m
+      const NUM_PAIRS = 10;
+      const TOTAL_Z = NUM_PAIRS * PAIR_D + (NUM_PAIRS - 1) * AISLE_W; // 53.80 m
+      const Z_START = -TOTAL_Z / 2;              // -26.90 m
+
+      const LETTERS = 'ABCDEFGHIJKLMNOPQRST'.split('');
+      const RACKS = [];
+      for (let p = 0; p < NUM_PAIRS; p++) {
+        const pairZ0 = Z_START + p * PAIR_PITCH;
+        RACKS.push({
+          idx: 2 * p,
+          letter: LETTERS[2 * p],
+          pair: p,
+          zCenter: pairZ0 + HALF_D,
+          flipZ: -1.0,
+          aisleFaceZ: pairZ0,
+          pasillo: (2 * p === 0) ? 'Exterior A' : 'Pasillo ' + LETTERS[2 * p - 1] + '–' + LETTERS[2 * p]
+        });
+        RACKS.push({
+          idx: 2 * p + 1,
+          letter: LETTERS[2 * p + 1],
+          pair: p,
+          zCenter: pairZ0 + RACK_D + FLUE_GAP + HALF_D,
+          flipZ: 1.0,
+          aisleFaceZ: pairZ0 + PAIR_D,
+          pasillo: (2 * p + 1 === 19) ? 'Exterior T' : 'Pasillo ' + LETTERS[2 * p + 1] + '–' + LETTERS[2 * p + 2]
+        });
+      }
+
+      const STORAGE_REPORTS_KEY = 'racks_3d_reports_v2';
+      const STORAGE_URL_KEY = 'racks_3d_apps_script_url_v1';
+
+      const DEMO_REPORTS = [
+        {
+          folio: 'DR-2026-0001',
+          fecha: '2026-12-16 08:15',
+          rack: 'G',
+          pasillo: 'Pasillo F–G',
+          cuerpo: 4,
+          nivel: 1,
+          elemento: 'Larguero frontal izq. - Parte baja',
+          tipoDano: 'Golpe / Abolladura',
+          severidad: 'Rojo - Crítico',
+          reporto: 'Carlos Méndez',
+          comentarios: 'Impacto lateral de Reach en base del larguero azul frontal; deformación de 18 mm.',
+          fotoUrl: '',
+          estatus: 'Abierto',
+          fechaCierre: '',
+          notasReparacion: ''
+        },
+        {
+          folio: 'DR-2026-0002',
+          fecha: '2026-12-16 08:40',
+          rack: 'N',
+          pasillo: 'Pasillo N–O',
+          cuerpo: 11,
+          nivel: 3,
+          elemento: 'Travesaño frontal',
+          tipoDano: 'Torcedura / Flexión',
+          severidad: 'Ámbar - Medio',
+          reporto: 'Luis Hernández',
+          comentarios: 'Travesaño naranja pandeado por apoyo brusco de tarima en Nivel 3.',
+          fotoUrl: '',
+          estatus: 'En reparación',
+          fechaCierre: '',
+          notasReparacion: 'Programado cambio de travesaño en turno nocturno.'
+        },
+        {
+          folio: 'DR-2026-0003',
+          fecha: '2026-12-15 17:20',
+          rack: 'A',
+          pasillo: 'Exterior A',
+          cuerpo: 1,
+          nivel: 1,
+          elemento: 'Guarda lateral de cabecera izq. (Amarilla)',
+          tipoDano: 'Guarda de seguridad dañada',
+          severidad: 'Ámbar - Medio',
+          reporto: 'Ana Torres',
+          comentarios: 'Roce en barrera amarilla lateral de cabecera izquierda; larguero azul sin daño.',
+          fotoUrl: '',
+          estatus: 'Abierto',
+          fechaCierre: '',
+          notasReparacion: ''
+        },
+        {
+          folio: 'DR-2026-0004',
+          fecha: '2026-12-15 14:05',
+          rack: 'B',
+          pasillo: 'Pasillo B–C',
+          cuerpo: 2,
+          nivel: 1,
+          elemento: 'Guarda de columna frontal izq. (Amarilla)',
+          tipoDano: 'Guarda de seguridad dañada',
+          severidad: 'Verde - Observación',
+          reporto: 'Carlos Méndez',
+          comentarios: 'Guarda amarilla/negra de columna con tallón superficial.',
+          fotoUrl: '',
+          estatus: 'Abierto',
+          fechaCierre: '',
+          notasReparacion: ''
+        }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE & TRANSPORT MODE
+      // =========================================================================
+      const IS_GAS_HOSTED = Boolean(window.google && window.google.script && window.google.script.run);
+      const RAW_SERVER_VISTA = '__VISTA_INICIAL__';
+      const RAW_SERVER_URL = '__WEBAPP_URL__';
+      const INIT_VISTA = (RAW_SERVER_VISTA && RAW_SERVER_VISTA !== '__VISTA_' + 'INICIAL__')
+        ? RAW_SERVER_VISTA
+        : (new URLSearchParams(window.location.search).get('vista') || '');
+      const HOSTED_WEBAPP_URL = (RAW_SERVER_URL && RAW_SERVER_URL !== '__WEBAPP_' + 'URL__')
+        ? RAW_SERVER_URL
+        : '';
+
+      let appsScriptUrl = localStorage.getItem(STORAGE_URL_KEY) || '';
+      let reports = [];
+      let selectedFolio = null;
+      let isolatedRack = null;
+      let knownFolios = new Set();
+      let hasInitialSync = false;
+      let liveEnabled = false;
+      let liveTimer = null;
+      let liveBusy = false;
+      let soundEnabled = true;
+      let monitorFullscreen = false;
+      let sidebarCollapsed = false;
+      let alertFolio = null;
+
+      function callGas(fnName, arg) {
+        return new Promise((resolve, reject) => {
+          const runner = window.google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))));
+          if (typeof arg === 'undefined') runner[fnName]();
+          else runner[fnName](arg);
+        });
+      }
+
+      // =========================================================================
+      // 3. DOM REFERENCES
+      // =========================================================================
+      const els = {
+        appShell: document.getElementById('app-shell'),
+        kpiActive: document.getElementById('kpi-active'),
+        kpiCrit: document.getElementById('kpi-crit'),
+        kpiClosed: document.getElementById('kpi-closed'),
+        connBadge: document.getElementById('conn-badge'),
+        liveClock: document.getElementById('live-clock'),
+        btnLive: document.getElementById('btn-live'),
+        btnQr: document.getElementById('btn-qr'),
+        btnSync: document.getElementById('btn-sync'),
+        btnConfig: document.getElementById('btn-config'),
+        btnCollapseSidebar: document.getElementById('btn-collapse-sidebar'),
+        btnShowSidebar: document.getElementById('btn-show-sidebar'),
+        tabCount: document.getElementById('tab-count'),
+        filterSearch: document.getElementById('filter-search'),
+        filterRack: document.getElementById('filter-rack'),
+        filterMode: document.getElementById('filter-mode'),
+        reportList: document.getElementById('report-list'),
+        vpPane: document.getElementById('viewport-pane'),
+        canvas: document.getElementById('gl-canvas'),
+        overlayLayer: document.getElementById('overlay-layer'),
+        vpOverview: document.getElementById('vp-overview'),
+        vpIsolate: document.getElementById('vp-isolate'),
+        vpRackJump: document.getElementById('vp-rack-jump'),
+        btnSound: document.getElementById('btn-sound'),
+        vpMonitorMode: document.getElementById('vp-monitor-mode'),
+        liveAlertBanner: document.getElementById('live-alert-banner'),
+        liveAlertText: document.getElementById('live-alert-text'),
+        detailCard: document.getElementById('detail-card'),
+        dFolio: document.getElementById('d-folio'),
+        dTitle: document.getElementById('d-title'),
+        dBadges: document.getElementById('d-badges'),
+        dUbicacion: document.getElementById('d-ubicacion'),
+        dElemento: document.getElementById('d-elemento'),
+        dTipo: document.getElementById('d-tipo'),
+        dReporto: document.getElementById('d-reporto'),
+        dComentarios: document.getElementById('d-comentarios'),
+        dPhoto: document.getElementById('d-photo'),
+        dPhotoLink: document.getElementById('d-photo-link'),
+        dClose: document.getElementById('d-close'),
+        dRefocus: document.getElementById('d-refocus'),
+        dIsolate: document.getElementById('d-isolate'),
+        dStatusSel: document.getElementById('d-status-sel'),
+        dNotas: document.getElementById('d-notas'),
+        dSaveStatus: document.getElementById('d-save-status'),
+        configModal: document.getElementById('config-modal'),
+        cfgUrl: document.getElementById('cfg-url'),
+        cfgTestMsg: document.getElementById('cfg-test-msg'),
+        cfgLocal: document.getElementById('cfg-local'),
+        cfgTest: document.getElementById('cfg-test'),
+        cfgSave: document.getElementById('cfg-save'),
+        cfgClose: document.getElementById('cfg-close'),
+        qrModal: document.getElementById('qr-modal'),
+        qrReadyBox: document.getElementById('qr-ready-box'),
+        qrMissingBox: document.getElementById('qr-missing-box'),
+        qrImg: document.getElementById('qr-img'),
+        qrFallback: document.getElementById('qr-fallback'),
+        qrMobileUrl: document.getElementById('qr-mobile-url'),
+        qrMonitorUrl: document.getElementById('qr-monitor-url'),
+        qrOpenConfig: document.getElementById('qr-open-config'),
+        qrCopyBtn: document.getElementById('qr-copy-btn'),
+        qrClose: document.getElementById('qr-close'),
+        lightboxModal: document.getElementById('lightbox-modal'),
+        lightboxImg: document.getElementById('lightbox-img'),
+        toast: document.getElementById('toast')
+      };
+
+      function populateDropdowns() {
+        RACKS.forEach((r) => {
+          els.filterRack.add(new Option(`Rack ${r.letter}`, r.letter));
+          els.vpRackJump.add(new Option(`Rack ${r.letter} · ${r.pasillo}`, String(r.idx)));
+        });
+      }
+
+      // =========================================================================
+      // 4. ELEMENT 3D BOUNDING BOX & CAMERA MATH (24 Canonical + Legacy)
+      // =========================================================================
+      function computeElementBox(rackIdx, cuerpo, nivel, elemento) {
+        const rack = RACKS[Math.max(0, Math.min(19, rackIdx))];
+        const b = Math.max(0, Math.min(BAYS - 1, Number(cuerpo) - 1));
+        const l = Math.max(0, Math.min(LEVELS.length - 1, Number(nivel) - 1));
+
+        const xLeft = -HALF_W + b * BAY_W;
+        const xRight = -HALF_W + (b + 1) * BAY_W;
+        const xCenter = -HALF_W + (b + 0.5) * BAY_W;
+        const ly = LEVELS[l];
+        const zFront = rack.zCenter + rack.flipZ * HALF_D;
+        const zRear = rack.zCenter - rack.flipZ * HALF_D;
+        const zMid = rack.zCenter;
+
+        const beamSpan = BAY_W - 0.10;
+        const deckW = (beamSpan - 0.16) / 2;
+        const offset = deckW / 2 + 0.04;
+
+        switch (elemento) {
+          case 'Larguero frontal izq. - Parte baja':
+          case 'Poste frontal izq. - Parte baja':
+            return { cx: xLeft, cy: 1.00, cz: zFront, sx: 0.18, sy: 2.00, sz: 0.18, isRear: false };
+          case 'Larguero frontal izq. - Parte media':
+          case 'Poste frontal izq. - Parte media':
+            return { cx: xLeft, cy: 3.60, cz: zFront, sx: 0.18, sy: 3.20, sz: 0.18, isRear: false };
+          case 'Larguero frontal izq. - Parte alta':
+          case 'Poste frontal izq. - Parte alta':
+            return { cx: xLeft, cy: 7.15, cz: zFront, sx: 0.18, sy: 3.90, sz: 0.18, isRear: false };
+          case 'Larguero frontal der. - Parte baja':
+          case 'Poste frontal der. - Parte baja':
+            return { cx: xRight, cy: 1.00, cz: zFront, sx: 0.18, sy: 2.00, sz: 0.18, isRear: false };
+          case 'Larguero frontal der. - Parte media':
+          case 'Poste frontal der. - Parte media':
+            return { cx: xRight, cy: 3.60, cz: zFront, sx: 0.18, sy: 3.20, sz: 0.18, isRear: false };
+          case 'Larguero frontal der. - Parte alta':
+          case 'Poste frontal der. - Parte alta':
+            return { cx: xRight, cy: 7.15, cz: zFront, sx: 0.18, sy: 3.90, sz: 0.18, isRear: false };
+          case 'Larguero trasero izq. - Parte baja':
+          case 'Poste trasero izq. - Parte baja':
+            return { cx: xLeft, cy: 1.00, cz: zRear, sx: 0.18, sy: 2.00, sz: 0.18, isRear: true };
+          case 'Larguero trasero izq. - Parte media':
+          case 'Poste trasero izq. - Parte media':
+            return { cx: xLeft, cy: 3.60, cz: zRear, sx: 0.18, sy: 3.20, sz: 0.18, isRear: true };
+          case 'Larguero trasero izq. - Parte alta':
+          case 'Poste trasero izq. - Parte alta':
+            return { cx: xLeft, cy: 7.15, cz: zRear, sx: 0.18, sy: 3.90, sz: 0.18, isRear: true };
+          case 'Larguero trasero der. - Parte baja':
+          case 'Poste trasero der. - Parte baja':
+            return { cx: xRight, cy: 1.00, cz: zRear, sx: 0.18, sy: 2.00, sz: 0.18, isRear: true };
+          case 'Larguero trasero der. - Parte media':
+          case 'Poste trasero der. - Parte media':
+            return { cx: xRight, cy: 3.60, cz: zRear, sx: 0.18, sy: 3.20, sz: 0.18, isRear: true };
+          case 'Larguero trasero der. - Parte alta':
+          case 'Poste trasero der. - Parte alta':
+            return { cx: xRight, cy: 7.15, cz: zRear, sx: 0.18, sy: 3.90, sz: 0.18, isRear: true };
+          case 'Travesaño frontal':
+          case 'Larguero (viga) frontal':
+            return { cx: xCenter, cy: ly, cz: zFront, sx: beamSpan + 0.04, sy: 0.22, sz: 0.16, isRear: false };
+          case 'Travesaño trasero':
+          case 'Larguero (viga) trasero':
+            return { cx: xCenter, cy: ly, cz: zRear, sx: beamSpan + 0.04, sy: 0.22, sz: 0.16, isRear: true };
+          case 'Guarda de columna frontal izq. (Amarilla)':
+            return { cx: xLeft, cy: 0.24, cz: zFront + rack.flipZ * 0.025, sx: 0.20, sy: 0.46, sz: 0.20, isRear: false };
+          case 'Guarda de columna frontal der. (Amarilla)':
+            return { cx: xRight, cy: 0.24, cz: zFront + rack.flipZ * 0.025, sx: 0.20, sy: 0.46, sz: 0.20, isRear: false };
+          case 'Guarda lateral de cabecera izq. (Amarilla)':
+            return { cx: -HALF_W - 0.22, cy: 0.26, cz: rack.zCenter, sx: 0.22, sy: 0.50, sz: RACK_D + 0.15, isRear: false, endSide: 'left' };
+          case 'Guarda lateral de cabecera der. (Amarilla)':
+            return { cx: HALF_W + 0.22, cy: 0.26, cz: rack.zCenter, sx: 0.22, sy: 0.50, sz: RACK_D + 0.15, isRear: false, endSide: 'right' };
+          case 'Diagonal / Arriostramiento izq.':
+            return { cx: xLeft, cy: ly + 0.65, cz: zMid, sx: 0.16, sy: 1.30, sz: RACK_D - 0.04, isRear: false };
+          case 'Diagonal / Arriostramiento der.':
+            return { cx: xRight, cy: ly + 0.65, cz: zMid, sx: 0.16, sy: 1.30, sz: RACK_D - 0.04, isRear: false };
+          case 'Placa base / Anclaje frontal izq.':
+            return { cx: xLeft, cy: 0.07, cz: zFront, sx: 0.30, sy: 0.14, sz: 0.30, isRear: false };
+          case 'Placa base / Anclaje frontal der.':
+            return { cx: xRight, cy: 0.07, cz: zFront, sx: 0.30, sy: 0.14, sz: 0.30, isRear: false };
+          case 'Parrilla / Decking (Palet izq.)':
+            return { cx: xCenter - offset, cy: ly + 0.06, cz: zMid, sx: deckW + 0.04, sy: 0.10, sz: RACK_D - 0.02, isRear: false };
+          case 'Parrilla / Decking (Palet der.)':
+            return { cx: xCenter + offset, cy: ly + 0.06, cz: zMid, sx: deckW + 0.04, sy: 0.10, sz: RACK_D - 0.02, isRear: false };
+          default:
+            return { cx: xCenter, cy: ly, cz: zFront, sx: 0.40, sy: 0.40, sz: 0.40, isRear: false };
+        }
+      }
+
+      // =========================================================================
+      // 5. WEBGL 3D ENGINE
+      // =========================================================================
+      const gl = els.canvas.getContext('webgl', { antialias: true, alpha: false });
+      const cam = { yaw: -0.68, pitch: 0.56, dist: 62.0, tx: 0.0, ty: 3.5, tz: 0.0 };
+      let anim = null;
+
+      function flyCameraTo(target) {
+        anim = {
+          start: performance.now(),
+          duration: 850,
+          from: { ...cam },
+          to: { ...target }
+        };
+      }
+
+      function flyToElement(rackIdx, cuerpo, nivel, elemento) {
+        const rack = RACKS[rackIdx];
+        const box = computeElementBox(rackIdx, cuerpo, nivel, elemento);
+        const span = Math.max(box.sx, box.sy, box.sz);
+        const fitDist = Math.max(3.6, Math.min(7.2, span * 1.45 + 2.4));
+
+        if (box.endSide) {
+          if (isolatedRack !== null) {
+            setIsolatedRack(null, false);
+          }
+          const yawEnd = (box.endSide === 'left') ? (-Math.PI / 2 + 0.35) : (Math.PI / 2 - 0.35);
+          flyCameraTo({
+            yaw: yawEnd,
+            pitch: 0.26,
+            dist: Math.max(3.8, fitDist),
+            tx: box.cx,
+            ty: 0.45,
+            tz: box.cz
+          });
+          return;
+        }
+
+        if (box.isRear) {
+          setIsolatedRack(rackIdx, false);
+        } else if (isolatedRack !== null && isolatedRack !== rackIdx) {
+          setIsolatedRack(rackIdx, false);
+        }
+
+        const viewRear = box.isRear;
+        const yaw = viewRear
+          ? (rack.flipZ > 0 ? Math.PI - 0.72 : 0.72)
+          : (rack.flipZ > 0 ? 0.85 : Math.PI - 0.85);
+
+        flyCameraTo({
+          yaw: yaw,
+          pitch: 0.19,
+          dist: viewRear ? fitDist + 0.25 : fitDist,
+          tx: box.cx,
+          ty: Math.max(0.7, box.cy),
+          tz: box.cz
+        });
+      }
+
+      function setIsolatedRack(rackIdx, moveCamera) {
+        isolatedRack = rackIdx;
+        if (rackIdx === null) {
+          els.vpIsolate.textContent = 'Aislar Rack';
+          els.vpIsolate.classList.remove('active');
+          if (moveCamera) {
+            flyCameraTo({ yaw: -0.68, pitch: 0.56, dist: 62.0, tx: 0.0, ty: 3.5, tz: 0.0 });
+          }
+        } else {
+          const r = RACKS[rackIdx];
+          els.vpIsolate.textContent = `Solo Rack ${r.letter} (Nave)`;
+          els.vpIsolate.classList.add('active');
+          els.vpRackJump.value = String(rackIdx);
+          if (moveCamera) {
+            flyCameraTo({
+              yaw: r.flipZ > 0 ? 0.55 : Math.PI - 0.55,
+              pitch: 0.28,
+              dist: 26.0,
+              tx: 0.0,
+              ty: 4.2,
+              tz: r.zCenter
+            });
+          }
+        }
+        els.vpOverview.classList.toggle('active', isolatedRack === null && cam.dist > 35);
+      }
+
+      let rackBuf = null, extrasBuf = null, overlayBuf = null, haloBuf = null, gridVbo = null, gridVertCount = 0, fxLineVbo = null, fxLineCount = 0;
+      let rackProgram = null, gridProgram = null, haloProgram = null, fxLineProgram = null, locs = {};
+
+      function setEnabledAttribs(activeIndices) {
+        for (let i = 0; i < 6; i++) {
+          if (activeIndices.indexOf(i) !== -1) gl.enableVertexAttribArray(i);
+          else gl.disableVertexAttribArray(i);
+        }
+      }
+
+      function createMeshBuilder() {
+        const verts = [], indices = [];
+        let vCount = 0;
+
+        function pushBox(corners, color, tag) {
+          const faces = [
+            [0, 1, 2, 3], [5, 4, 7, 6], [3, 2, 6, 7],
+            [4, 5, 1, 0], [1, 5, 6, 2], [4, 0, 3, 7]
+          ];
+          for (const f of faces) {
+            const p0 = corners[f[0]], p1 = corners[f[1]], p2 = corners[f[2]];
+            const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+            const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+            let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            const nLen = Math.hypot(nx, ny, nz) || 1;
+            nx /= nLen; ny /= nLen; nz /= nLen;
+            for (const idx of f) {
+              const p = corners[idx];
+              verts.push(p[0], p[1], p[2], nx, ny, nz, color[0], color[1], color[2], tag);
+            }
+            indices.push(vCount, vCount + 1, vCount + 2, vCount, vCount + 2, vCount + 3);
+            vCount += 4;
+          }
+        }
+
+        function addBox(cx, cy, cz, sx, sy, sz, color, tag = 0.0) {
+          const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+          pushBox([
+            [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz],
+            [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz],
+            [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz],
+            [cx + hx, cy + hy, cz - hz], [cx - hx, cy + hy, cz - hz]
+          ], color, tag);
+        }
+
+        function addStrutZ(x, y0, z0, y1, z1, thickness, color) {
+          const dy = y1 - y0, dz = z1 - z0, len = Math.hypot(dy, dz) || 1;
+          const py = (-dz / len) * (thickness / 2), pz = (dy / len) * (thickness / 2), hx = thickness / 2;
+          pushBox([
+            [x - hx, y0 - py, z0 - pz], [x + hx, y0 - py, z0 - pz],
+            [x + hx, y1 - py, z1 - pz], [x - hx, y1 - py, z1 - pz],
+            [x - hx, y0 + py, z0 + pz], [x + hx, y0 + py, z0 + pz],
+            [x + hx, y1 + py, z1 + pz], [x - hx, y1 + py, z1 + pz]
+          ], color, 0.0);
+        }
+
+        function addFloorSonarRing(cx, cy, cz, color, mode, segs = 32) {
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            const c0 = Math.cos(a0), s0 = Math.sin(a0);
+            const c1 = Math.cos(a1), s1 = Math.sin(a1);
+            verts.push(
+              cx, cy, cz, c0, 0.0, s0, color[0], color[1], color[2], mode,
+              cx, cy, cz, c0, 1.0, s0, color[0], color[1], color[2], mode,
+              cx, cy, cz, c1, 1.0, s1, color[0], color[1], color[2], mode,
+              cx, cy, cz, c1, 0.0, s1, color[0], color[1], color[2], mode
+            );
+            indices.push(vCount, vCount + 1, vCount + 2, vCount, vCount + 2, vCount + 3);
+            vCount += 4;
+          }
+        }
+
+        return { verts, indices, addBox, addStrutZ, addFloorSonarRing };
+      }
+
+      function uploadMesh(mesh, existing) {
+        const vbo = existing ? existing.vbo : gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.verts), gl.STATIC_DRAW);
+        const ibo = existing ? existing.ibo : gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mesh.indices), gl.STATIC_DRAW);
+        return { vbo, ibo, count: mesh.indices.length };
+      }
+
+      function overlayRGB(sev, estatus) {
+        if (estatus === 'Cerrado') return [0.55, 0.57, 0.60];
+        if (sev.indexOf('Rojo') !== -1) return [0.88, 0.16, 0.13];   // Rojo crítico
+        if (sev.indexOf('Ámbar') !== -1) return [0.94, 0.48, 0.04];  // Naranja medio
+        return [0.06, 0.62, 0.34];                                    // Verde observación
+      }
+
+      function buildCornerBrackets(fxLines, cx, cy, cz, hx, hy, hz, col, alpha) {
+        const ax = Math.min(0.28, hx * 0.55);
+        const ay = Math.min(0.28, hy * 0.55);
+        const az = Math.min(0.28, hz * 0.55);
+        function seg(x0, y0, z0, x1, y1, z1) {
+          fxLines.push(x0, y0, z0, col[0], col[1], col[2], alpha, x1, y1, z1, col[0], col[1], col[2], alpha);
+        }
+        [-1, 1].forEach((sx) => {
+          [-1, 1].forEach((sy) => {
+            [-1, 1].forEach((sz) => {
+              const px = cx + sx * hx, py = cy + sy * hy, pz = cz + sz * hz;
+              seg(px, py, pz, px - sx * ax, py, pz);
+              seg(px, py, pz, px, py - sy * ay, pz);
+              seg(px, py, pz, px, py, pz - sz * az);
+            });
+          });
+        });
+      }
+
+      function rebuildDamageOverlay() {
+        if (!gl) return;
+        const m = createMeshBuilder();
+        const hm = createMeshBuilder();
+        const fxLines = [];
+        function pushSeg(x0, y0, z0, x1, y1, z1, col, alpha) {
+          fxLines.push(x0, y0, z0, col[0], col[1], col[2], alpha, x1, y1, z1, col[0], col[1], col[2], alpha);
+        }
+
+        getVisibleReportsFor3D().forEach((rep) => {
+          const rIdx = LETTERS.indexOf(rep.rack);
+          if (rIdx === -1) return;
+          const box = computeElementBox(rIdx, rep.cuerpo, rep.nivel, rep.elemento);
+          const col = overlayRGB(rep.severidad, rep.estatus);
+          const isSel = (rep.folio === selectedFolio);
+          const isClosed = (rep.estatus === 'Cerrado');
+
+          // Inner solid damage highlight core
+          m.addBox(box.cx, box.cy, box.cz, box.sx + 0.035, box.sy + 0.035, box.sz + 0.035, col, isSel ? 2.0 : 1.0);
+
+          // Translucent Fresnel glass aura + sonar rings
+          if (!isClosed || isSel) {
+            const pad = isSel ? 0.18 : 0.10;
+            hm.addBox(box.cx, box.cy, box.cz, box.sx + pad, box.sy + pad, box.sz + pad, col, isSel ? 2.0 : 1.0);
+
+            if (isSel) {
+              hm.addFloorSonarRing(box.cx, 0.036, box.cz, col, 3.0, 32);
+              hm.addFloorSonarRing(box.cx, 0.036, box.cz, col, 4.0, 32);
+
+              const lineCol = [
+                col[0] * 0.75 + 0.25,
+                col[1] * 0.75 + 0.25,
+                col[2] * 0.75 + 0.25
+              ];
+              buildCornerBrackets(fxLines, box.cx, box.cy, box.cz, box.sx / 2 + 0.15, box.sy / 2 + 0.15, box.sz / 2 + 0.15, lineCol, 0.95);
+
+              // Vertical dashed height guide (plumb line)
+              const botY = box.cy - box.sy / 2 - 0.15;
+              if (botY > 0.22) {
+                for (let y = 0.038; y < botY; y += 0.22) {
+                  pushSeg(box.cx, y, box.cz, box.cx, Math.min(botY, y + 0.12), box.cz, lineCol, 0.78);
+                }
+              }
+
+              // Floor target crosshair + inner ring
+              const rInner = 0.34, SEGS = 32;
+              for (let s = 0; s < SEGS; s++) {
+                const a0 = (s / SEGS) * Math.PI * 2;
+                const a1 = ((s + 1) / SEGS) * Math.PI * 2;
+                pushSeg(
+                  box.cx + Math.cos(a0) * rInner, 0.038, box.cz + Math.sin(a0) * rInner,
+                  box.cx + Math.cos(a1) * rInner, 0.038, box.cz + Math.sin(a1) * rInner,
+                  lineCol, 0.88
+                );
+              }
+              pushSeg(box.cx - 0.54, 0.038, box.cz, box.cx - 0.24, 0.038, box.cz, lineCol, 0.88);
+              pushSeg(box.cx + 0.24, 0.038, box.cz, box.cx + 0.54, 0.038, box.cz, lineCol, 0.88);
+              pushSeg(box.cx, 0.038, box.cz - 0.54, box.cx, 0.038, box.cz - 0.24, lineCol, 0.88);
+              pushSeg(box.cx, 0.038, box.cz + 0.24, box.cx, 0.038, box.cz + 0.54, lineCol, 0.88);
+            } else {
+              const rSub = 0.28, SEGS = 24;
+              for (let s = 0; s < SEGS; s++) {
+                const a0 = (s / SEGS) * Math.PI * 2;
+                const a1 = ((s + 1) / SEGS) * Math.PI * 2;
+                pushSeg(
+                  box.cx + Math.cos(a0) * rSub, 0.032, box.cz + Math.sin(a0) * rSub,
+                  box.cx + Math.cos(a1) * rSub, 0.032, box.cz + Math.sin(a1) * rSub,
+                  col, 0.42
+                );
+              }
+            }
+          }
+        });
+
+        overlayBuf = uploadMesh(m, overlayBuf);
+        haloBuf = uploadMesh(hm, haloBuf);
+        fxLineCount = fxLines.length / 7;
+        if (!fxLineVbo) fxLineVbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, fxLineVbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(fxLines), gl.STATIC_DRAW);
+      }
+
+      function initWebGL() {
+        if (!gl) return;
+
+        function compile(type, src) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          return sh;
+        }
+        function makeProgram(vs, fs) {
+          const p = gl.createProgram();
+          gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+          gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+          gl.linkProgram(p);
+          return p;
+        }
+
+        rackProgram = makeProgram(
+          `
+          attribute vec3 aPos;
+          attribute vec3 aNorm;
+          attribute vec3 aColor;
+          attribute float aTag;
+          uniform mat4 uMVP;
+          uniform float uOffsetZ;
+          uniform float uFlipZ;
+          varying vec3 vNorm;
+          varying vec3 vColor;
+          varying float vTag;
+          varying vec3 vWorldPos;
+          void main() {
+            vec3 pos = vec3(aPos.x, aPos.y, aPos.z * uFlipZ + uOffsetZ);
+            vWorldPos = pos;
+            vNorm = vec3(aNorm.x, aNorm.y, aNorm.z * uFlipZ);
+            vColor = aColor;
+            vTag = aTag;
+            gl_Position = uMVP * vec4(pos, 1.0);
+          }
+          `,
+          `
+          precision mediump float;
+          varying vec3 vNorm;
+          varying vec3 vColor;
+          varying float vTag;
+          varying vec3 vWorldPos;
+          uniform float uTime;
+          uniform vec3 uCamPos;
+          uniform float uDim;
+          void main() {
+            vec3 n = normalize(vNorm);
+            vec3 viewDir = normalize(uCamPos - vWorldPos);
+            vec3 keyDir = normalize(vec3(0.55, 0.85, 0.60));
+            vec3 fillDir = normalize(vec3(-0.60, 0.30, -0.50));
+            float diff1 = max(dot(n, keyDir), 0.0);
+            float diff2 = max(dot(n, fillDir), 0.0);
+            float hemi = 0.44 + 0.14 * n.y;
+            vec3 halfVec = normalize(keyDir + viewDir);
+            float spec = pow(max(dot(n, halfVec), 0.0), 28.0) * 0.16;
+            vec3 col = vColor * (hemi + 0.54 * diff1 + 0.22 * diff2) + vec3(spec);
+            if (vTag < 0.5 && uDim > 0.01) {
+              float lum = dot(col, vec3(0.299, 0.587, 0.114));
+              vec3 muted = mix(vec3(lum), vec3(0.84, 0.86, 0.88), 0.42);
+              col = mix(col, muted, uDim);
+            } else if (vTag > 1.5) {
+              float rim = pow(1.0 - abs(dot(n, viewDir)), 2.0);
+              float scan = 0.5 + 0.5 * sin(vWorldPos.y * 12.0 - uTime * 5.5);
+              vec3 lit = vColor * (0.88 + 0.25 * diff1) + vec3(spec * 0.8);
+              col = mix(lit, vec3(1.0, 1.0, 1.0), 0.08 + 0.18 * scan + 0.28 * rim);
+            } else if (vTag > 0.5) {
+              float rim = pow(1.0 - abs(dot(n, viewDir)), 2.0);
+              float pulse = 0.5 + 0.5 * sin(uTime * 3.0);
+              vec3 lit = vColor * (0.82 + 0.24 * diff1);
+              col = mix(lit, vec3(1.0, 1.0, 1.0), 0.05 + 0.09 * pulse + 0.18 * rim);
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+          `
+        );
+
+        haloProgram = makeProgram(
+          `
+          attribute vec3 aPos;
+          attribute vec3 aNorm;
+          attribute vec3 aColor;
+          attribute float aMode;
+          uniform mat4 uMVP;
+          uniform float uTime;
+          varying vec3 vNorm;
+          varying vec3 vColor;
+          varying float vMode;
+          varying vec3 vWorldPos;
+          varying float vAlpha;
+          void main() {
+            vec3 pos = aPos;
+            vNorm = aNorm;
+            vColor = aColor;
+            vMode = aMode;
+            if (aMode > 2.5) {
+              float phase = fract(uTime * 0.62 + (aMode > 3.5 ? 0.5 : 0.0));
+              float r = 0.20 + phase * 1.20 + aNorm.y * 0.15;
+              pos = vec3(aPos.x + aNorm.x * r, aPos.y, aPos.z + aNorm.z * r);
+              vAlpha = (1.0 - phase) * (1.0 - phase) * 0.72;
+            } else {
+              float breath = (aMode > 1.5) ? (0.014 * sin(uTime * 4.5)) : 0.0;
+              pos = aPos + aNorm * breath;
+              vAlpha = 1.0;
+            }
+            vWorldPos = pos;
+            gl_Position = uMVP * vec4(pos, 1.0);
+          }
+          `,
+          `
+          precision mediump float;
+          varying vec3 vNorm;
+          varying vec3 vColor;
+          varying float vMode;
+          varying vec3 vWorldPos;
+          varying float vAlpha;
+          uniform float uTime;
+          uniform vec3 uCamPos;
+          void main() {
+            if (vMode > 2.5) {
+              gl_FragColor = vec4(mix(vColor, vec3(1.0), 0.15), vAlpha);
+              return;
+            }
+            vec3 n = normalize(vNorm);
+            vec3 viewDir = normalize(uCamPos - vWorldPos);
+            float fresnel = pow(1.0 - abs(dot(n, viewDir)), 1.7);
+            if (vMode > 1.5) {
+              float pulse = 0.82 + 0.18 * sin(uTime * 4.5);
+              float alpha = mix(0.11, 0.54, fresnel) * pulse;
+              vec3 col = mix(vColor, vec3(1.0), 0.34 * fresnel);
+              gl_FragColor = vec4(col, alpha);
+            } else {
+              float pulse = 0.85 + 0.15 * sin(uTime * 2.8);
+              float alpha = mix(0.05, 0.26, fresnel) * pulse;
+              vec3 col = mix(vColor, vec3(1.0), 0.20 * fresnel);
+              gl_FragColor = vec4(col, alpha);
+            }
+          }
+          `
+        );
+
+        fxLineProgram = makeProgram(
+          `
+          attribute vec3 aPos;
+          attribute vec4 aColor;
+          uniform mat4 uMVP;
+          varying vec4 vColor;
+          void main() {
+            vColor = aColor;
+            gl_Position = uMVP * vec4(aPos, 1.0);
+          }
+          `,
+          `
+          precision mediump float;
+          varying vec4 vColor;
+          void main() {
+            gl_FragColor = vColor;
+          }
+          `
+        );
+
+        gridProgram = makeProgram(
+          `
+          attribute vec3 aPos;
+          attribute float aLineType;
+          uniform mat4 uMVP;
+          varying float vLineType;
+          void main() {
+            vLineType = aLineType;
+            gl_Position = uMVP * vec4(aPos, 1.0);
+          }
+          `,
+          `
+          precision mediump float;
+          varying float vLineType;
+          void main() {
+            vec3 c = vec3(0.85, 0.86, 0.88);
+            if (vLineType > 1.5) c = vec3(0.82, 0.87, 0.00);
+            else if (vLineType > 0.5) c = vec3(0.73, 0.75, 0.78);
+            gl_FragColor = vec4(c, 1.0);
+          }
+          `
+        );
+
+        locs = {
+          rPos: gl.getAttribLocation(rackProgram, 'aPos'),
+          rNorm: gl.getAttribLocation(rackProgram, 'aNorm'),
+          rCol: gl.getAttribLocation(rackProgram, 'aColor'),
+          rTag: gl.getAttribLocation(rackProgram, 'aTag'),
+          rMVP: gl.getUniformLocation(rackProgram, 'uMVP'),
+          rOffsetZ: gl.getUniformLocation(rackProgram, 'uOffsetZ'),
+          rFlipZ: gl.getUniformLocation(rackProgram, 'uFlipZ'),
+          rTime: gl.getUniformLocation(rackProgram, 'uTime'),
+          rCamPos: gl.getUniformLocation(rackProgram, 'uCamPos'),
+          rDim: gl.getUniformLocation(rackProgram, 'uDim'),
+          hPos: gl.getAttribLocation(haloProgram, 'aPos'),
+          hNorm: gl.getAttribLocation(haloProgram, 'aNorm'),
+          hCol: gl.getAttribLocation(haloProgram, 'aColor'),
+          hMode: gl.getAttribLocation(haloProgram, 'aMode'),
+          hMVP: gl.getUniformLocation(haloProgram, 'uMVP'),
+          hTime: gl.getUniformLocation(haloProgram, 'uTime'),
+          hCamPos: gl.getUniformLocation(haloProgram, 'uCamPos'),
+          fPos: gl.getAttribLocation(fxLineProgram, 'aPos'),
+          fCol: gl.getAttribLocation(fxLineProgram, 'aColor'),
+          fMVP: gl.getUniformLocation(fxLineProgram, 'uMVP'),
+          gPos: gl.getAttribLocation(gridProgram, 'aPos'),
+          gType: gl.getAttribLocation(gridProgram, 'aLineType'),
+          gMVP: gl.getUniformLocation(gridProgram, 'uMVP')
+        };
+
+        const COL_BLUE = [0.07, 0.18, 0.76];
+        const COL_BLUE_BR = [0.06, 0.15, 0.68];
+        const COL_ORANGE = [0.92, 0.39, 0.11];
+        const COL_DECK = [0.28, 0.31, 0.35];
+        const COL_STEEL = [0.45, 0.48, 0.53];
+        const COL_DARK = [0.14, 0.16, 0.19];
+        const COL_GUARD_Y = [0.96, 0.74, 0.04];
+        const COL_GUARD_B = [0.11, 0.12, 0.14];
+
+        // Single Rack Mesh (656 boxes = 15,744 vertices < 65,535)
+        const rackMesh = createMeshBuilder();
+        for (let i = 0; i < UPRIGHTS; i++) {
+          const ux = -HALF_W + i * BAY_W;
+          rackMesh.addBox(ux, 0.02, HALF_D, 0.20, 0.04, 0.20, COL_STEEL);
+          rackMesh.addBox(ux, 0.02, -HALF_D, 0.20, 0.04, 0.20, COL_STEEL);
+          rackMesh.addBox(ux, UPRIGHT_H / 2, HALF_D, 0.10, UPRIGHT_H, 0.10, COL_BLUE);
+          rackMesh.addBox(ux, UPRIGHT_H / 2, -HALF_D, 0.10, UPRIGHT_H, 0.10, COL_BLUE);
+          rackMesh.addBox(ux, 0.15, 0.0, 0.05, 0.05, RACK_D - 0.10, COL_BLUE_BR);
+          rackMesh.addBox(ux, 8.95, 0.0, 0.05, 0.05, RACK_D - 0.10, COL_BLUE_BR);
+
+          // Yellow/black striped column protector guard
+          rackMesh.addBox(ux, 0.025, HALF_D + 0.02, 0.22, 0.05, 0.22, COL_GUARD_Y);
+          rackMesh.addBox(ux, 0.24, HALF_D + 0.025, 0.155, 0.42, 0.155, COL_GUARD_Y);
+          rackMesh.addBox(ux, 0.16, HALF_D + 0.025, 0.162, 0.055, 0.162, COL_GUARD_B);
+          rackMesh.addBox(ux, 0.30, HALF_D + 0.025, 0.162, 0.055, 0.162, COL_GUARD_B);
+
+          const segs = 6;
+          const yStart = 0.20;
+          const yStep = (8.90 - yStart) / segs;
+          for (let s = 0; s < segs; s++) {
+            const ya = yStart + s * yStep;
+            const yb = ya + yStep;
+            if (s % 2 === 0) rackMesh.addStrutZ(ux, ya, HALF_D - 0.04, yb, -HALF_D + 0.04, 0.045, COL_BLUE_BR);
+            else rackMesh.addStrutZ(ux, ya, -HALF_D + 0.04, yb, HALF_D - 0.04, 0.045, COL_BLUE_BR);
+          }
+        }
+
+        const beamSpan = BAY_W - 0.10;
+        const deckW = (beamSpan - 0.16) / 2;
+        for (let b = 0; b < BAYS; b++) {
+          const bx = -HALF_W + (b + 0.5) * BAY_W;
+          for (let l = 0; l < LEVELS.length; l++) {
+            const ly = LEVELS[l];
+            rackMesh.addBox(bx, ly, HALF_D, beamSpan, 0.14, 0.08, COL_ORANGE);
+            rackMesh.addBox(bx, ly, -HALF_D, beamSpan, 0.14, 0.08, COL_ORANGE);
+            const deckY = ly + 0.055;
+            const offset = deckW / 2 + 0.04;
+            rackMesh.addBox(bx - offset, deckY, 0.0, deckW, 0.03, RACK_D - 0.06, COL_DECK);
+            rackMesh.addBox(bx + offset, deckY, 0.0, deckW, 0.03, RACK_D - 0.06, COL_DECK);
+          }
+        }
+        rackBuf = uploadMesh(rackMesh);
+
+        // Extras Mesh: Row Spacers + Yellow Lateral Cabecera Guardrails + Reach Truck (518 boxes = 12,432 vertices)
+        const extrasMesh = createMeshBuilder();
+        for (let p = 0; p < NUM_PAIRS; p++) {
+          const pairZ0 = Z_START + p * PAIR_PITCH;
+          const pairZMid = pairZ0 + PAIR_D / 2;
+          const pairZEnd = pairZ0 + PAIR_D;
+          const flueZ = pairZ0 + RACK_D + FLUE_GAP / 2;
+          for (let i = 0; i < UPRIGHTS; i++) {
+            const ux = -HALF_W + i * BAY_W;
+            extrasMesh.addBox(ux, 2.50, flueZ, 0.06, 0.06, FLUE_GAP, COL_STEEL);
+            extrasMesh.addBox(ux, 6.50, flueZ, 0.06, 0.06, FLUE_GAP, COL_STEEL);
+          }
+          const endXs = [-HALF_W - 0.22, HALF_W + 0.22];
+          for (let e = 0; e < endXs.length; e++) {
+            const ex = endXs[e];
+            const bollardZs = [pairZ0, pairZMid, pairZEnd];
+            for (let bzIdx = 0; bzIdx < bollardZs.length; bzIdx++) {
+              const bz = bollardZs[bzIdx];
+              extrasMesh.addBox(ex, 0.02, bz, 0.18, 0.04, 0.18, COL_GUARD_Y);
+              extrasMesh.addBox(ex, 0.25, bz, 0.11, 0.46, 0.11, COL_GUARD_Y);
+            }
+            extrasMesh.addBox(ex, 0.17, pairZMid, 0.07, 0.09, PAIR_D, COL_GUARD_Y);
+            extrasMesh.addBox(ex, 0.38, pairZMid, 0.07, 0.09, PAIR_D, COL_GUARD_Y);
+          }
+        }
+
+        const rx = -13.5, rz = -22.80;
+        extrasMesh.addBox(rx - 0.25, 0.34, rz, 1.45, 0.44, 1.16, COL_GUARD_Y);
+        extrasMesh.addBox(rx - 0.72, 0.72, rz, 0.52, 0.42, 1.08, COL_DARK);
+        extrasMesh.addBox(rx - 0.75, 0.14, rz - 0.48, 0.34, 0.28, 0.14, COL_DARK);
+        extrasMesh.addBox(rx - 0.75, 0.14, rz + 0.48, 0.34, 0.28, 0.14, COL_DARK);
+        extrasMesh.addBox(rx + 0.65, 0.12, rz - 0.50, 0.26, 0.24, 0.12, COL_DARK);
+        extrasMesh.addBox(rx + 0.65, 0.12, rz + 0.50, 0.26, 0.24, 0.12, COL_DARK);
+        extrasMesh.addBox(rx + 0.55, 0.14, rz - 0.50, 0.90, 0.14, 0.14, COL_DARK);
+        extrasMesh.addBox(rx + 0.55, 0.14, rz + 0.50, 0.90, 0.14, 0.14, COL_DARK);
+        extrasMesh.addBox(rx - 0.78, 1.38, rz - 0.46, 0.07, 1.55, 0.07, COL_DARK);
+        extrasMesh.addBox(rx - 0.78, 1.38, rz + 0.46, 0.07, 1.55, 0.07, COL_DARK);
+        extrasMesh.addBox(rx + 0.22, 1.38, rz - 0.46, 0.07, 1.55, 0.07, COL_DARK);
+        extrasMesh.addBox(rx + 0.22, 1.38, rz + 0.46, 0.07, 1.55, 0.07, COL_DARK);
+        extrasMesh.addBox(rx - 0.28, 2.18, rz, 1.10, 0.07, 1.02, COL_DARK);
+        extrasMesh.addBox(rx + 0.48, 1.80, rz - 0.34, 0.11, 3.45, 0.10, COL_DARK);
+        extrasMesh.addBox(rx + 0.48, 1.80, rz + 0.34, 0.11, 3.45, 0.10, COL_DARK);
+        extrasMesh.addBox(rx + 0.48, 3.45, rz, 0.10, 0.10, 0.76, COL_DARK);
+        extrasMesh.addBox(rx + 0.56, 0.95, rz, 0.08, 0.75, 0.80, COL_STEEL);
+        extrasMesh.addBox(rx + 1.12, 0.18, rz - 0.28, 1.15, 0.05, 0.13, COL_STEEL);
+        extrasMesh.addBox(rx + 1.12, 0.18, rz + 0.28, 1.15, 0.05, 0.13, COL_STEEL);
+        extrasBuf = uploadMesh(extrasMesh);
+
+        // Floor Grid + Reach Aisle Lines
+        const gridVerts = [];
+        for (let x = -24; x <= 24; x += 4) {
+          const t = (x === 0) ? 1.0 : 0.0;
+          gridVerts.push(x, 0, -30, t, x, 0, 30, t);
+        }
+        for (let z = -30; z <= 30; z += 4) {
+          const t = (z === 0) ? 1.0 : 0.0;
+          gridVerts.push(-24, 0, z, t, 24, 0, z, t);
+        }
+        for (let a = 0; a < NUM_PAIRS - 1; a++) {
+          const az0 = Z_START + a * PAIR_PITCH + PAIR_D;
+          const az1 = az0 + AISLE_W;
+          gridVerts.push(-HALF_W, 0.015, az0 + 0.25, 2.0, HALF_W, 0.015, az0 + 0.25, 2.0);
+          gridVerts.push(-HALF_W, 0.015, az1 - 0.25, 2.0, HALF_W, 0.015, az1 - 0.25, 2.0);
+        }
+        gridVertCount = gridVerts.length / 4;
+        gridVbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, gridVbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gridVerts), gl.STATIC_DRAW);
+
+        overlayBuf = uploadMesh(createMeshBuilder());
+        haloBuf = uploadMesh(createMeshBuilder());
+        fxLineVbo = gl.createBuffer();
+        fxLineCount = 0;
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+      }
+
+      function mat4Perspective(fovy, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovy / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0, 0, f, 0, 0,
+          0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0
+        ]);
+      }
+
+      function mat4LookAt(eye, center, up) {
+        let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+        let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+        const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+        return new Float32Array([
+          xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+          -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+          -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+          -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+          1
+        ]);
+      }
+
+      function mat4Mul(a, b) {
+        const out = new Float32Array(16);
+        for (let c = 0; c < 4; c++) {
+          for (let r = 0; r < 4; r++) {
+            out[c * 4 + r] =
+              a[0 * 4 + r] * b[c * 4 + 0] +
+              a[1 * 4 + r] * b[c * 4 + 1] +
+              a[2 * 4 + r] * b[c * 4 + 2] +
+              a[3 * 4 + r] * b[c * 4 + 3];
+          }
+        }
+        return out;
+      }
+
+      function projectPoint(mvp, p, width, height) {
+        const cx = mvp[0] * p[0] + mvp[4] * p[1] + mvp[8] * p[2] + mvp[12];
+        const cy = mvp[1] * p[0] + mvp[5] * p[1] + mvp[9] * p[2] + mvp[13];
+        const cw = mvp[3] * p[0] + mvp[7] * p[1] + mvp[11] * p[2] + mvp[15];
+        if (cw <= 0.1) return null;
+        const ndcX = cx / cw, ndcY = cy / cw;
+        return {
+          x: (ndcX * 0.5 + 0.5) * width,
+          y: (1.0 - (ndcY * 0.5 + 0.5)) * height,
+          visible: ndcX >= -1.02 && ndcX <= 1.02 && ndcY >= -1.02 && ndcY <= 1.02
+        };
+      }
+
+      function bind10Attribs(buf, posL, normL, colL, tagL) {
+        const STRIDE = 10 * 4;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf.vbo);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.ibo);
+        setEnabledAttribs([posL, normL, colL, tagL]);
+        gl.vertexAttribPointer(posL, 3, gl.FLOAT, false, STRIDE, 0);
+        gl.vertexAttribPointer(normL, 3, gl.FLOAT, false, STRIDE, 12);
+        gl.vertexAttribPointer(colL, 3, gl.FLOAT, false, STRIDE, 24);
+        gl.vertexAttribPointer(tagL, 1, gl.FLOAT, false, STRIDE, 36);
+      }
+
+      // Projected Labels & Clickable 3D Pins
+      const rackLabelEls = RACKS.map((r) => {
+        const el = document.createElement('div');
+        el.className = 'rack-tag';
+        el.textContent = r.letter;
+        els.overlayLayer.appendChild(el);
+        return el;
+      });
+      const bayLabelEls = [];
+      for (let b = 0; b < BAYS; b++) {
+        const el = document.createElement('div');
+        el.className = 'bay-tag';
+        el.textContent = 'C' + (b + 1);
+        els.overlayLayer.appendChild(el);
+        bayLabelEls.push(el);
+      }
+      const pinContainer = document.createElement('div');
+      els.overlayLayer.appendChild(pinContainer);
+      let pinNodes = [];
+
+      function syncPinPool() {
+        const visible = getVisibleReportsFor3D();
+        pinContainer.innerHTML = '';
+        pinNodes = visible.map((rep) => {
+          const rIdx = LETTERS.indexOf(rep.rack);
+          const box = computeElementBox(rIdx, rep.cuerpo, rep.nivel, rep.elemento);
+          const isSel = (rep.folio === selectedFolio);
+          const wrap = document.createElement('div');
+          wrap.className = 'pin-3d' + (isSel ? ' selected' : (selectedFolio ? ' dimmed' : ''));
+          const bubble = document.createElement('div');
+          let sevKey = 'obs';
+          if (rep.estatus === 'Cerrado') sevKey = 'closed';
+          else if (rep.severidad.indexOf('Rojo') !== -1) sevKey = 'crit';
+          else if (rep.severidad.indexOf('Ámbar') !== -1) sevKey = 'med';
+          bubble.className = 'pin-bubble pin-' + sevKey;
+          const mainLbl = document.createElement('span');
+          mainLbl.textContent = `${rep.rack}·C${rep.cuerpo}·N${rep.nivel}`;
+          bubble.appendChild(mainLbl);
+          if (isSel && rep.elemento) {
+            const subLbl = document.createElement('span');
+            subLbl.className = 'pin-sub';
+            subLbl.textContent = rep.elemento;
+            bubble.appendChild(subLbl);
+          }
+          const stem = document.createElement('div');
+          stem.className = 'pin-stem pin-stem-' + sevKey;
+          const dot = document.createElement('div');
+          dot.className = 'pin-dot pin-dot-' + sevKey;
+          wrap.appendChild(bubble);
+          wrap.appendChild(stem);
+          wrap.appendChild(dot);
+          wrap.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectReport(rep.folio, true);
+          });
+          pinContainer.appendChild(wrap);
+          return {
+            el: wrap,
+            folio: rep.folio,
+            pos: [box.cx, box.cy + box.sy / 2 + 0.08, box.cz]
+          };
+        });
+      }
+
+      // Orbit & Zoom
+      let dragging = false, lastX = 0, lastY = 0;
+      els.canvas.addEventListener('pointerdown', (e) => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY; anim = null;
+        els.canvas.setPointerCapture(e.pointerId);
+      });
+      els.canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        cam.yaw -= dx * 0.007;
+        cam.pitch = Math.max(0.05, Math.min(1.32, cam.pitch + dy * 0.006));
+      });
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        try { els.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      els.canvas.addEventListener('pointerup', endDrag);
+      els.canvas.addEventListener('pointercancel', endDrag);
+      els.canvas.addEventListener('wheel', (e) => {
+        e.preventDefault(); anim = null;
+        cam.dist = Math.max(2.2, Math.min(92.0, cam.dist * (1 + e.deltaY * 0.001)));
+      }, { passive: false });
+
+      let cssW = 800, cssH = 500;
+      function updateCanvasSize() {
+        const rect = els.vpPane.getBoundingClientRect();
+        cssW = Math.max(1, rect.width);
+        cssH = Math.max(1, rect.height);
+        if (!gl) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        els.canvas.width = Math.round(cssW * dpr);
+        els.canvas.height = Math.round(cssH * dpr);
+        gl.viewport(0, 0, els.canvas.width, els.canvas.height);
+      }
+      new ResizeObserver(updateCanvasSize).observe(els.vpPane);
+      updateCanvasSize();
+
+      function renderLoop(now) {
+        if (gl) {
+          if (anim) {
+            const t = Math.min(1, (now - anim.start) / anim.duration);
+            const ease = 1 - Math.pow(1 - t, 3);
+            const dyaw = Math.atan2(Math.sin(anim.to.yaw - anim.from.yaw), Math.cos(anim.to.yaw - anim.from.yaw));
+            cam.yaw = anim.from.yaw + dyaw * ease;
+            cam.pitch = anim.from.pitch + (anim.to.pitch - anim.from.pitch) * ease;
+            cam.dist = anim.from.dist + (anim.to.dist - anim.from.dist) * ease;
+            cam.tx = anim.from.tx + (anim.to.tx - anim.from.tx) * ease;
+            cam.ty = anim.from.ty + (anim.to.ty - anim.from.ty) * ease;
+            cam.tz = anim.from.tz + (anim.to.tz - anim.from.tz) * ease;
+            if (t >= 1) anim = null;
+          }
+
+          const cosP = Math.cos(cam.pitch);
+          const eye = [
+            cam.tx + cam.dist * cosP * Math.sin(cam.yaw),
+            cam.ty + cam.dist * Math.sin(cam.pitch),
+            cam.tz + cam.dist * cosP * Math.cos(cam.yaw)
+          ];
+          const proj = mat4Perspective(44 * Math.PI / 180, cssW / cssH, 0.22, 230.0);
+          const view = mat4LookAt(eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
+          const mvp = mat4Mul(proj, view);
+
+          // #F4F5F6 Traxión Alterna background
+          gl.clearColor(0.957, 0.961, 0.965, 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+          gl.useProgram(gridProgram);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gridVbo);
+          setEnabledAttribs([locs.gPos, locs.gType]);
+          gl.vertexAttribPointer(locs.gPos, 3, gl.FLOAT, false, 16, 0);
+          gl.vertexAttribPointer(locs.gType, 1, gl.FLOAT, false, 16, 12);
+          gl.uniformMatrix4fv(locs.gMVP, false, mvp);
+          gl.drawArrays(gl.LINES, 0, gridVertCount);
+
+          const selRep = selectedFolio ? reports.find((r) => r.folio === selectedFolio) : null;
+          const selRackIdx = selRep ? LETTERS.indexOf(selRep.rack) : -1;
+
+          gl.useProgram(rackProgram);
+          gl.uniformMatrix4fv(locs.rMVP, false, mvp);
+          gl.uniform1f(locs.rTime, now * 0.001);
+          gl.uniform3fv(locs.rCamPos, eye);
+
+          bind10Attribs(rackBuf, locs.rPos, locs.rNorm, locs.rCol, locs.rTag);
+          for (let r = 0; r < RACKS.length; r++) {
+            if (isolatedRack !== null && isolatedRack !== r) continue;
+            gl.uniform1f(locs.rDim, (isolatedRack === null && selRackIdx !== -1 && r !== selRackIdx) ? 0.68 : 0.0);
+            gl.uniform1f(locs.rOffsetZ, RACKS[r].zCenter);
+            gl.uniform1f(locs.rFlipZ, RACKS[r].flipZ);
+            gl.drawElements(gl.TRIANGLES, rackBuf.count, gl.UNSIGNED_SHORT, 0);
+          }
+
+          if (isolatedRack === null) {
+            gl.uniform1f(locs.rDim, selRackIdx !== -1 ? 0.62 : 0.0);
+            gl.uniform1f(locs.rOffsetZ, 0.0);
+            gl.uniform1f(locs.rFlipZ, 1.0);
+            bind10Attribs(extrasBuf, locs.rPos, locs.rNorm, locs.rCol, locs.rTag);
+            gl.drawElements(gl.TRIANGLES, extrasBuf.count, gl.UNSIGNED_SHORT, 0);
+          }
+
+          if (overlayBuf && overlayBuf.count > 0) {
+            gl.uniform1f(locs.rDim, 0.0);
+            gl.uniform1f(locs.rOffsetZ, 0.0);
+            gl.uniform1f(locs.rFlipZ, 1.0);
+            bind10Attribs(overlayBuf, locs.rPos, locs.rNorm, locs.rCol, locs.rTag);
+            gl.drawElements(gl.TRIANGLES, overlayBuf.count, gl.UNSIGNED_SHORT, 0);
+          }
+
+          if ((fxLineCount > 0 && fxLineVbo) || (haloBuf && haloBuf.count > 0)) {
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);
+
+            if (fxLineCount > 0 && fxLineVbo) {
+              gl.useProgram(fxLineProgram);
+              gl.bindBuffer(gl.ARRAY_BUFFER, fxLineVbo);
+              setEnabledAttribs([locs.fPos, locs.fCol]);
+              gl.vertexAttribPointer(locs.fPos, 3, gl.FLOAT, false, 28, 0);
+              gl.vertexAttribPointer(locs.fCol, 4, gl.FLOAT, false, 28, 12);
+              gl.uniformMatrix4fv(locs.fMVP, false, mvp);
+              gl.drawArrays(gl.LINES, 0, fxLineCount);
+            }
+
+            if (haloBuf && haloBuf.count > 0) {
+              gl.useProgram(haloProgram);
+              gl.uniformMatrix4fv(locs.hMVP, false, mvp);
+              gl.uniform1f(locs.hTime, now * 0.001);
+              gl.uniform3fv(locs.hCamPos, eye);
+              bind10Attribs(haloBuf, locs.hPos, locs.hNorm, locs.hCol, locs.hMode);
+              gl.drawElements(gl.TRIANGLES, haloBuf.count, gl.UNSIGNED_SHORT, 0);
+            }
+
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
+          }
+
+          const showRackTags = (isolatedRack === null && cam.dist >= 15.0);
+          for (let r = 0; r < RACKS.length; r++) {
+            const el = rackLabelEls[r];
+            if (!showRackTags) { el.style.display = 'none'; continue; }
+            const p2d = projectPoint(mvp, [-HALF_W - 0.8, 9.65, RACKS[r].zCenter], cssW, cssH);
+            if (p2d && p2d.visible) {
+              el.style.display = 'block';
+              el.style.left = `${p2d.x.toFixed(1)}px`;
+              el.style.top = `${p2d.y.toFixed(1)}px`;
+            } else {
+              el.style.display = 'none';
+            }
+          }
+
+          for (let b = 0; b < BAYS; b++) {
+            const el = bayLabelEls[b];
+            if (isolatedRack === null) { el.style.display = 'none'; continue; }
+            const bx = -HALF_W + (b + 0.5) * BAY_W;
+            const p2d = projectPoint(mvp, [bx, 9.45, RACKS[isolatedRack].zCenter], cssW, cssH);
+            if (p2d && p2d.visible) {
+              el.style.display = 'block';
+              el.style.left = `${p2d.x.toFixed(1)}px`;
+              el.style.top = `${p2d.y.toFixed(1)}px`;
+            } else {
+              el.style.display = 'none';
+            }
+          }
+
+          for (let i = 0; i < pinNodes.length; i++) {
+            const pn = pinNodes[i];
+            const p2d = projectPoint(mvp, pn.pos, cssW, cssH);
+            if (p2d && p2d.visible) {
+              pn.el.style.display = 'flex';
+              pn.el.style.left = `${p2d.x.toFixed(1)}px`;
+              pn.el.style.top = `${p2d.y.toFixed(1)}px`;
+              pn.el.style.zIndex = (pn.folio === selectedFolio) ? '6' : '3';
+            } else {
+              pn.el.style.display = 'none';
+            }
+          }
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      // =========================================================================
+      // 6. DATA, LIVE MONITOR POLLING & SYNC LOGIC
+      // =========================================================================
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.style.display = 'block';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { els.toast.style.display = 'none'; }, 3000);
+      }
+
+      function playAlertChime() {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [880, 1174.66].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.26);
+          });
+        } catch (_) {}
+      }
+
+      function getActiveWebAppUrl() {
+        return HOSTED_WEBAPP_URL || appsScriptUrl || '';
+      }
+
+      function updateConnectionBadge() {
+        if (IS_GAS_HOSTED) {
+          els.connBadge.textContent = 'Google Sheets (En línea)';
+          els.connBadge.classList.add('online');
+          els.btnConfig.style.display = 'none';
+          els.qrOpenConfig.style.display = 'none';
+        } else if (appsScriptUrl) {
+          els.connBadge.textContent = 'Google Sheets';
+          els.connBadge.classList.add('online');
+        } else {
+          els.connBadge.textContent = 'Modo Local (Demo)';
+          els.connBadge.classList.remove('online');
+        }
+      }
+
+      function saveLocalReports() {
+        localStorage.setItem(STORAGE_REPORTS_KEY, JSON.stringify(reports));
+      }
+
+      function loadLocalReports() {
+        try {
+          const raw = localStorage.getItem(STORAGE_REPORTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              reports = parsed;
+              reports.forEach((r) => knownFolios.add(r.folio));
+              hasInitialSync = true;
+              return;
+            }
+          }
+        } catch (_) {}
+        reports = DEMO_REPORTS.slice();
+        reports.forEach((r) => knownFolios.add(r.folio));
+        hasInitialSync = true;
+        saveLocalReports();
+      }
+
+      function showLiveAlertBanner(rep) {
+        alertFolio = rep.folio;
+        const dotEl = els.liveAlertBanner.querySelector('.alert-dot');
+        if (dotEl) {
+          if (rep.severidad.indexOf('Rojo') !== -1) dotEl.style.background = '#D92D20';
+          else if (rep.severidad.indexOf('Ámbar') !== -1) dotEl.style.background = '#E07A00';
+          else dotEl.style.background = '#037A48';
+        }
+        els.liveAlertText.textContent = `Nuevo reporte: ${rep.folio} · Rack ${rep.rack} · C${rep.cuerpo} · ${rep.elemento}`;
+        els.liveAlertBanner.classList.add('open');
+        clearTimeout(showLiveAlertBanner._t);
+        showLiveAlertBanner._t = setTimeout(() => {
+          els.liveAlertBanner.classList.remove('open');
+        }, 14000);
+      }
+
+      async function syncFromSheets(isBackgroundPoll) {
+        if (!IS_GAS_HOSTED && !appsScriptUrl) {
+          if (!isBackgroundPoll) {
+            loadLocalReports();
+            els.liveClock.textContent = new Date().toLocaleTimeString('es-MX', { hour12: false });
+            refreshAllViews();
+          }
+          return;
+        }
+        if (liveBusy) return;
+        liveBusy = true;
+
+        if (!isBackgroundPoll) els.btnSync.disabled = true;
+
+        try {
+          let data;
+          if (IS_GAS_HOSTED) {
+            data = await callGas('apiListarReportes');
+          } else {
+            const sep = appsScriptUrl.indexOf('?') === -1 ? '?' : '&';
+            const res = await fetch(appsScriptUrl + sep + 'action=list', { method: 'GET', cache: 'no-store' });
+            data = await res.json();
+          }
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Error al leer Google Sheets');
+
+          const incoming = Array.isArray(data.reportes) ? data.reportes : [];
+          els.liveClock.textContent = new Date().toLocaleTimeString('es-MX', { hour12: false });
+
+          if (!hasInitialSync) {
+            hasInitialSync = true;
+            incoming.forEach((r) => knownFolios.add(r.folio));
+            reports = incoming;
+            saveLocalReports();
+            refreshAllViews();
+          } else if (isBackgroundPoll) {
+            const newItems = incoming.filter((r) => !knownFolios.has(r.folio));
+            incoming.forEach((r) => knownFolios.add(r.folio));
+            const changed = newItems.length > 0 || incoming.length !== reports.length || JSON.stringify(incoming) !== JSON.stringify(reports);
+
+            if (changed) {
+              reports = incoming;
+              saveLocalReports();
+              refreshAllViews();
+            }
+
+            if (newItems.length > 0) {
+              const newest = newItems[0];
+              playAlertChime();
+              showLiveAlertBanner(newest);
+              selectReport(newest.folio, true);
+            }
+          } else {
+            incoming.forEach((r) => knownFolios.add(r.folio));
+            reports = incoming;
+            saveLocalReports();
+            refreshAllViews();
+            showToast(`Sincronizado (${reports.length} reportes)`);
+          }
+        } catch (err) {
+          if (!isBackgroundPoll) {
+            showToast('Error al sincronizar: ' + err.message);
+          }
+        } finally {
+          liveBusy = false;
+          if (!isBackgroundPoll) els.btnSync.disabled = false;
+        }
+      }
+
+      function startLivePolling() {
+        stopLivePolling();
+        if (!IS_GAS_HOSTED && !appsScriptUrl) {
+          liveEnabled = false;
+          els.btnLive.classList.remove('active');
+          return;
+        }
+        liveEnabled = true;
+        els.btnLive.classList.add('active');
+        liveTimer = setInterval(() => {
+          syncFromSheets(true);
+        }, 10000);
+      }
+
+      function stopLivePolling() {
+        liveEnabled = false;
+        els.btnLive.classList.remove('active');
+        if (liveTimer) {
+          clearInterval(liveTimer);
+          liveTimer = null;
+        }
+      }
+
+      function toggleLiveMode() {
+        if (liveEnabled) {
+          stopLivePolling();
+          showToast('Actualización automática pausada');
+        } else {
+          if (!IS_GAS_HOSTED && !appsScriptUrl) {
+            showToast('Configura Google Sheets primero para activar En vivo');
+            els.configModal.classList.add('open');
+            return;
+          }
+          startLivePolling();
+          syncFromSheets(true);
+          showToast('Monitor en vivo activado (cada 10s)');
+        }
+      }
+
+      function nowFormatted() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      async function updateReportStatus(folio, estatus, notasReparacion) {
+        if (IS_GAS_HOSTED) {
+          const data = await callGas('apiActualizarEstatus', {
+            folio: folio,
+            estatus: estatus,
+            notasReparacion: notasReparacion
+          });
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Error al actualizar estatus');
+        } else if (appsScriptUrl) {
+          const res = await fetch(appsScriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'updateStatus',
+              folio: folio,
+              estatus: estatus,
+              notasReparacion: notasReparacion
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Error al actualizar estatus');
+        }
+
+        const target = reports.find((r) => r.folio === folio);
+        if (target) {
+          target.estatus = estatus;
+          target.notasReparacion = notasReparacion;
+          target.fechaCierre = (estatus === 'Cerrado') ? nowFormatted() : '';
+          saveLocalReports();
+        }
+      }
+
+      // =========================================================================
+      // 7. UI RENDERING & FILTERS
+      // =========================================================================
+      function getVisibleReportsFor3D() {
+        const mode = els.filterMode.value;
+        return reports.filter((r) => {
+          if (isolatedRack !== null && r.rack !== RACKS[isolatedRack].letter) return false;
+          if (r.folio === selectedFolio) return true;
+          if (mode === 'CRITICOS') return r.estatus !== 'Cerrado' && r.severidad.indexOf('Rojo') !== -1;
+          if (mode === 'CERRADOS') return r.estatus === 'Cerrado';
+          if (mode === 'TODOS') return true;
+          return r.estatus !== 'Cerrado';
+        });
+      }
+
+      function getFilteredReports() {
+        const q = els.filterSearch.value.trim().toLowerCase();
+        const rack = els.filterRack.value;
+        const mode = els.filterMode.value;
+
+        return reports.filter((r) => {
+          if (rack && r.rack !== rack) return false;
+          if (mode === 'ACTIVOS' && r.estatus === 'Cerrado') return false;
+          if (mode === 'CRITICOS' && (r.estatus === 'Cerrado' || r.severidad.indexOf('Rojo') === -1)) return false;
+          if (mode === 'CERRADOS' && r.estatus !== 'Cerrado') return false;
+          if (q) {
+            const hay = `${r.folio} ${r.rack} ${r.pasillo} ${r.elemento} ${r.tipoDano} ${r.reporto} ${r.comentarios}`.toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function sevPillInfo(sev, estatus) {
+        if (estatus === 'Cerrado') return { cls: 'pill-closed', label: 'Cerrado' };
+        if (sev.indexOf('Rojo') !== -1) return { cls: 'pill-crit', label: 'Crítico' };
+        if (sev.indexOf('Ámbar') !== -1) return { cls: 'pill-med', label: 'Medio' };
+        return { cls: 'pill-obs', label: 'Obs.' };
+      }
+
+      function updateKPIs() {
+        let active = 0, crit = 0, closed = 0;
+        reports.forEach((r) => {
+          if (r.estatus === 'Cerrado') {
+            closed++;
+          } else {
+            active++;
+            if (r.severidad.indexOf('Rojo') !== -1) crit++;
+          }
+        });
+        els.kpiActive.textContent = active;
+        els.kpiCrit.textContent = crit;
+        els.kpiClosed.textContent = closed;
+      }
+
+      function renderReportList() {
+        const list = getFilteredReports();
+        els.tabCount.textContent = list.length;
+        els.reportList.innerHTML = '';
+
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:28px 12px; text-align:center; color:#63666A; font-size:12px;';
+          empty.textContent = 'Sin daños con estos filtros.';
+          els.reportList.appendChild(empty);
+          return;
+        }
+
+        list.forEach((r) => {
+          const badge = sevPillInfo(r.severidad, r.estatus);
+          let sevCls = 'sev-obs';
+          if (r.estatus === 'Cerrado') sevCls = 'sev-closed';
+          else if (r.severidad.indexOf('Rojo') !== -1) sevCls = 'sev-crit';
+          else if (r.severidad.indexOf('Ámbar') !== -1) sevCls = 'sev-med';
+          const card = document.createElement('div');
+          card.className = 'report-card ' + sevCls + (r.folio === selectedFolio ? ' selected' : '');
+          card.innerHTML = `
+            <div class="card-l1">
+              <span class="card-loc">Rack ${escapeHtml(r.rack)} · C${r.cuerpo} · N${r.nivel}</span>
+              <span class="pill ${badge.cls}">${escapeHtml(badge.label)}</span>
+            </div>
+            <div class="card-elem">${escapeHtml(r.elemento)}</div>
+            <div class="card-l3">
+              <span class="folio">${escapeHtml(r.folio)} · ${escapeHtml(r.pasillo)}</span>
+              <span>${escapeHtml(r.estatus)}${r.fotoUrl ? ' · 📷' : ''}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => selectReport(r.folio, true));
+          els.reportList.appendChild(card);
+        });
+      }
+
+      function renderDetailCard() {
+        const rep = reports.find((r) => r.folio === selectedFolio);
+        if (!rep) {
+          els.detailCard.classList.remove('open');
+          return;
+        }
+        const badge = sevPillInfo(rep.severidad, rep.estatus);
+        const statusCls = (rep.estatus === 'Cerrado') ? 'pill-closed' : 'pill-status';
+        els.dFolio.textContent = rep.folio;
+        els.dTitle.textContent = `Rack ${rep.rack} · Cuerpo ${rep.cuerpo} · Nivel ${rep.nivel}`;
+        els.dBadges.innerHTML = `
+          <span class="pill ${badge.cls}">${escapeHtml(rep.severidad)}</span>
+          <span class="pill ${statusCls}">${escapeHtml(rep.estatus)}</span>
+        `;
+        els.dUbicacion.textContent = `${rep.pasillo} (Palets ${(rep.cuerpo - 1) * 2 + 1}–${rep.cuerpo * 2})`;
+        els.dElemento.textContent = rep.elemento;
+        els.dTipo.textContent = rep.tipoDano;
+        els.dReporto.textContent = `${rep.reporto} (${rep.fecha})`;
+        els.dComentarios.textContent = rep.comentarios || 'Sin comentarios adicionales.';
+
+        if (rep.fotoUrl) {
+          els.dPhoto.src = rep.fotoUrl;
+          els.dPhoto.style.display = 'block';
+          if (rep.fotoUrl.indexOf('http') === 0) {
+            const matchId = rep.fotoUrl.match(/[?&]id=([^&]+)/);
+            els.dPhotoLink.href = matchId
+              ? ('https://drive.google.com/file/d/' + matchId[1] + '/view')
+              : rep.fotoUrl;
+            els.dPhotoLink.style.display = 'inline-block';
+          } else {
+            els.dPhotoLink.style.display = 'none';
+          }
+        } else {
+          els.dPhoto.style.display = 'none';
+          els.dPhotoLink.style.display = 'none';
+        }
+
+        els.dStatusSel.value = rep.estatus;
+        els.dNotas.value = rep.notasReparacion || '';
+        els.detailCard.classList.add('open');
+      }
+
+      function selectReport(folio, fly3D) {
+        selectedFolio = folio;
+        const rep = reports.find((r) => r.folio === folio);
+        if (!rep) return;
+
+        renderReportList();
+        renderDetailCard();
+        rebuildDamageOverlay();
+        syncPinPool();
+
+        if (fly3D) {
+          const rIdx = LETTERS.indexOf(rep.rack);
+          if (rIdx !== -1) {
+            flyToElement(rIdx, rep.cuerpo, rep.nivel, rep.elemento);
+          }
+        }
+      }
+
+      function refreshAllViews() {
+        updateKPIs();
+        renderReportList();
+        renderDetailCard();
+        rebuildDamageOverlay();
+        syncPinPool();
+      }
+
+      function toggleMonitorMode(forceState) {
+        monitorFullscreen = (typeof forceState === 'boolean') ? forceState : !monitorFullscreen;
+        els.appShell.classList.toggle('monitor-fullscreen', monitorFullscreen);
+        els.vpMonitorMode.classList.toggle('active', monitorFullscreen);
+        els.vpMonitorMode.textContent = monitorFullscreen ? 'Salir Monitor' : 'Pantalla Monitor';
+        requestAnimationFrame(() => updateCanvasSize());
+      }
+
+      function setSidebarCollapsed(collapsed) {
+        sidebarCollapsed = collapsed;
+        els.appShell.classList.toggle('sidebar-collapsed', collapsed);
+        requestAnimationFrame(() => updateCanvasSize());
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // 8. EVENT WIRING
+      // =========================================================================
+      [els.filterSearch, els.filterRack, els.filterMode].forEach((el) => {
+        el.addEventListener('input', () => {
+          renderReportList();
+          rebuildDamageOverlay();
+          syncPinPool();
+        });
+        el.addEventListener('change', () => {
+          renderReportList();
+          rebuildDamageOverlay();
+          syncPinPool();
+        });
+      });
+
+      els.btnCollapseSidebar.addEventListener('click', () => setSidebarCollapsed(true));
+      els.btnShowSidebar.addEventListener('click', () => {
+        if (monitorFullscreen) toggleMonitorMode(false);
+        setSidebarCollapsed(false);
+      });
+
+      els.btnLive.addEventListener('click', toggleLiveMode);
+      els.btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        els.btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+        showToast(soundEnabled ? 'Alerta sonora activada' : 'Alerta sonora silenciada');
+      });
+      els.vpMonitorMode.addEventListener('click', () => toggleMonitorMode());
+
+      els.liveAlertBanner.addEventListener('click', () => {
+        els.liveAlertBanner.classList.remove('open');
+        if (alertFolio) selectReport(alertFolio, true);
+      });
+
+      els.vpOverview.addEventListener('click', () => {
+        setIsolatedRack(null, true);
+        rebuildDamageOverlay();
+        syncPinPool();
+      });
+
+      els.vpIsolate.addEventListener('click', () => {
+        if (isolatedRack !== null) {
+          setIsolatedRack(null, true);
+        } else {
+          const sel = reports.find((r) => r.folio === selectedFolio);
+          const idx = sel ? LETTERS.indexOf(sel.rack) : (els.vpRackJump.value !== '' ? Number(els.vpRackJump.value) : 0);
+          setIsolatedRack(idx >= 0 ? idx : 0, true);
+        }
+        rebuildDamageOverlay();
+        syncPinPool();
+      });
+
+      els.vpRackJump.addEventListener('change', (e) => {
+        if (e.target.value === '') return;
+        const rIdx = Number(e.target.value);
+        const r = RACKS[rIdx];
+        if (isolatedRack !== null) {
+          setIsolatedRack(rIdx, true);
+        } else {
+          flyCameraTo({
+            yaw: r.flipZ > 0 ? 1.12 : Math.PI - 1.12,
+            pitch: 0.20,
+            dist: 5.8,
+            tx: -8.0,
+            ty: 3.2,
+            tz: r.aisleFaceZ
+          });
+        }
+        rebuildDamageOverlay();
+        syncPinPool();
+      });
+
+      els.dClose.addEventListener('click', () => {
+        selectedFolio = null;
+        renderReportList();
+        renderDetailCard();
+        rebuildDamageOverlay();
+        syncPinPool();
+      });
+
+      els.dRefocus.addEventListener('click', () => {
+        const rep = reports.find((r) => r.folio === selectedFolio);
+        if (rep) flyToElement(LETTERS.indexOf(rep.rack), rep.cuerpo, rep.nivel, rep.elemento);
+      });
+
+      els.dIsolate.addEventListener('click', () => {
+        const rep = reports.find((r) => r.folio === selectedFolio);
+        if (!rep) return;
+        const rIdx = LETTERS.indexOf(rep.rack);
+        if (isolatedRack === rIdx) setIsolatedRack(null, false);
+        else setIsolatedRack(rIdx, false);
+        rebuildDamageOverlay();
+        syncPinPool();
+        flyToElement(rIdx, rep.cuerpo, rep.nivel, rep.elemento);
+      });
+
+      els.dSaveStatus.addEventListener('click', async () => {
+        if (!selectedFolio) return;
+        els.dSaveStatus.disabled = true;
+        els.dSaveStatus.textContent = 'Guardando…';
+        try {
+          await updateReportStatus(selectedFolio, els.dStatusSel.value, els.dNotas.value.trim());
+          refreshAllViews();
+          showToast(`Estatus actualizado (${els.dStatusSel.value})`);
+        } catch (err) {
+          showToast('Error al actualizar: ' + err.message);
+        } finally {
+          els.dSaveStatus.disabled = false;
+          els.dSaveStatus.textContent = 'Guardar estatus';
+        }
+      });
+
+      els.dPhoto.addEventListener('click', () => {
+        if (!els.dPhoto.src) return;
+        els.lightboxImg.src = els.dPhoto.src;
+        els.lightboxModal.classList.add('open');
+      });
+      els.lightboxModal.addEventListener('click', () => {
+        els.lightboxModal.classList.remove('open');
+      });
+
+      // Config Modal
+      els.btnConfig.addEventListener('click', () => {
+        els.cfgUrl.value = appsScriptUrl;
+        els.cfgTestMsg.textContent = '';
+        els.configModal.classList.add('open');
+      });
+      els.cfgClose.addEventListener('click', () => els.configModal.classList.remove('open'));
+      els.btnSync.addEventListener('click', () => syncFromSheets(false));
+
+      // QR Modal
+      function openQrModal() {
+        const base = getActiveWebAppUrl();
+        if (!base) {
+          els.qrReadyBox.style.display = 'none';
+          els.qrMissingBox.style.display = 'block';
+          els.qrCopyBtn.style.display = 'none';
+        } else {
+          const sep = base.indexOf('?') === -1 ? '?' : '&';
+          const mobileUrl = base + sep + 'vista=movil';
+          const monitorUrl = base + sep + 'vista=monitor';
+          els.qrReadyBox.style.display = 'block';
+          els.qrMissingBox.style.display = 'none';
+          els.qrCopyBtn.style.display = 'inline-flex';
+          els.qrMobileUrl.value = mobileUrl;
+          els.qrMonitorUrl.value = monitorUrl;
+          els.qrFallback.style.display = 'none';
+          els.qrImg.style.display = 'block';
+          els.qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(mobileUrl);
+        }
+        els.qrModal.classList.add('open');
+      }
+
+      els.qrImg.addEventListener('error', () => {
+        els.qrImg.style.display = 'none';
+        els.qrFallback.style.display = 'block';
+      });
+      els.btnQr.addEventListener('click', openQrModal);
+      els.qrClose.addEventListener('click', () => els.qrModal.classList.remove('open'));
+      els.qrOpenConfig.addEventListener('click', () => {
+        els.qrModal.classList.remove('open');
+        els.cfgUrl.value = appsScriptUrl;
+        els.cfgTestMsg.textContent = '';
+        els.configModal.classList.add('open');
+      });
+      els.qrCopyBtn.addEventListener('click', async () => {
+        const val = els.qrMobileUrl.value;
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast('Enlace de celular copiado');
+        } catch (_) {
+          els.qrMobileUrl.select();
+          document.execCommand('copy');
+          showToast('Enlace de celular copiado');
+        }
+      });
+
+      els.cfgTest.addEventListener('click', async () => {
+        const url = els.cfgUrl.value.trim();
+        if (!url) {
+          els.cfgTestMsg.style.color = '#3D4043';
+          els.cfgTestMsg.textContent = 'Ingresa una URL /exec válida.';
+          return;
+        }
+        els.cfgTestMsg.style.color = '#63666A';
+        els.cfgTestMsg.textContent = 'Probando conexión…';
+        try {
+          const sep = url.indexOf('?') === -1 ? '?' : '&';
+          const res = await fetch(url + sep + 'action=ping', { cache: 'no-store' });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Respuesta inválida');
+          els.cfgTestMsg.style.color = '#3D4043';
+          els.cfgTestMsg.textContent = `Conexión exitosa (${data.total} reportes en ${data.sheetName}).`;
+        } catch (err) {
+          els.cfgTestMsg.style.color = '#63666A';
+          els.cfgTestMsg.textContent = 'No se pudo conectar: ' + err.message;
+        }
+      });
+
+      els.cfgSave.addEventListener('click', async () => {
+        const url = els.cfgUrl.value.trim();
+        appsScriptUrl = url;
+        if (url) localStorage.setItem(STORAGE_URL_KEY, url);
+        else localStorage.removeItem(STORAGE_URL_KEY);
+        hasInitialSync = false;
+        knownFolios.clear();
+        updateConnectionBadge();
+        els.configModal.classList.remove('open');
+        await syncFromSheets(false);
+        if (url) startLivePolling();
+      });
+
+      els.cfgLocal.addEventListener('click', () => {
+        appsScriptUrl = '';
+        localStorage.removeItem(STORAGE_URL_KEY);
+        stopLivePolling();
+        updateConnectionBadge();
+        loadLocalReports();
+        refreshAllViews();
+        els.configModal.classList.remove('open');
+        showToast('Modo local (demo) activado');
+      });
+
+      // =========================================================================
+      // 9. BOOTSTRAP
+      // =========================================================================
+      populateDropdowns();
+      initWebGL();
+      updateConnectionBadge();
+
+      if (INIT_VISTA === 'monitor') {
+        toggleMonitorMode(true);
+      }
+
+      if (IS_GAS_HOSTED || appsScriptUrl) {
+        syncFromSheets(false);
+        startLivePolling();
+      } else {
+        loadLocalReports();
+        els.liveClock.textContent = new Date().toLocaleTimeString('es-MX', { hour12: false });
+        refreshAllViews();
+      }
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>
