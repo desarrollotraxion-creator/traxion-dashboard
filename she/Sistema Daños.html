@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>TRAXION · Control de Daños en Racks 3D</title>
   <style>
     :root {
@@ -24,6 +24,7 @@
       margin: 0;
       padding: 0;
       height: 100%;
+      overscroll-behavior: none;
       font-family: 'Montserrat', 'Calibri', 'Arial', sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -369,6 +370,9 @@
       width: 100%;
       height: 100%;
       cursor: grab;
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     #gl-canvas:active { cursor: grabbing; }
 
@@ -575,10 +579,43 @@
       flex-shrink: 0;
     }
 
+    .vp-nav-pad {
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-pad-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      color: var(--gray-dark);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(61, 64, 67, 0.14);
+      touch-action: manipulation;
+    }
+    .nav-pad-btn:active { transform: scale(0.95); }
+    .nav-pad-btn.active {
+      background: var(--gray-main);
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+
     .vp-hint {
       position: absolute;
       bottom: 10px;
-      left: 10px;
+      left: 60px;
       z-index: 4;
       pointer-events: none;
       background: rgba(255, 255, 255, 0.9);
@@ -789,12 +826,41 @@
       display: none;
     }
 
+    @media (pointer: coarse) {
+      .pin-bubble { padding: 5px 10px; }
+    }
+
     @media (max-width: 900px) {
-      .app-shell { height: auto; min-height: 100vh; }
-      .main-grid { flex-direction: column; overflow: visible; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 46vh; }
-      .viewport-pane { height: 62vh; min-height: 360px; }
-      .detail-card { width: calc(100% - 24px); }
+      .app-shell { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+      .topbar { padding: 7px 10px; gap: 6px; }
+      .main-grid { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+      .sidebar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: min(330px, 86vw);
+        max-height: none;
+        z-index: 20;
+        box-shadow: 8px 0 28px rgba(61, 64, 67, 0.28);
+      }
+      .app-shell.sidebar-collapsed .sidebar { display: none; }
+      .viewport-pane { width: 100%; height: 100%; min-height: 0; }
+      .vp-hint { display: none; }
+      .detail-card { left: 60px; right: 10px; bottom: 10px; width: auto; max-height: 44dvh; }
+    }
+
+    @media (max-width: 680px) {
+      .title-meta { display: none; }
+      .kpi-strip { gap: 4px; }
+      .kpi-box { min-width: 52px; padding: 3px 6px; }
+      .kpi-num { font-size: 14px; }
+      .kpi-lbl { font-size: 8px; }
+      .traxion-word { font-size: 16px; }
+      .title-block h1 { font-size: 12px; }
+    }
+
+    @media (max-width: 520px) {
+      .vp-nav-pad { bottom: auto; top: 56px; left: 10px; }
+      .detail-card { left: 10px; right: 10px; bottom: 10px; max-height: 42dvh; }
     }
   </style>
 </head>
@@ -895,8 +961,15 @@
           <span id="live-alert-text">Nuevo reporte recibido</span>
         </div>
 
+        <div class="vp-nav-pad" aria-label="Controles de cámara">
+          <button id="vp-zoom-in" class="nav-pad-btn" type="button" title="Acercar">+</button>
+          <button id="vp-zoom-out" class="nav-pad-btn" type="button" title="Alejar">−</button>
+          <button id="vp-pan-toggle" class="nav-pad-btn" type="button" title="Cambiar 1 dedo: Rotar / Mover libremente">✋</button>
+          <button id="vp-reset-cam" class="nav-pad-btn" type="button" title="Centrar vista general">⟲</button>
+        </div>
+
         <div class="vp-hint">
-          Arrastra para rotar · Rueda para zoom · Clic en un pin 3D para enfocar
+          Arrastra: rotar · Clic der. / 2 dedos: mover · Rueda / pellizco: zoom
         </div>
 
         <!-- Floating Detail Card -->
@@ -1200,6 +1273,10 @@
         vpOverview: document.getElementById('vp-overview'),
         vpIsolate: document.getElementById('vp-isolate'),
         vpRackJump: document.getElementById('vp-rack-jump'),
+        vpZoomIn: document.getElementById('vp-zoom-in'),
+        vpZoomOut: document.getElementById('vp-zoom-out'),
+        vpPanToggle: document.getElementById('vp-pan-toggle'),
+        vpResetCam: document.getElementById('vp-reset-cam'),
         btnSound: document.getElementById('btn-sound'),
         vpMonitorMode: document.getElementById('vp-monitor-mode'),
         liveAlertBanner: document.getElementById('live-alert-banner'),
@@ -1393,10 +1470,10 @@
       const cam = { yaw: -0.68, pitch: 0.56, dist: 62.0, tx: 0.0, ty: 3.5, tz: 0.0 };
       let anim = null;
 
-      function flyCameraTo(target) {
+      function flyCameraTo(target, duration = 850) {
         anim = {
           start: performance.now(),
-          duration: 850,
+          duration: duration,
           from: { ...cam },
           to: { ...target }
         };
@@ -2182,21 +2259,43 @@
         });
       }
 
-      // Orbit & Zoom
-      let dragging = false, lastX = 0, lastY = 0;
+      // Orbit, Free Pan & Android Multi-Touch Engine
+      let panMode = false;
+
+      function panCamera(dx, dy) {
+        const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+        const ux = -Math.sin(cam.yaw) * Math.sin(cam.pitch);
+        const uy = Math.cos(cam.pitch);
+        const uz = -Math.cos(cam.yaw) * Math.sin(cam.pitch);
+        const scale = cam.dist * 0.0017;
+        cam.tx = Math.max(-30, Math.min(30, cam.tx - dx * scale * rx + dy * scale * ux));
+        cam.ty = Math.max(0.2, Math.min(10.5, cam.ty + dy * scale * uy));
+        cam.tz = Math.max(-34, Math.min(34, cam.tz - dx * scale * rz + dy * scale * uz));
+      }
+
+      // Mouse / Pen Pointer Handlers (touch excluded so Android uses dedicated multi-touch below)
+      let dragging = false, mouseMode = 'orbit', lastX = 0, lastY = 0;
+      els.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
       els.canvas.addEventListener('pointerdown', (e) => {
-        dragging = true; lastX = e.clientX; lastY = e.clientY; anim = null;
+        if (e.pointerType === 'touch') return;
+        dragging = true;
+        mouseMode = (e.button === 1 || e.button === 2 || e.shiftKey || panMode) ? 'pan' : 'orbit';
+        lastX = e.clientX; lastY = e.clientY; anim = null;
         els.canvas.setPointerCapture(e.pointerId);
       });
       els.canvas.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
+        if (e.pointerType === 'touch' || !dragging) return;
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
-        cam.yaw -= dx * 0.007;
-        cam.pitch = Math.max(0.05, Math.min(1.32, cam.pitch + dy * 0.006));
+        if (mouseMode === 'pan') {
+          panCamera(dx, dy);
+        } else {
+          cam.yaw -= dx * 0.007;
+          cam.pitch = Math.max(0.02, Math.min(1.42, cam.pitch + dy * 0.006));
+        }
       });
       function endDrag(e) {
-        if (!dragging) return;
+        if (e.pointerType === 'touch' || !dragging) return;
         dragging = false;
         try { els.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
       }
@@ -2204,8 +2303,126 @@
       els.canvas.addEventListener('pointercancel', endDrag);
       els.canvas.addEventListener('wheel', (e) => {
         e.preventDefault(); anim = null;
-        cam.dist = Math.max(2.2, Math.min(92.0, cam.dist * (1 + e.deltaY * 0.001)));
+        cam.dist = Math.max(1.8, Math.min(95.0, cam.dist * (1 + e.deltaY * 0.001)));
       }, { passive: false });
+
+      // Dedicated Android / Mobile Multi-Touch (Pinch Zoom + 2-Finger Free Pan + 1-Finger Orbit/Pan + Double-Tap Zoom)
+      let touchMode = 'none';
+      let touchLastX = 0, touchLastY = 0;
+      let touchStartX = 0, touchStartY = 0;
+      let touchMoved = false;
+      let pinchDist = 0, pinchMidX = 0, pinchMidY = 0;
+      let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+      function touchMetrics(t0, t1) {
+        const dx = t1.clientX - t0.clientX;
+        const dy = t1.clientY - t0.clientY;
+        return {
+          dist: Math.hypot(dx, dy),
+          mx: (t0.clientX + t1.clientX) / 2,
+          my: (t0.clientY + t1.clientY) / 2
+        };
+      }
+
+      els.canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        anim = null;
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          touchMode = 'single';
+          touchLastX = t.clientX; touchLastY = t.clientY;
+          touchStartX = t.clientX; touchStartY = t.clientY;
+          touchMoved = false;
+        } else if (e.touches.length >= 2) {
+          const m = touchMetrics(e.touches[0], e.touches[1]);
+          touchMode = 'pinch';
+          pinchDist = m.dist;
+          pinchMidX = m.mx;
+          pinchMidY = m.my;
+          touchMoved = true;
+        }
+      }, { passive: false });
+
+      els.canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        anim = null;
+        if (e.touches.length === 1 && touchMode === 'single') {
+          const t = e.touches[0];
+          const dx = t.clientX - touchLastX;
+          const dy = t.clientY - touchLastY;
+          touchLastX = t.clientX; touchLastY = t.clientY;
+          if (!touchMoved && Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 8) {
+            touchMoved = true;
+          }
+          if (panMode) {
+            panCamera(dx, dy);
+          } else {
+            cam.yaw -= dx * 0.0075;
+            cam.pitch = Math.max(0.02, Math.min(1.42, cam.pitch + dy * 0.0065));
+          }
+        } else if (e.touches.length >= 2) {
+          const m = touchMetrics(e.touches[0], e.touches[1]);
+          if (touchMode !== 'pinch') {
+            touchMode = 'pinch';
+            pinchDist = m.dist;
+            pinchMidX = m.mx;
+            pinchMidY = m.my;
+            return;
+          }
+          if (m.dist > 10 && pinchDist > 10) {
+            cam.dist = Math.max(1.8, Math.min(95.0, cam.dist * (pinchDist / m.dist)));
+          }
+          panCamera(m.mx - pinchMidX, m.my - pinchMidY);
+          pinchDist = m.dist;
+          pinchMidX = m.mx;
+          pinchMidY = m.my;
+          touchMoved = true;
+        }
+      }, { passive: false });
+
+      function endTouch(e) {
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          touchMode = 'single';
+          touchLastX = t.clientX; touchLastY = t.clientY;
+          touchMoved = true;
+          return;
+        }
+        if (e.touches.length === 0) {
+          if (touchMode === 'single' && !touchMoved) {
+            const now = performance.now();
+            if (now - lastTapTime < 280 && Math.hypot(touchLastX - lastTapX, touchLastY - lastTapY) < 32) {
+              flyCameraTo({ ...cam, dist: Math.max(2.4, cam.dist * 0.62) }, 280);
+              lastTapTime = 0;
+            } else {
+              lastTapTime = now;
+              lastTapX = touchLastX;
+              lastTapY = touchLastY;
+            }
+          }
+          touchMode = 'none';
+        }
+      }
+      els.canvas.addEventListener('touchend', endTouch);
+      els.canvas.addEventListener('touchcancel', endTouch);
+
+      els.vpZoomIn.addEventListener('click', () => {
+        flyCameraTo({ ...cam, dist: Math.max(1.8, cam.dist * 0.72) }, 240);
+      });
+      els.vpZoomOut.addEventListener('click', () => {
+        flyCameraTo({ ...cam, dist: Math.min(95.0, cam.dist * 1.38) }, 240);
+      });
+      els.vpPanToggle.addEventListener('click', () => {
+        panMode = !panMode;
+        els.vpPanToggle.classList.toggle('active', panMode);
+        els.vpPanToggle.title = panMode ? 'Modo 1 dedo: Mover libremente' : 'Modo 1 dedo: Rotar cámara';
+        showToast(panMode ? 'Modo 1 dedo: Mover libremente' : 'Modo 1 dedo: Rotar cámara');
+      });
+      els.vpResetCam.addEventListener('click', () => {
+        setIsolatedRack(null, true);
+        rebuildDamageOverlay();
+        syncPinPool();
+      });
 
       let cssW = 800, cssH = 500;
       function updateCanvasSize() {
@@ -2744,6 +2961,7 @@
         syncPinPool();
 
         if (fly3D) {
+          if (window.innerWidth <= 900 && !sidebarCollapsed) setSidebarCollapsed(true);
           const rIdx = LETTERS.indexOf(rep.rack);
           if (rIdx !== -1) {
             flyToElement(rIdx, rep.cuerpo, rep.nivel, rep.elemento);
@@ -3014,7 +3232,12 @@
 
       if (INIT_VISTA === 'monitor') {
         toggleMonitorMode(true);
+      } else if (window.innerWidth <= 900) {
+        setSidebarCollapsed(true);
       }
+
+      window.addEventListener('resize', updateCanvasSize);
+      window.addEventListener('orientationchange', () => setTimeout(updateCanvasSize, 150));
 
       if (IS_GAS_HOSTED || appsScriptUrl) {
         syncFromSheets(false);
