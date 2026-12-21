@@ -1273,66 +1273,114 @@
         switch (elemento) {
           case 'Larguero frontal izq. - Parte baja':
           case 'Poste frontal izq. - Parte baja':
-            return { cx: xLeft, cy: 1.00, cz: zFront, sx: 0.18, sy: 2.00, sz: 0.18, isRear: false };
+            return { cx: xLeft, cy: 1.00, cz: zFront, sx: 0.12, sy: 2.00, sz: 0.12, isRear: false };
           case 'Larguero frontal izq. - Parte media':
           case 'Poste frontal izq. - Parte media':
-            return { cx: xLeft, cy: 3.60, cz: zFront, sx: 0.18, sy: 3.20, sz: 0.18, isRear: false };
+            return { cx: xLeft, cy: 3.60, cz: zFront, sx: 0.12, sy: 3.20, sz: 0.12, isRear: false };
           case 'Larguero frontal izq. - Parte alta':
           case 'Poste frontal izq. - Parte alta':
-            return { cx: xLeft, cy: 7.15, cz: zFront, sx: 0.18, sy: 3.90, sz: 0.18, isRear: false };
+            return { cx: xLeft, cy: 7.15, cz: zFront, sx: 0.12, sy: 3.90, sz: 0.12, isRear: false };
           case 'Larguero frontal der. - Parte baja':
           case 'Poste frontal der. - Parte baja':
-            return { cx: xRight, cy: 1.00, cz: zFront, sx: 0.18, sy: 2.00, sz: 0.18, isRear: false };
+            return { cx: xRight, cy: 1.00, cz: zFront, sx: 0.12, sy: 2.00, sz: 0.12, isRear: false };
           case 'Larguero frontal der. - Parte media':
           case 'Poste frontal der. - Parte media':
-            return { cx: xRight, cy: 3.60, cz: zFront, sx: 0.18, sy: 3.20, sz: 0.18, isRear: false };
+            return { cx: xRight, cy: 3.60, cz: zFront, sx: 0.12, sy: 3.20, sz: 0.12, isRear: false };
           case 'Larguero frontal der. - Parte alta':
           case 'Poste frontal der. - Parte alta':
-            return { cx: xRight, cy: 7.15, cz: zFront, sx: 0.18, sy: 3.90, sz: 0.18, isRear: false };
+            return { cx: xRight, cy: 7.15, cz: zFront, sx: 0.12, sy: 3.90, sz: 0.12, isRear: false };
           case 'Larguero trasero izq. - Parte baja':
           case 'Poste trasero izq. - Parte baja':
-            return { cx: xLeft, cy: 1.00, cz: zRear, sx: 0.18, sy: 2.00, sz: 0.18, isRear: true };
+            return { cx: xLeft, cy: 1.00, cz: zRear, sx: 0.12, sy: 2.00, sz: 0.12, isRear: true };
           case 'Larguero trasero izq. - Parte media':
           case 'Poste trasero izq. - Parte media':
-            return { cx: xLeft, cy: 3.60, cz: zRear, sx: 0.18, sy: 3.20, sz: 0.18, isRear: true };
+            return { cx: xLeft, cy: 3.60, cz: zRear, sx: 0.12, sy: 3.20, sz: 0.12, isRear: true };
           case 'Larguero trasero izq. - Parte alta':
           case 'Poste trasero izq. - Parte alta':
-            return { cx: xLeft, cy: 7.15, cz: zRear, sx: 0.18, sy: 3.90, sz: 0.18, isRear: true };
+            return { cx: xLeft, cy: 7.15, cz: zRear, sx: 0.12, sy: 3.90, sz: 0.12, isRear: true };
           case 'Larguero trasero der. - Parte baja':
           case 'Poste trasero der. - Parte baja':
-            return { cx: xRight, cy: 1.00, cz: zRear, sx: 0.18, sy: 2.00, sz: 0.18, isRear: true };
+            return { cx: xRight, cy: 1.00, cz: zRear, sx: 0.12, sy: 2.00, sz: 0.12, isRear: true };
           case 'Larguero trasero der. - Parte media':
           case 'Poste trasero der. - Parte media':
-            return { cx: xRight, cy: 3.60, cz: zRear, sx: 0.18, sy: 3.20, sz: 0.18, isRear: true };
+            return { cx: xRight, cy: 3.60, cz: zRear, sx: 0.12, sy: 3.20, sz: 0.12, isRear: true };
           case 'Larguero trasero der. - Parte alta':
           case 'Poste trasero der. - Parte alta':
-            return { cx: xRight, cy: 7.15, cz: zRear, sx: 0.18, sy: 3.90, sz: 0.18, isRear: true };
+            return { cx: xRight, cy: 7.15, cz: zRear, sx: 0.12, sy: 3.90, sz: 0.12, isRear: true };
           case 'Travesaño frontal':
           case 'Larguero (viga) frontal':
-            return { cx: xCenter, cy: ly, cz: zFront, sx: beamSpan + 0.04, sy: 0.22, sz: 0.16, isRear: false };
+            return { cx: xCenter, cy: ly, cz: zFront, sx: beamSpan + 0.01, sy: 0.16, sz: 0.10, isRear: false };
           case 'Travesaño trasero':
           case 'Larguero (viga) trasero':
-            return { cx: xCenter, cy: ly, cz: zRear, sx: beamSpan + 0.04, sy: 0.22, sz: 0.16, isRear: true };
+            return { cx: xCenter, cy: ly, cz: zRear, sx: beamSpan + 0.01, sy: 0.16, sz: 0.10, isRear: true };
           case 'Guarda de columna frontal izq. (Amarilla)':
-            return { cx: xLeft, cy: 0.24, cz: zFront + rack.flipZ * 0.025, sx: 0.20, sy: 0.46, sz: 0.20, isRear: false };
+            return { cx: xLeft, cy: 0.24, cz: zFront + rack.flipZ * 0.025, sx: 0.175, sy: 0.44, sz: 0.175, isRear: false };
           case 'Guarda de columna frontal der. (Amarilla)':
-            return { cx: xRight, cy: 0.24, cz: zFront + rack.flipZ * 0.025, sx: 0.20, sy: 0.46, sz: 0.20, isRear: false };
-          case 'Guarda lateral de cabecera izq. (Amarilla)':
-            return { cx: -HALF_W - 0.22, cy: 0.26, cz: rack.zCenter, sx: 0.22, sy: 0.50, sz: RACK_D + 0.15, isRear: false, endSide: 'left' };
-          case 'Guarda lateral de cabecera der. (Amarilla)':
-            return { cx: HALF_W + 0.22, cy: 0.26, cz: rack.zCenter, sx: 0.22, sy: 0.50, sz: RACK_D + 0.15, isRear: false, endSide: 'right' };
-          case 'Diagonal / Arriostramiento izq.':
-            return { cx: xLeft, cy: ly + 0.65, cz: zMid, sx: 0.16, sy: 1.30, sz: RACK_D - 0.04, isRear: false };
-          case 'Diagonal / Arriostramiento der.':
-            return { cx: xRight, cy: ly + 0.65, cz: zMid, sx: 0.16, sy: 1.30, sz: RACK_D - 0.04, isRear: false };
+            return { cx: xRight, cy: 0.24, cz: zFront + rack.flipZ * 0.025, sx: 0.175, sy: 0.44, sz: 0.175, isRear: false };
+          case 'Guarda lateral de cabecera izq. (Amarilla)': {
+            const ex = -HALF_W - 0.22;
+            const zMidPair = rack.zCenter - rack.flipZ * (HALF_D + FLUE_GAP / 2);
+            return {
+              cx: ex, cy: 0.26, cz: rack.zCenter, sx: 0.18, sy: 0.48, sz: RACK_D + 0.15, isRear: false, endSide: 'left',
+              parts: [
+                [ex, 0.25, rack.aisleFaceZ, 0.12, 0.47, 0.12],
+                [ex, 0.25, zMidPair, 0.12, 0.47, 0.12],
+                [ex, 0.17, rack.zCenter, 0.085, 0.10, RACK_D + 0.04],
+                [ex, 0.38, rack.zCenter, 0.085, 0.10, RACK_D + 0.04]
+              ]
+            };
+          }
+          case 'Guarda lateral de cabecera der. (Amarilla)': {
+            const ex = HALF_W + 0.22;
+            const zMidPair = rack.zCenter - rack.flipZ * (HALF_D + FLUE_GAP / 2);
+            return {
+              cx: ex, cy: 0.26, cz: rack.zCenter, sx: 0.18, sy: 0.48, sz: RACK_D + 0.15, isRear: false, endSide: 'right',
+              parts: [
+                [ex, 0.25, rack.aisleFaceZ, 0.12, 0.47, 0.12],
+                [ex, 0.25, zMidPair, 0.12, 0.47, 0.12],
+                [ex, 0.17, rack.zCenter, 0.085, 0.10, RACK_D + 0.04],
+                [ex, 0.38, rack.zCenter, 0.085, 0.10, RACK_D + 0.04]
+              ]
+            };
+          }
+          case 'Diagonal / Arriostramiento izq.': {
+            const yStep = (8.90 - 0.20) / 6;
+            const diagY0 = 0.20 + l * yStep;
+            const diagY1 = diagY0 + yStep;
+            const localZ0 = (l % 2 === 0) ? (HALF_D - 0.04) : (-HALF_D + 0.04);
+            const localZ1 = -localZ0;
+            const diagZ0 = rack.zCenter + rack.flipZ * localZ0;
+            const diagZ1 = rack.zCenter + rack.flipZ * localZ1;
+            const midY = (diagY0 + diagY1) / 2;
+            return {
+              cx: xLeft, cy: midY, cz: zMid, sx: 0.12, sy: yStep, sz: RACK_D - 0.08, isRear: false,
+              strut: { x: xLeft, y0: diagY0, z0: diagZ0, y1: diagY1, z1: diagZ1, thickness: 0.045 },
+              pinPos: [xLeft, midY + 0.06, zMid]
+            };
+          }
+          case 'Diagonal / Arriostramiento der.': {
+            const yStep = (8.90 - 0.20) / 6;
+            const diagY0 = 0.20 + l * yStep;
+            const diagY1 = diagY0 + yStep;
+            const localZ0 = (l % 2 === 0) ? (HALF_D - 0.04) : (-HALF_D + 0.04);
+            const localZ1 = -localZ0;
+            const diagZ0 = rack.zCenter + rack.flipZ * localZ0;
+            const diagZ1 = rack.zCenter + rack.flipZ * localZ1;
+            const midY = (diagY0 + diagY1) / 2;
+            return {
+              cx: xRight, cy: midY, cz: zMid, sx: 0.12, sy: yStep, sz: RACK_D - 0.08, isRear: false,
+              strut: { x: xRight, y0: diagY0, z0: diagZ0, y1: diagY1, z1: diagZ1, thickness: 0.045 },
+              pinPos: [xRight, midY + 0.06, zMid]
+            };
+          }
           case 'Placa base / Anclaje frontal izq.':
-            return { cx: xLeft, cy: 0.07, cz: zFront, sx: 0.30, sy: 0.14, sz: 0.30, isRear: false };
+            return { cx: xLeft, cy: 0.04, cz: zFront, sx: 0.22, sy: 0.06, sz: 0.22, isRear: false };
           case 'Placa base / Anclaje frontal der.':
-            return { cx: xRight, cy: 0.07, cz: zFront, sx: 0.30, sy: 0.14, sz: 0.30, isRear: false };
+            return { cx: xRight, cy: 0.04, cz: zFront, sx: 0.22, sy: 0.06, sz: 0.22, isRear: false };
           case 'Parrilla / Decking (Palet izq.)':
-            return { cx: xCenter - offset, cy: ly + 0.06, cz: zMid, sx: deckW + 0.04, sy: 0.10, sz: RACK_D - 0.02, isRear: false };
+            return { cx: xCenter - offset, cy: ly + 0.055, cz: zMid, sx: deckW + 0.01, sy: 0.045, sz: RACK_D - 0.04, isRear: false };
           case 'Parrilla / Decking (Palet der.)':
-            return { cx: xCenter + offset, cy: ly + 0.06, cz: zMid, sx: deckW + 0.04, sy: 0.10, sz: RACK_D - 0.02, isRear: false };
+            return { cx: xCenter + offset, cy: ly + 0.055, cz: zMid, sx: deckW + 0.01, sy: 0.045, sz: RACK_D - 0.04, isRear: false };
           default:
             return { cx: xCenter, cy: ly, cz: zFront, sx: 0.40, sy: 0.40, sz: 0.40, isRear: false };
         }
@@ -1358,7 +1406,7 @@
         const rack = RACKS[rackIdx];
         const box = computeElementBox(rackIdx, cuerpo, nivel, elemento);
         const span = Math.max(box.sx, box.sy, box.sz);
-        const fitDist = Math.max(3.6, Math.min(7.2, span * 1.45 + 2.4));
+        const fitDist = box.strut ? 3.8 : Math.max(3.6, Math.min(7.2, span * 1.45 + 2.4));
 
         if (box.endSide) {
           if (isolatedRack !== null) {
@@ -1469,7 +1517,7 @@
           ], color, tag);
         }
 
-        function addStrutZ(x, y0, z0, y1, z1, thickness, color) {
+        function addStrutZ(x, y0, z0, y1, z1, thickness, color, tag = 0.0) {
           const dy = y1 - y0, dz = z1 - z0, len = Math.hypot(dy, dz) || 1;
           const py = (-dz / len) * (thickness / 2), pz = (dy / len) * (thickness / 2), hx = thickness / 2;
           pushBox([
@@ -1477,7 +1525,7 @@
             [x + hx, y1 - py, z1 - pz], [x - hx, y1 - py, z1 - pz],
             [x - hx, y0 + py, z0 + pz], [x + hx, y0 + py, z0 + pz],
             [x + hx, y1 + py, z1 + pz], [x - hx, y1 + py, z1 + pz]
-          ], color, 0.0);
+          ], color, tag);
         }
 
         function addFloorSonarRing(cx, cy, cz, color, mode, segs = 32) {
@@ -1536,6 +1584,29 @@
         });
       }
 
+      function buildStrutGuides(fxLines, st, pad, col, alpha) {
+        const dy = st.y1 - st.y0, dz = st.z1 - st.z0, len = Math.hypot(dy, dz) || 1;
+        const half = st.thickness / 2 + pad;
+        const py = (-dz / len) * half, pz = (dy / len) * half;
+        function seg(x0, y0, z0, x1, y1, z1) {
+          fxLines.push(x0, y0, z0, col[0], col[1], col[2], alpha, x1, y1, z1, col[0], col[1], col[2], alpha);
+        }
+        const x0 = st.x - half, x1 = st.x + half;
+        // 4 parallel rails along the inclined diagonal bar
+        seg(x0, st.y0 - py, st.z0 - pz, x0, st.y1 - py, st.z1 - pz);
+        seg(x1, st.y0 - py, st.z0 - pz, x1, st.y1 - py, st.z1 - pz);
+        seg(x1, st.y0 + py, st.z0 + pz, x1, st.y1 + py, st.z1 + pz);
+        seg(x0, st.y0 + py, st.z0 + pz, x0, st.y1 + py, st.z1 + pz);
+        // 2 rectangular end-cap frames at start and end of strut
+        [[st.y0, st.z0], [st.y1, st.z1]].forEach((end) => {
+          const ey = end[0], ez = end[1];
+          seg(x0, ey - py, ez - pz, x1, ey - py, ez - pz);
+          seg(x1, ey - py, ez - pz, x1, ey + py, ez + pz);
+          seg(x1, ey + py, ez + pz, x0, ey + py, ez + pz);
+          seg(x0, ey + py, ez + pz, x0, ey - py, ez - pz);
+        });
+      }
+
       function rebuildDamageOverlay() {
         if (!gl) return;
         const m = createMeshBuilder();
@@ -1552,15 +1623,32 @@
           const col = overlayRGB(rep.severidad, rep.estatus);
           const isSel = (rep.folio === selectedFolio);
           const isClosed = (rep.estatus === 'Cerrado');
+          const tag = isSel ? 2.0 : 1.0;
 
-          // Inner solid damage highlight core
-          m.addBox(box.cx, box.cy, box.cz, box.sx + 0.035, box.sy + 0.035, box.sz + 0.035, col, isSel ? 2.0 : 1.0);
+          if (box.strut) {
+            const st = box.strut;
+            m.addStrutZ(st.x, st.y0, st.z0, st.y1, st.z1, st.thickness + (isSel ? 0.028 : 0.020), col, tag);
+            if (!isClosed || isSel) {
+              hm.addStrutZ(st.x, st.y0, st.z0, st.y1, st.z1, st.thickness + (isSel ? 0.11 : 0.065), col, tag);
+            }
+          } else if (box.parts) {
+            box.parts.forEach((pt) => {
+              m.addBox(pt[0], pt[1], pt[2], pt[3] + 0.018, pt[4] + 0.018, pt[5] + 0.018, col, tag);
+              if (!isClosed || isSel) {
+                const pPad = isSel ? 0.08 : 0.045;
+                hm.addBox(pt[0], pt[1], pt[2], pt[3] + pPad, pt[4] + pPad, pt[5] + pPad, col, tag);
+              }
+            });
+          } else {
+            m.addBox(box.cx, box.cy, box.cz, box.sx + 0.020, box.sy + 0.020, box.sz + 0.020, col, tag);
+            if (!isClosed || isSel) {
+              const pad = isSel ? 0.11 : 0.065;
+              hm.addBox(box.cx, box.cy, box.cz, box.sx + pad, box.sy + pad, box.sz + pad, col, tag);
+            }
+          }
 
-          // Translucent Fresnel glass aura + sonar rings
+          // Guides, plumb line & floor sonar rings
           if (!isClosed || isSel) {
-            const pad = isSel ? 0.18 : 0.10;
-            hm.addBox(box.cx, box.cy, box.cz, box.sx + pad, box.sy + pad, box.sz + pad, col, isSel ? 2.0 : 1.0);
-
             if (isSel) {
               hm.addFloorSonarRing(box.cx, 0.036, box.cz, col, 3.0, 32);
               hm.addFloorSonarRing(box.cx, 0.036, box.cz, col, 4.0, 32);
@@ -1570,10 +1658,16 @@
                 col[1] * 0.75 + 0.25,
                 col[2] * 0.75 + 0.25
               ];
-              buildCornerBrackets(fxLines, box.cx, box.cy, box.cz, box.sx / 2 + 0.15, box.sy / 2 + 0.15, box.sz / 2 + 0.15, lineCol, 0.95);
+              if (box.strut) {
+                buildStrutGuides(fxLines, box.strut, 0.075, lineCol, 0.95);
+              } else {
+                buildCornerBrackets(fxLines, box.cx, box.cy, box.cz, box.sx / 2 + 0.11, box.sy / 2 + 0.11, box.sz / 2 + 0.11, lineCol, 0.95);
+              }
 
               // Vertical dashed height guide (plumb line)
-              const botY = box.cy - box.sy / 2 - 0.15;
+              const botY = box.strut
+                ? (Math.min(box.strut.y0, box.strut.y1) - 0.06)
+                : (box.cy - box.sy / 2 - 0.11);
               if (botY > 0.22) {
                 for (let y = 0.038; y < botY; y += 0.22) {
                   pushSeg(box.cx, y, box.cz, box.cx, Math.min(botY, y + 0.12), box.cz, lineCol, 0.78);
@@ -2083,7 +2177,7 @@
           return {
             el: wrap,
             folio: rep.folio,
-            pos: [box.cx, box.cy + box.sy / 2 + 0.08, box.cz]
+            pos: box.pinPos || [box.cx, box.cy + box.sy / 2 + 0.08, box.cz]
           };
         });
       }
