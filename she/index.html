@@ -817,8 +817,13 @@
       return BODEGAS.ROJA.ladoB.includes(num);
     }
 
+    function safeText(val) {
+      if (val === null || val === undefined) return "";
+      return String(val).trim();
+    }
+
     function normalizarEstado(data) {
-      return ((data && data.estado) ? data.estado : "LIBRE").toUpperCase().trim();
+      return (safeText(data && data.estado) || "LIBRE").toUpperCase();
     }
 
     function formatearFechaActualMX() {
@@ -884,7 +889,7 @@
 
     function obtenerTipoVisualCamion(data) {
       const estado = normalizarEstado(data);
-      const tipo = ((data && data.tipoViaje) ? data.tipoViaje : "").toUpperCase().trim();
+      const tipo = safeText(data && data.tipoViaje).toUpperCase();
       if (estado === "PARA RETIRAR") return "retirar";
       if (tipo === "CARGA") return "carga";
       if (tipo === "DESCARGA") return "descarga";
@@ -1177,83 +1182,96 @@
       const isNaranja = clave === "NARANJA";
 
       container.innerHTML = dockNumbers.map((num) => {
-        const realData = map.get(num) || { numero: String(num), estado: "LIBRE" };
-        const anim = anims.get(num);
+        try {
+          const realData = map.get(num) || { numero: String(num), estado: "LIBRE" };
+          const anim = anims.get(num);
 
-        // Si el camión está saliendo (ghost), renderizar temporalmente el camión previo saliendo
-        const isExiting = anim && anim.mode === "out" && anim.prevData;
-        const renderData = isExiting ? anim.prevData : realData;
-        const estado = normalizarEstado(renderData);
-        const visualType = esOcupadoVisual(estado) ? obtenerTipoVisualCamion(renderData) : null;
-        const animClass = anim ? anim.animClass : "";
+          // Si el camión está saliendo (ghost), renderizar temporalmente el camión previo saliendo
+          const isExiting = anim && anim.mode === "out" && anim.prevData;
+          const renderData = isExiting ? anim.prevData : realData;
+          const estado = normalizarEstado(renderData);
+          const visualType = esOcupadoVisual(estado) ? obtenerTipoVisualCamion(renderData) : null;
+          const animClass = anim ? anim.animClass : "";
 
-        let bgClass = "bg-slate-600/90 border-amber-400/70";
-        let extraClass = "";
-        let badgeColor = isTop ? "bg-blue-600" : "bg-red-600";
+          let bgClass = "bg-slate-600/90 border-amber-400/70";
+          let extraClass = "";
+          let badgeColor = isTop ? "bg-blue-600" : "bg-red-600";
 
-        if (estado === "LIBRE") {
-          badgeColor = "bg-emerald-700";
-        } else if (estado === "FUERA DE SERVICIO") {
-          bgClass = "fs-stripes border-red-400/80";
-          badgeColor = "bg-red-700";
-        } else if (estado === "DESHABILITADA" || estado === "DESHABILITADO") {
-          bgClass = "na-stripes border-slate-500";
-          badgeColor = "bg-slate-600";
-        } else if (visualType === "carga") {
-          badgeColor = "bg-emerald-600";
-        } else if (visualType === "descarga") {
-          badgeColor = "bg-blue-700";
-        } else if (visualType === "retirar") {
-          badgeColor = "bg-amber-500";
-          if (!isExiting) {
-            bgClass = "bg-amber-950/75 border-amber-400";
-            extraClass = "dock-retirar-pulse";
-          }e
-        } else if (visualType === "ocupada") {
-          badgeColor = "bg-orange-600";
-        }
+          if (estado === "LIBRE") {
+            badgeColor = "bg-emerald-700";
+          } else if (estado === "FUERA DE SERVICIO") {
+            bgClass = "fs-stripes border-red-400/80";
+            badgeColor = "bg-red-700";
+          } else if (estado === "DESHABILITADA" || estado === "DESHABILITADO") {
+            bgClass = "na-stripes border-slate-500";
+            badgeColor = "bg-slate-600";
+          } else if (visualType === "carga") {
+            badgeColor = "bg-emerald-600";
+          } else if (visualType === "descarga") {
+            badgeColor = "bg-blue-700";
+          } else if (visualType === "retirar") {
+            badgeColor = "bg-amber-500";
+            if (!isExiting) {
+              bgClass = "bg-amber-950/75 border-amber-400";
+              extraClass = "dock-retirar-pulse";
+            }
+          } else if (visualType === "ocupada") {
+            badgeColor = "bg-orange-600";
+          }
 
-        const badgeSize = isNaranja ? "w-[20px] h-[20px] text-[8.5px]" : "w-[22px] h-[22px] text-[9.5px]";
-        const badge = `<span class="${badgeSize} rounded-full ${badgeColor} border border-white/80 font-black text-white flex items-center justify-center shrink-0 z-10 shadow-sm">${num}</span>`;
+          const badgeSize = isNaranja ? "w-[20px] h-[20px] text-[8.5px]" : "w-[22px] h-[22px] text-[9.5px]";
+          const badge = `<span class="${badgeSize} rounded-full ${badgeColor} border border-white/80 font-black text-white flex items-center justify-center shrink-0 z-10 shadow-sm">${num}</span>`;
 
-        let innerContent = "";
-        if (estado === "LIBRE") {
-          innerContent = `<span class="text-[8px] font-extrabold text-emerald-300 tracking-wide my-auto">LIBRE</span>`;
-        } else if (estado === "FUERA DE SERVICIO") {
-          innerContent = `<span class="text-[8px] font-black text-rose-200 bg-red-950/85 px-1 py-0.5 rounded my-auto">F.S.</span>`;
-        } else if (estado === "DESHABILITADA" || estado === "DESHABILITADO") {
-          innerContent = `<span class="text-[7.5px] font-black text-slate-300 bg-slate-900/80 px-1 py-0.5 rounded my-auto">DESH.</span>`;
-        } else {
-          const truck = getTruckSVGVertical(visualType, isTop, animClass, isNaranja);
-          const linea = (renderData.linea || "").trim();
-          const eco = (renderData.economico || "").trim();
-          const line1 = linea || eco || estado;
-          const line2 = (linea && eco) ? eco : "";
-          const fechaMov = extraerFechaMovimiento(renderData);
-          const fechaCorta = formatearFechaCorta(fechaMov);
-          const labelColor = visualType === "retirar" ? "text-amber-200" : "text-white";
-          const labelSize = isNaranja ? "text-[7.5px]" : "text-[8.5px]";
-          const fechaSize = isNaranja ? "text-[6.5px]" : "text-[7.5px]";
-          const label = `
-            <div class="w-full px-0.5 text-center leading-tight min-w-0">
-              <div class="${labelSize} font-black ${labelColor} w-full truncate">${escapeHtml(line1)}</div>
-              ${line2 ? `<div class="${labelSize} font-bold text-amber-300/95 w-full truncate">${escapeHtml(line2)}</div>` : ""}
-              ${fechaCorta ? `<div class="${fechaSize} font-semibold text-slate-200/90 w-full truncate">${escapeHtml(fechaCorta)}</div>` : ""}
+          let innerContent = "";
+          if (estado === "LIBRE") {
+            innerContent = `<span class="text-[8px] font-extrabold text-emerald-300 tracking-wide my-auto">LIBRE</span>`;
+          } else if (estado === "FUERA DE SERVICIO") {
+            innerContent = `<span class="text-[8px] font-black text-rose-200 bg-red-950/85 px-1 py-0.5 rounded my-auto">F.S.</span>`;
+          } else if (estado === "DESHABILITADA" || estado === "DESHABILITADO") {
+            innerContent = `<span class="text-[7.5px] font-black text-slate-300 bg-slate-900/80 px-1 py-0.5 rounded my-auto">DESH.</span>`;
+          } else {
+            const truck = getTruckSVGVertical(visualType, isTop, animClass, isNaranja);
+            const linea = safeText(renderData.linea);
+            const eco = safeText(renderData.economico);
+            const line1 = linea || eco || estado;
+            const line2 = (linea && eco) ? eco : "";
+            const fechaMov = extraerFechaMovimiento(renderData);
+            const fechaCorta = formatearFechaCorta(fechaMov);
+            const labelColor = visualType === "retirar" ? "text-amber-200" : "text-white";
+            const labelSize = isNaranja ? "text-[7.5px]" : "text-[8.5px]";
+            const fechaSize = isNaranja ? "text-[6.5px]" : "text-[7.5px]";
+            const label = `
+              <div class="w-full px-0.5 text-center leading-tight min-w-0">
+                <div class="${labelSize} font-black ${labelColor} w-full truncate">${escapeHtml(line1)}</div>
+                ${line2 ? `<div class="${labelSize} font-bold text-amber-300/95 w-full truncate">${escapeHtml(line2)}</div>` : ""}
+                ${fechaCorta ? `<div class="${fechaSize} font-semibold text-slate-200/90 w-full truncate">${escapeHtml(fechaCorta)}</div>` : ""}
+              </div>
+            `;
+            innerContent = isTop
+              ? `<div class="flex flex-col items-center justify-end gap-1 w-full min-w-0 flex-1 overflow-hidden">${label}${truck}</div>`
+              : `<div class="flex flex-col items-center justify-start gap-1 w-full min-w-0 flex-1 overflow-hidden">${truck}${label}</div>`;
+          }
+
+          const bayHeight = clave === "ROJA" ? "h-[150px]" : "h-[142px]";
+          const titleAttr = escapeHtml(buildTooltip(clave, num, realData));
+
+          return `
+            <div onclick="window.handleDockClick('${clave}', ${num})" title="${titleAttr}" class="dock-slot ${extraClass} w-full ${bayHeight} rounded py-1.5 px-0.5 border flex flex-col items-center justify-between gap-1 ${bgClass}">
+              ${isTop ? `${innerContent}${badge}` : `${badge}${innerContent}`}
             </div>
           `;
-          innerContent = isTop
-            ? `<div class="flex flex-col items-center justify-end gap-1 w-full min-w-0 flex-1 overflow-hidden">${label}${truck}</div>`
-            : `<div class="flex flex-col items-center justify-start gap-1 w-full min-w-0 flex-1 overflow-hidden">${truck}${label}</div>`;
+        } catch (err) {
+          console.error(`Error renderizando ${clave} #${num}:`, err);
+          const bayHeight = clave === "ROJA" ? "h-[150px]" : "h-[142px]";
+          const badgeSize = isNaranja ? "w-[20px] h-[20px] text-[8.5px]" : "w-[22px] h-[22px] text-[9.5px]";
+          const badge = `<span class="${badgeSize} rounded-full bg-slate-600 border border-white/80 font-black text-white flex items-center justify-center shrink-0">${num}</span>`;
+          const errLabel = `<span class="text-[7px] font-bold text-amber-200 my-auto">VER</span>`;
+          return `
+            <div onclick="window.handleDockClick('${clave}', ${num})" class="dock-slot w-full ${bayHeight} rounded py-1.5 px-0.5 border border-amber-400/70 bg-slate-700 flex flex-col items-center justify-between gap-1">
+              ${isTop ? `${errLabel}${badge}` : `${badge}${errLabel}`}
+            </div>
+          `;
         }
-
-        const bayHeight = clave === "ROJA" ? "h-[150px]" : "h-[142px]";
-        const titleAttr = escapeHtml(buildTooltip(clave, num, realData));
-
-        return `
-          <div onclick="window.handleDockClick('${clave}', ${num})" title="${titleAttr}" class="dock-slot ${extraClass} w-full ${bayHeight} rounded py-1.5 px-0.5 border flex flex-col items-center justify-between gap-1 ${bgClass}">
-            ${isTop ? `${innerContent}${badge}` : `${badge}${innerContent}`}
-          </div>
-        `;
       }).join("");
     }
 
@@ -1268,8 +1286,16 @@
     }
 
     function renderAll() {
-      renderWarehouse("NARANJA");
-      renderWarehouse("ROJA");
+      try {
+        renderWarehouse("NARANJA");
+      } catch (err) {
+        console.error("Error renderizando NARANJA:", err);
+      }
+      try {
+        renderWarehouse("ROJA");
+      } catch (err) {
+        console.error("Error renderizando ROJA:", err);
+      }
     }
 
     // ======================== CAMBIO DE BODEGA (PESTAÑAS) ========================
@@ -1381,12 +1407,13 @@
       badge.textContent = estado;
       badge.className = `text-[10px] font-black uppercase px-2.5 py-1 rounded-md ${obtenerBadgeColorEstado(estado)}`;
 
-      document.getElementById("detTipoViaje").textContent = esLibre ? "—" : (data.tipoViaje && data.tipoViaje !== "N/A" ? data.tipoViaje : "—");
-      document.getElementById("detEconomico").textContent = esLibre ? "—" : (data.economico || "—");
-      document.getElementById("detLinea").textContent = esLibre ? "—" : (data.linea || "—");
-      document.getElementById("detMontacarguista").textContent = esLibre ? "—" : (data.montacarguista || "—");
-      document.getElementById("detNumeroMontacargas").textContent = esLibre ? "—" : (data.numeroMontacargas || "—");
-      document.getElementById("detComentarios").textContent = esLibre ? "—" : (data.comentarios || "—");
+      const detTipo = safeText(data.tipoViaje).toUpperCase();
+      document.getElementById("detTipoViaje").textContent = esLibre ? "—" : (detTipo && detTipo !== "N/A" ? detTipo : "—");
+      document.getElementById("detEconomico").textContent = esLibre ? "—" : (safeText(data.economico) || "—");
+      document.getElementById("detLinea").textContent = esLibre ? "—" : (safeText(data.linea) || "—");
+      document.getElementById("detMontacarguista").textContent = esLibre ? "—" : (safeText(data.montacarguista) || "—");
+      document.getElementById("detNumeroMontacargas").textContent = esLibre ? "—" : (safeText(data.numeroMontacargas) || "—");
+      document.getElementById("detComentarios").textContent = esLibre ? "—" : (safeText(data.comentarios) || "—");
 
       const fechaMov = esLibre ? "" : extraerFechaMovimiento(data);
       document.getElementById("detFechaApertura").textContent = fechaMov || "—";
@@ -1430,12 +1457,12 @@
 
       document.getElementById("modalTitle").textContent = `Editar Andén ${num} (${BODEGAS[clave].nombre})`;
       document.getElementById("editEstado").value = estado;
-      document.getElementById("editTipoViaje").value = esLibre ? "N/A" : (data.tipoViaje || "N/A").toUpperCase();
-      document.getElementById("editLinea").value = esLibre ? "" : (data.linea || "");
-      document.getElementById("editEconomico").value = esLibre ? "" : (data.economico || "");
-      document.getElementById("editMontacarguista").value = esLibre ? "" : (data.montacarguista || "");
-      document.getElementById("editNumeroMontacargas").value = esLibre ? "" : (data.numeroMontacargas || "");
-      document.getElementById("editComentarios").value = esLibre ? "" : (data.comentarios || "");
+      document.getElementById("editTipoViaje").value = esLibre ? "N/A" : (safeText(data.tipoViaje) || "N/A").toUpperCase();
+      document.getElementById("editLinea").value = esLibre ? "" : safeText(data.linea);
+      document.getElementById("editEconomico").value = esLibre ? "" : safeText(data.economico);
+      document.getElementById("editMontacarguista").value = esLibre ? "" : safeText(data.montacarguista);
+      document.getElementById("editNumeroMontacargas").value = esLibre ? "" : safeText(data.numeroMontacargas);
+      document.getElementById("editComentarios").value = esLibre ? "" : safeText(data.comentarios);
       const fechaEdit = esLibre ? "" : extraerFechaMovimiento(data);
       document.getElementById("editFechaAperturaTexto").textContent = fechaEdit || "Se registrará al guardar";
       document.getElementById("modalEdit").classList.add("active");
@@ -2452,7 +2479,7 @@
       }
 
       ubicacionActual = {
-        nombre: (nombre || "").trim() || `${latNum.toFixed(4)}, ${lonNum.toFixed(4)}`,
+        nombre: safeText(nombre) || `${latNum.toFixed(4)}, ${lonNum.toFixed(4)}`,
         lat: latNum,
         lon: lonNum,
         timezone: timezone || ""
