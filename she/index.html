@@ -245,38 +245,61 @@
       </div>
     </header>
 
-    <!-- ======================== PESTAÑAS DE BODEGA ======================== -->
-    <nav class="flex flex-wrap items-center gap-2.5" aria-label="Selector de bodega">
-      <button type="button" id="tabRoja" class="btn-filter active inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#E2E4E6] text-[#63666A] hover:border-[#63666A] px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-bold transition cursor-pointer shadow-sm" onclick="seleccionarBodega('ROJA')">
-        <span id="tabRojaDot" class="w-2.5 h-2.5 rounded-full bg-[#D0DF00] inline-block shrink-0"></span>
-        Bodega Roja (41 Andenes Operativos)
-      </button>
-      <button type="button" id="tabNaranja" class="btn-filter inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#E2E4E6] text-[#63666A] hover:border-[#63666A] px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-bold transition cursor-pointer shadow-sm" onclick="seleccionarBodega('NARANJA')">
-        <span id="tabNaranjaDot" class="w-2.5 h-2.5 rounded-full bg-[#63666A] inline-block shrink-0"></span>
-        Bodega Naranja (30 Rampas)
-      </button>
+    <!-- ======================== PESTAÑAS DE BODEGA + FECHA, HORA Y CLIMA ======================== -->
+    <nav class="flex flex-wrap items-center justify-between gap-2.5" aria-label="Selector de bodega">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="tabRoja" class="btn-filter active inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#E2E4E6] text-[#63666A] hover:border-[#63666A] px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-bold transition cursor-pointer shadow-sm" onclick="seleccionarBodega('ROJA')">
+          <span id="tabRojaDot" class="w-2.5 h-2.5 rounded-full bg-[#D0DF00] inline-block shrink-0"></span>
+          Bodega Roja (41 Andenes Operativos)
+        </button>
+        <button type="button" id="tabNaranja" class="btn-filter inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#E2E4E6] text-[#63666A] hover:border-[#63666A] px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-bold transition cursor-pointer shadow-sm" onclick="seleccionarBodega('NARANJA')">
+          <span id="tabNaranjaDot" class="w-2.5 h-2.5 rounded-full bg-[#63666A] inline-block shrink-0"></span>
+          Bodega Naranja (30 Rampas)
+        </button>
+      </div>
+
+      <!-- Fecha, Hora y Clima en vivo -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="bg-[#FFFFFF] border border-[#E2E4E6] rounded-lg px-3 py-1.5 shadow-sm flex items-center gap-2.5 text-[#63666A]">
+          <span class="text-sm leading-none" aria-hidden="true">📅</span>
+          <span id="liveFecha" class="text-[11px] font-bold text-[#63666A] capitalize">-- --- ----</span>
+          <div class="h-4 w-px bg-[#E2E4E6]"></div>
+          <span id="liveHora" class="text-xs sm:text-[13px] font-black text-[#3A3C3F] tabular-nums">--:--:--</span>
+          <div class="h-4 w-px bg-[#E2E4E6]"></div>
+          <span id="liveFaseSolar" class="text-[10.5px] font-bold bg-[#ECEEEF] text-[#3A3C3F] px-2 py-0.5 rounded inline-flex items-center gap-1">☀️ Mediodía</span>
+        </div>
+
+        <button type="button" id="btnWidgetClima" onclick="abrirModalUbicacion()" title="Ver clima detallado o cambiar ubicación" class="bg-[#FFFFFF] hover:border-[#63666A] border border-[#E2E4E6] rounded-lg px-3 py-1.5 shadow-sm flex items-center gap-2 cursor-pointer transition">
+          <span id="climaIcono" class="text-base leading-none">⛅</span>
+          <span id="climaTemp" class="text-xs sm:text-[13px] font-black text-[#3A3C3F]">--°C</span>
+          <span id="climaDesc" class="text-[10.5px] font-semibold text-[#63666A] hidden sm:inline">Cargando clima...</span>
+          <div class="h-4 w-px bg-[#E2E4E6]"></div>
+          <span class="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#3A3C3F] bg-[#EFF5B8] px-2 py-0.5 rounded">📍 <span id="climaCiudad">Querétaro, Qro.</span></span>
+        </button>
+      </div>
     </nav>
 
     <!-- ======================== CONTENEDOR VISUAL DE PATIO ======================== -->
     <section class="w-full rounded-2xl overflow-hidden shadow-sm border border-[#E2E4E6] bg-[#FFFFFF]">
       <!-- Barra superior de ayuda y leyenda -->
-      <div class="bg-[#ECEEEF] border-b border-[#E2E4E6] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] text-[#63666A]">
-        <span id="hintTexto" class="font-bold tracking-wide text-[#3A3C3F]">
+      <div class="bg-[#ECEEEF] border-b border-[#E2E4E6] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <span id="hintTexto" class="text-xs sm:text-[13px] font-bold tracking-wide text-[#3A3C3F]">
           Modo Lectura: Toca cualquier andén para ver su detalle completo
         </span>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold text-[#63666A]">
-          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#059669] border border-[#a3e635]"></i>Carga</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#1d4ed8] border border-[#38bdf8]"></i>Descarga</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#d84315] border border-[#fb923c]"></i>Ocupada (Otro)</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#d97706] border border-[#fde047]"></i>Para Retirar</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500"></i>Libre</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-3 h-2.5 rounded-sm fs-stripes border border-red-400/70"></i>Fuera de Servicio</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-3 h-2.5 rounded-sm na-stripes border border-slate-500"></i>Deshabilitada</span>
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-extrabold text-[#2C2E30]">
+          <span class="inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D1D5DB] rounded-lg px-2.5 py-1 shadow-sm"><i class="w-4 h-4 rounded-sm bg-[#059669] border-2 border-[#a3e635] shrink-0"></i>Carga</span>
+          <span class="inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D1D5DB] rounded-lg px-2.5 py-1 shadow-sm"><i class="w-4 h-4 rounded-sm bg-[#1d4ed8] border-2 border-[#38bdf8] shrink-0"></i>Descarga</span>
+          <span class="inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D1D5DB] rounded-lg px-2.5 py-1 shadow-sm"><i class="w-4 h-4 rounded-sm bg-[#d84315] border-2 border-[#fb923c] shrink-0"></i>Ocupada (Otro)</span>
+          <span class="inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D1D5DB] rounded-lg px-2.5 py-1 shadow-sm"><i class="w-4 h-4 rounded-sm bg-[#d97706] border-2 border-[#fde047] shrink-0"></i>Para Retirar</span>
+          <span class="inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D1D5DB] rounded-lg px-2.5 py-1 shadow-sm"><i class="w-4 h-4 rounded-full bg-emerald-500 border-2 border-emerald-700 shrink-0"></i>Libre</span>
+          <span class="inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D1D5DB] rounded-lg px-2.5 py-1 shadow-sm"><i class="w-5 h-4 rounded-sm fs-stripes border-2 border-red-400/80 shrink-0"></i>Fuera de Servicio</span>
+          <span class="inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D1D5DB] rounded-lg px-2.5 py-1 shadow-sm"><i class="w-5 h-4 rounded-sm na-stripes border-2 border-slate-500 shrink-0"></i>Deshabilitada</span>
         </div>
       </div>
 
-      <!-- Patio de maniobras (Asfalto) -->
-      <div class="yard-asphalt overflow-x-auto p-3 sm:p-4">
+      <!-- Patio de maniobras (Asfalto) + capa visual de clima -->
+      <div id="patioStage" class="relative overflow-hidden">
+        <div class="yard-asphalt overflow-x-auto p-3 sm:p-4">
         <div id="warehousesGrid" class="w-full mx-auto grid grid-cols-1 gap-4 items-start">
 
           <!-- ======================================================= -->
@@ -405,6 +428,11 @@
           </div>
 
         </div>
+        </div>
+        <div id="solarTint" class="pointer-events-none absolute inset-0 z-10 transition-all duration-1000"></div>
+        <div id="weatherTint" class="pointer-events-none absolute inset-0 z-10 transition-colors duration-700"></div>
+        <canvas id="weatherCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
+        <div id="weatherFlash" class="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-150 bg-white/50"></div>
       </div>
 
       <!-- Barra inferior de estado -->
@@ -556,6 +584,149 @@
           GUARDAR CAMBIOS EN FIREBASE Y GOOGLE SHEETS
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL CLIMA Y UBICACIÓN ======================== -->
+  <div class="modal-overlay" id="modalUbicacion" onclick="handleBackdropClick(event, 'modalUbicacion')">
+    <div class="bg-[#FFFFFF] border border-[#E2E4E6] rounded-xl w-full max-w-[460px] shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="bg-[#63666A] border-b-[3px] border-[#D0DF00] px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-[#D0DF00]">Clima y Zona Horaria</div>
+          <div class="text-base font-extrabold text-[#FFFFFF]">Configurar Ubicación</div>
+        </div>
+        <button type="button" class="text-white/80 hover:text-[#D0DF00] text-2xl leading-none cursor-pointer" onclick="cerrarModalUbicacion()">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- Resumen de clima actual -->
+        <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-xl p-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="modalClimaIcono" class="text-4xl leading-none shrink-0">⛅</span>
+              <div class="min-w-0">
+                <div class="flex items-baseline gap-2">
+                  <span id="modalClimaTemp" class="text-2xl font-black text-[#2C2E30]">--°C</span>
+                  <span id="modalClimaDesc" class="text-xs font-bold text-[#63666A] truncate">Cargando...</span>
+                </div>
+                <div class="text-[11px] font-bold text-[#3A3C3F] truncate mt-0.5">📍 <span id="modalClimaCiudad">Querétaro, Qro.</span></div>
+              </div>
+            </div>
+            <button type="button" onclick="cargarClimaActual(true)" class="bg-[#FFFFFF] hover:bg-[#ECEEEF] border border-[#E2E4E6] text-[#63666A] text-[10.5px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 transition">
+              ↻ Actualizar
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-3">
+            <div class="bg-[#FFFFFF] border border-[#E2E4E6] rounded-lg p-2 text-center">
+              <div class="text-[8.5px] font-bold text-[#63666A] uppercase tracking-wider">Sensación</div>
+              <div id="modalClimaSensacion" class="text-xs font-black text-[#3A3C3F] mt-0.5">--°C</div>
+            </div>
+            <div class="bg-[#FFFFFF] border border-[#E2E4E6] rounded-lg p-2 text-center">
+              <div class="text-[8.5px] font-bold text-[#63666A] uppercase tracking-wider">Humedad</div>
+              <div id="modalClimaHumedad" class="text-xs font-black text-[#3A3C3F] mt-0.5">--%</div>
+            </div>
+            <div class="bg-[#FFFFFF] border border-[#E2E4E6] rounded-lg p-2 text-center">
+              <div class="text-[8.5px] font-bold text-[#63666A] uppercase tracking-wider">Viento</div>
+              <div id="modalClimaViento" class="text-xs font-black text-[#3A3C3F] mt-0.5">-- km/h</div>
+            </div>
+          </div>
+
+          <div class="mt-2.5 flex items-center justify-between gap-2 text-[10px]">
+            <span id="modalClimaEstado" class="text-[#63666A] font-semibold">Fuente: Open-Meteo en vivo</span>
+            <a id="linkGoogleClima" href="https://www.google.com/search?q=clima+Quer%C3%A9taro%2C+Qro." target="_blank" rel="noopener noreferrer" class="font-bold text-[#3A3C3F] bg-[#EFF5B8] hover:brightness-95 px-2 py-0.5 rounded transition">
+              Ver en Google Clima ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Efecto visual sobre las bodegas -->
+        <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[10px] font-bold text-[#63666A] uppercase tracking-wider">Efecto visual sobre las bodegas</span>
+            <span id="efectoClimaActivoLabel" class="text-[9.5px] font-bold bg-[#EFF5B8] text-[#3A3C3F] px-2 py-0.5 rounded">Automático</span>
+          </div>
+          <div id="efectosClimaBtns" class="flex flex-wrap gap-1.5">
+            <button type="button" data-efecto="auto" onclick="seleccionarModoEfectoClima('auto')" class="btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🔄 Automático</button>
+            <button type="button" data-efecto="drizzle" onclick="seleccionarModoEfectoClima('drizzle')" class="btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🌦️ Llovizna</button>
+            <button type="button" data-efecto="rain" onclick="seleccionarModoEfectoClima('rain')" class="btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🌧️ Lluvia</button>
+            <button type="button" data-efecto="storm" onclick="seleccionarModoEfectoClima('storm')" class="btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">⛈️ Tormenta</button>
+            <button type="button" data-efecto="fog" onclick="seleccionarModoEfectoClima('fog')" class="btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🌫️ Neblina</button>
+            <button type="button" data-efecto="cloudy" onclick="seleccionarModoEfectoClima('cloudy')" class="btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">☁️ Nublado</button>
+            <button type="button" data-efecto="sunny" onclick="seleccionarModoEfectoClima('sunny')" class="btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">☀️ Soleado</button>
+            <button type="button" data-efecto="none" onclick="seleccionarModoEfectoClima('none')" class="btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🚫 Ninguno</button>
+          </div>
+        </div>
+
+        <!-- Paso del Sol (Ciclo Día / Noche) -->
+        <div class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[10px] font-bold text-[#63666A] uppercase tracking-wider">Paso del Sol (Ciclo Día / Noche)</span>
+            <span id="cicloSolarActivoLabel" class="text-[9.5px] font-bold bg-[#EFF5B8] text-[#3A3C3F] px-2 py-0.5 rounded">Auto</span>
+          </div>
+          <div id="cicloSolarBtns" class="flex flex-wrap gap-1.5">
+            <button type="button" data-solar="auto" onclick="seleccionarModoSolar('auto')" class="btn-solar text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🔄 Automático (Hora real)</button>
+            <button type="button" data-solar="amanecer" onclick="seleccionarModoSolar('amanecer')" class="btn-solar text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🌅 Amanecer</button>
+            <button type="button" data-solar="mediodia" onclick="seleccionarModoSolar('mediodia')" class="btn-solar text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">☀️ Mediodía</button>
+            <button type="button" data-solar="tarde" onclick="seleccionarModoSolar('tarde')" class="btn-solar text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🌇 Tarde</button>
+            <button type="button" data-solar="noche" onclick="seleccionarModoSolar('noche')" class="btn-solar text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🌙 Noche</button>
+            <button type="button" data-solar="none" onclick="seleccionarModoSolar('none')" class="btn-solar text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">🚫 Desactivado</button>
+          </div>
+        </div>
+
+        <!-- Buscar ciudad o municipio -->
+        <div>
+          <label class="block text-[10px] font-bold text-[#63666A] uppercase tracking-wider mb-1.5">Buscar ciudad o municipio</label>
+          <form onsubmit="buscarCiudadClima(event)" class="flex gap-2">
+            <input type="text" id="inputBuscarCiudad" class="form-control" placeholder="Ej: El Marqués, Tepotzotlán, Monterrey..." />
+            <button type="submit" class="bg-[#63666A] hover:brightness-95 text-[#FFFFFF] text-xs font-bold px-3.5 rounded-lg shrink-0 cursor-pointer transition">
+              Buscar
+            </button>
+          </form>
+          <div id="resultadosCiudad" class="mt-2 space-y-1.5 empty:hidden"></div>
+        </div>
+
+        <!-- Accesos rápidos -->
+        <div>
+          <div class="text-[10px] font-bold text-[#63666A] uppercase tracking-wider mb-1.5">Ubicaciones rápidas</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="seleccionarUbicacionPreset('Querétaro, Qro.', 20.5888, -100.3899, 'America/Mexico_City')" class="text-[10.5px] font-bold bg-[#ECEEEF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">Querétaro</button>
+            <button type="button" onclick="seleccionarUbicacionPreset('El Marqués, Qro.', 20.5892, -100.2442, 'America/Mexico_City')" class="text-[10.5px] font-bold bg-[#ECEEEF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">El Marqués</button>
+            <button type="button" onclick="seleccionarUbicacionPreset('Tepotzotlán, Edo. Méx.', 19.7126, -99.2229, 'America/Mexico_City')" class="text-[10.5px] font-bold bg-[#ECEEEF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">Tepotzotlán</button>
+            <button type="button" onclick="seleccionarUbicacionPreset('Cuautitlán, Edo. Méx.', 19.6695, -99.1826, 'America/Mexico_City')" class="text-[10.5px] font-bold bg-[#ECEEEF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">Cuautitlán</button>
+            <button type="button" onclick="seleccionarUbicacionPreset('CDMX', 19.4326, -99.1332, 'America/Mexico_City')" class="text-[10.5px] font-bold bg-[#ECEEEF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">CDMX</button>
+            <button type="button" onclick="seleccionarUbicacionPreset('Monterrey, N.L.', 25.6866, -100.3161, 'America/Monterrey')" class="text-[10.5px] font-bold bg-[#ECEEEF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">Monterrey</button>
+            <button type="button" onclick="seleccionarUbicacionPreset('Guadalajara, Jal.', 20.6597, -103.3496, 'America/Mexico_City')" class="text-[10.5px] font-bold bg-[#ECEEEF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition">Guadalajara</button>
+          </div>
+        </div>
+
+        <!-- GPS -->
+        <button type="button" onclick="usarUbicacionGPS()" class="w-full bg-[#ECEEEF] hover:bg-[#E2E4E6] border border-[#63666A]/25 text-[#3A3C3F] text-xs font-extrabold py-2.5 rounded-lg cursor-pointer transition">
+          📍 Usar mi ubicación actual (GPS)
+        </button>
+
+        <!-- Coordenadas manuales -->
+        <form onsubmit="guardarUbicacionManual(event)" class="bg-[#F4F5F6] border border-[#E2E4E6] rounded-xl p-3 space-y-2.5">
+          <div class="text-[10px] font-bold text-[#63666A] uppercase tracking-wider">Coordenadas manuales (opcional)</div>
+          <div>
+            <label class="block text-[9.5px] font-bold text-[#63666A] uppercase mb-1">Nombre del sitio</label>
+            <input type="text" id="inputManualNombre" class="form-control" placeholder="Ej: CEDIS MX21" required />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[9.5px] font-bold text-[#63666A] uppercase mb-1">Latitud</label>
+              <input type="number" step="any" id="inputManualLat" class="form-control" placeholder="20.5888" required />
+            </div>
+            <div>
+              <label class="block text-[9.5px] font-bold text-[#63666A] uppercase mb-1">Longitud</label>
+              <input type="number" step="any" id="inputManualLon" class="form-control" placeholder="-100.3899" required />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-[#D0DF00] hover:brightness-95 text-[#3A3C3F] border border-[#63666A]/20 font-black text-xs py-2.5 rounded-lg transition cursor-pointer">
+            Guardar Ubicación
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -1037,7 +1208,7 @@
           if (!isExiting) {
             bgClass = "bg-amber-950/75 border-amber-400";
             extraClass = "dock-retirar-pulse";
-          }
+          }e
         } else if (visualType === "ocupada") {
           badgeColor = "bg-orange-600";
         }
@@ -1134,6 +1305,7 @@
       }
 
       actualizarKPIs();
+      aplicarEfectoVisualClima();
     };
 
     // ======================== MODO EDITOR Y CONTRASEÑA ========================
@@ -1285,6 +1457,7 @@
         window.cerrarModalDetalle();
         window.cerrarModalPassword();
         window.cerrarModal();
+        window.cerrarModalUbicacion();
       }
     });
 
@@ -1401,9 +1574,1009 @@
       }
     };
 
+    // ======================== FECHA, HORA Y CLIMA EN VIVO ========================
+    const STORAGE_UBICACION_KEY = "traxion_mx21_ubicacion";
+    const STORAGE_EFECTO_KEY = "traxion_mx21_efecto_clima";
+    const STORAGE_SOLAR_KEY = "traxion_mx21_ciclo_solar";
+    const UBICACION_DEFAULT = {
+      nombre: "Querétaro, Qro.",
+      lat: 20.5888,
+      lon: -100.3899,
+      timezone: "America/Mexico_City"
+    };
+
+    const ETIQUETAS_EFECTO = {
+      auto: "Automático",
+      drizzle: "Llovizna",
+      rain: "Lluvia",
+      storm: "Tormenta",
+      fog: "Neblina",
+      cloudy: "Nublado",
+      sunny: "Soleado",
+      night: "Noche despejada",
+      snow: "Nieve",
+      none: "Desactivado"
+    };
+
+    const ETIQUETAS_SOLAR = {
+      auto: "Auto",
+      amanecer: "Amanecer",
+      mediodia: "Mediodía",
+      tarde: "Tarde",
+      noche: "Noche",
+      none: "Desactivado"
+    };
+
+    let ubicacionActual = cargarUbicacionGuardada();
+    let modoEfectoClima = cargarModoEfectoGuardado();
+    let modoSolar = cargarModoSolarGuardado();
+    let efectoClimaReal = "none";
+    let efectoActivoRender = "";
+    let faseSolarActiva = "";
+    let ultimoMinutoSolar = -1;
+    let estrellasNoche = [];
+    let ultimosResultadosCiudad = [];
+    let timerReloj = null;
+    let timerClima = null;
+    let rafClima = null;
+    let timerRelampago = null;
+    let particulasClima = [];
+    let ondasLluvia = [];
+    let canvasW = 0;
+    let canvasH = 0;
+    let resizeObserverPatio = null;
+
+    function cargarModoSolarGuardado() {
+      try {
+        const saved = localStorage.getItem(STORAGE_SOLAR_KEY);
+        if (saved && Object.prototype.hasOwnProperty.call(ETIQUETAS_SOLAR, saved)) {
+          return saved;
+        }
+      } catch (err) {
+        console.warn("No se pudo leer ciclo solar:", err);
+      }
+      return "auto";
+    }
+
+    function cargarModoEfectoGuardado() {
+      try {
+        const saved = localStorage.getItem(STORAGE_EFECTO_KEY);
+        if (saved && Object.prototype.hasOwnProperty.call(ETIQUETAS_EFECTO, saved)) {
+          return saved;
+        }
+      } catch (err) {
+        console.warn("No se pudo leer efecto de clima:", err);
+      }
+      return "auto";
+    }
+
+    function cargarUbicacionGuardada() {
+      try {
+        const raw = localStorage.getItem(STORAGE_UBICACION_KEY);
+        if (!raw) return { ...UBICACION_DEFAULT };
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          typeof parsed.nombre === "string" &&
+          typeof parsed.lat === "number" &&
+          typeof parsed.lon === "number" &&
+          !isNaN(parsed.lat) &&
+          !isNaN(parsed.lon)
+        ) {
+          return {
+            nombre: parsed.nombre.trim() || UBICACION_DEFAULT.nombre,
+            lat: parsed.lat,
+            lon: parsed.lon,
+            timezone: parsed.timezone || ""
+          };
+        }
+      } catch (err) {
+        console.warn("No se pudo leer ubicación guardada:", err);
+      }
+      return { ...UBICACION_DEFAULT };
+    }
+
+    function guardarUbicacionStorage(ub) {
+      try {
+        localStorage.setItem(STORAGE_UBICACION_KEY, JSON.stringify(ub));
+      } catch (err) {
+        console.warn("No se pudo guardar ubicación:", err);
+      }
+    }
+
+    function mapearCodigoClimaWMO(code, isDay) {
+      const dia = isDay !== 0;
+      if (code === 0) return { icono: dia ? "☀️" : "🌙", desc: "Despejado", efecto: dia ? "sunny" : "night" };
+      if (code === 1) return { icono: dia ? "🌤️" : "🌙", desc: "Mayormente despejado", efecto: dia ? "sunny" : "night" };
+      if (code === 2) return { icono: "⛅", desc: "Parcialmente nublado", efecto: "cloudy" };
+      if (code === 3) return { icono: "☁️", desc: "Nublado", efecto: "cloudy" };
+      if (code === 45 || code === 48) return { icono: "🌫️", desc: "Neblina", efecto: "fog" };
+      if (code >= 51 && code <= 57) return { icono: "🌦️", desc: "Llovizna", efecto: "drizzle" };
+      if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { icono: "🌧️", desc: "Lluvia", efecto: "rain" };
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icono: "🌨️", desc: "Nieve", efecto: "snow" };
+      if (code >= 95 && code <= 99) return { icono: "⛈️", desc: "Tormenta eléctrica", efecto: "storm" };
+      return { icono: "⛅", desc: "Variable", efecto: "none" };
+    }
+
+    // ======================== MOTOR VISUAL DE CLIMA (CANVAS) ========================
+    function obtenerEfectoActual() {
+      return modoEfectoClima === "auto" ? efectoClimaReal : modoEfectoClima;
+    }
+
+    function actualizarBotonesEfectoClima() {
+      const botones = document.querySelectorAll("#efectosClimaBtns .btn-efecto");
+      botones.forEach((btn) => {
+        const esActivo = btn.getAttribute("data-efecto") === modoEfectoClima;
+        if (esActivo) {
+          btn.className = "btn-efecto text-[10.5px] font-bold bg-[#63666A] text-[#FFFFFF] border-2 border-[#D0DF00] px-2.5 py-1 rounded-md cursor-pointer transition shadow-sm";
+        } else {
+          btn.className = "btn-efecto text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition";
+        }
+      });
+
+      const lbl = document.getElementById("efectoClimaActivoLabel");
+      if (lbl) {
+        const activo = obtenerEfectoActual();
+        if (modoEfectoClima === "auto") {
+          lbl.textContent = `Auto: ${ETIQUETAS_EFECTO[activo] || "Sin efecto"}`;
+        } else {
+          lbl.textContent = `Manual: ${ETIQUETAS_EFECTO[modoEfectoClima] || modoEfectoClima}`;
+        }
+      }
+    }
+
+    function redimensionarCanvasClima() {
+      const stage = document.getElementById("patioStage");
+      const canvas = document.getElementById("weatherCanvas");
+      if (!stage || !canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      if (w !== canvasW || h !== canvasH || canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvasW = w;
+        canvasH = h;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    function sembrarParticulasClima(efecto) {
+      const w = canvasW || 1200;
+      const h = canvasH || 460;
+      particulasClima = [];
+      ondasLluvia = [];
+
+      if (efecto === "drizzle") {
+        for (let i = 0; i < 120; i++) {
+          particulasClima.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            len: 10 + Math.random() * 10,
+            vx: -1.1 - Math.random() * 0.7,
+            vy: 4.8 + Math.random() * 2.8,
+            w: 1.1 + Math.random() * 0.5,
+            light: i % 2 === 0
+          });
+        }
+      } else if (efecto === "rain") {
+        for (let i = 0; i < 210; i++) {
+          particulasClima.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            len: 16 + Math.random() * 14,
+            vx: -2.2 - Math.random() * 1.1,
+            vy: 8.5 + Math.random() * 4.5,
+            w: 1.2 + Math.random() * 0.6,
+            light: i % 2 === 0
+          });
+        }
+      } else if (efecto === "storm") {
+        for (let i = 0; i < 290; i++) {
+          particulasClima.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            len: 22 + Math.random() * 18,
+            vx: -4.2 - Math.random() * 2.0,
+            vy: 12 + Math.random() * 6,
+            w: 1.3 + Math.random() * 0.7,
+            light: i % 2 === 0
+          });
+        }
+      } else if (efecto === "snow") {
+        for (let i = 0; i < 95; i++) {
+          particulasClima.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.6 + Math.random() * 2.6,
+            vy: 0.7 + Math.random() * 1.2,
+            phase: Math.random() * Math.PI * 2,
+            amp: 0.4 + Math.random() * 0.8
+          });
+        }
+      } else if (efecto === "fog") {
+        for (let i = 0; i < 9; i++) {
+          particulasClima.push({
+            x: Math.random() * w,
+            y: (i / 9) * h + Math.random() * 35,
+            rx: 180 + Math.random() * 180,
+            ry: 48 + Math.random() * 42,
+            vx: 0.25 + Math.random() * 0.35,
+            alpha: 0.14 + Math.random() * 0.12
+          });
+        }
+      } else if (efecto === "cloudy") {
+        for (let i = 0; i < 6; i++) {
+          particulasClima.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            rx: 160 + Math.random() * 160,
+            ry: 55 + Math.random() * 45,
+            vx: 0.2 + Math.random() * 0.22,
+            alpha: 0.08 + Math.random() * 0.07
+          });
+        }
+      } else if (efecto === "night") {
+        for (let i = 0; i < 38; i++) {
+          particulasClima.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.9 + Math.random() * 1.5,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.02 + Math.random() * 0.03
+          });
+        }
+      }
+    }
+
+    function detenerMotorClima() {
+      if (rafClima) {
+        cancelAnimationFrame(rafClima);
+        rafClima = null;
+      }
+      if (timerRelampago) {
+        clearTimeout(timerRelampago);
+        timerRelampago = null;
+      }
+      const flash = document.getElementById("weatherFlash");
+      if (flash) flash.style.opacity = "0";
+      const canvas = document.getElementById("weatherCanvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvasW || canvas.width, canvasH || canvas.height);
+      }
+    }
+
+    function programarRelampago() {
+      if (timerRelampago) clearTimeout(timerRelampago);
+      const delay = 3800 + Math.random() * 6200;
+      timerRelampago = setTimeout(() => {
+        if (obtenerEfectoActual() !== "storm") return;
+        const flash = document.getElementById("weatherFlash");
+        if (flash) {
+          flash.style.opacity = "0.75";
+          setTimeout(() => { flash.style.opacity = "0"; }, 95);
+          if (Math.random() > 0.45) {
+            setTimeout(() => {
+              if (obtenerEfectoActual() !== "storm") return;
+              flash.style.opacity = "0.5";
+              setTimeout(() => { flash.style.opacity = "0"; }, 80);
+            }, 190);
+          }
+        }
+        programarRelampago();
+      }, delay);
+    }
+
+    // ======================== PASO DEL SOL (CICLO DÍA / NOCHE) ========================
+    function obtenerHoraDecimalActual() {
+      const now = new Date();
+      const tz = ubicacionActual.timezone || undefined;
+      try {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          hour: "numeric",
+          minute: "numeric",
+          hour12: false,
+          timeZone: tz
+        }).formatToParts(now);
+        const hPart = parts.find((p) => p.type === "hour");
+        const mPart = parts.find((p) => p.type === "minute");
+        const h = parseInt(hPart ? hPart.value : "12", 10) % 24;
+        const m = parseInt(mPart ? mPart.value : "0", 10);
+        return h + (m / 60);
+      } catch (err) {
+        return now.getHours() + (now.getMinutes() / 60);
+      }
+    }
+
+    function calcularEstadoSolar() {
+      if (modoSolar === "none") {
+        return { fase: "none", etiqueta: "Sin ciclo", icono: "", hora: 12, t: 0.5, esNoche: false };
+      }
+
+      let h;
+      if (modoSolar === "amanecer") h = 6.5;
+      else if (modoSolar === "mediodia") h = 12.5;
+      else if (modoSolar === "tarde") h = 17.5;
+      else if (modoSolar === "noche") h = 22.0;
+      else h = obtenerHoraDecimalActual();
+
+      let fase = "mediodia";
+      let etiqueta = "Mediodía";
+      let icono = "☀️";
+      let esNoche = false;
+      let t = 0.5;
+
+      if (h >= 5.5 && h < 8.5) {
+        fase = "amanecer";
+        etiqueta = "Amanecer";
+        icono = "🌅";
+        t = (h - 5.5) / 14;
+      } else if (h >= 8.5 && h < 15.5) {
+        fase = "mediodia";
+        etiqueta = "Mediodía";
+        icono = "☀️";
+        t = (h - 5.5) / 14;
+      } else if (h >= 15.5 && h < 19.5) {
+        fase = "tarde";
+        etiqueta = "Tarde";
+        icono = "🌇";
+        t = (h - 5.5) / 14;
+      } else {
+        fase = "noche";
+        etiqueta = "Noche";
+        icono = "🌙";
+        esNoche = true;
+        t = ((h >= 19.5 ? h - 19.5 : h + 4.5) / 10);
+      }
+
+      t = Math.max(0, Math.min(1, t));
+      return { fase, etiqueta, icono, hora: h, t, esNoche };
+    }
+
+    function actualizarBotonesSolar(solar) {
+      const botones = document.querySelectorAll("#cicloSolarBtns .btn-solar");
+      botones.forEach((btn) => {
+        const esActivo = btn.getAttribute("data-solar") === modoSolar;
+        if (esActivo) {
+          btn.className = "btn-solar text-[10.5px] font-bold bg-[#63666A] text-[#FFFFFF] border-2 border-[#D0DF00] px-2.5 py-1 rounded-md cursor-pointer transition shadow-sm";
+        } else {
+          btn.className = "btn-solar text-[10.5px] font-bold bg-[#FFFFFF] hover:bg-[#EFF5B8] text-[#3A3C3F] border border-[#E2E4E6] px-2.5 py-1 rounded-md cursor-pointer transition";
+        }
+      });
+
+      const lbl = document.getElementById("cicloSolarActivoLabel");
+      if (lbl) {
+        if (modoSolar === "auto") {
+          lbl.textContent = `Auto: ${solar.etiqueta}`;
+        } else {
+          lbl.textContent = `Manual: ${ETIQUETAS_SOLAR[modoSolar] || modoSolar}`;
+        }
+      }
+    }
+
+    function actualizarTintSolar(solar) {
+      const elTint = document.getElementById("solarTint");
+      const elPill = document.getElementById("liveFaseSolar");
+
+      if (elTint) {
+        let bg = "transparent";
+        if (solar.fase === "amanecer") {
+          bg = "linear-gradient(115deg, rgba(251, 146, 60, 0.24) 0%, rgba(253, 186, 116, 0.14) 45%, rgba(254, 215, 170, 0.04) 100%)";
+        } else if (solar.fase === "mediodia") {
+          bg = "radial-gradient(circle at 50% 8%, rgba(254, 240, 138, 0.20) 0%, rgba(255, 255, 255, 0.04) 55%, transparent 100%)";
+        } else if (solar.fase === "tarde") {
+          bg = "linear-gradient(245deg, rgba(234, 88, 12, 0.26) 0%, rgba(251, 146, 60, 0.15) 45%, rgba(124, 45, 18, 0.08) 100%)";
+        } else if (solar.fase === "noche") {
+          bg = "linear-gradient(180deg, rgba(15, 23, 42, 0.36) 0%, rgba(30, 41, 59, 0.28) 100%)";
+        }
+        elTint.style.background = bg;
+      }
+
+      if (elPill) {
+        if (solar.fase === "none") {
+          elPill.classList.add("hidden");
+        } else {
+          elPill.classList.remove("hidden");
+          elPill.textContent = `${solar.icono} ${solar.etiqueta}`;
+          if (solar.fase === "noche") {
+            elPill.className = "text-[10.5px] font-bold bg-[#63666A] text-[#D0DF00] px-2 py-0.5 rounded inline-flex items-center gap-1";
+          } else if (solar.fase === "amanecer" || solar.fase === "tarde") {
+            elPill.className = "text-[10.5px] font-bold bg-[#EFF5B8] text-[#3A3C3F] border border-[#63666A]/20 px-2 py-0.5 rounded inline-flex items-center gap-1";
+          } else {
+            elPill.className = "text-[10.5px] font-bold bg-[#ECEEEF] text-[#3A3C3F] px-2 py-0.5 rounded inline-flex items-center gap-1";
+          }
+        }
+      }
+
+      actualizarBotonesSolar(solar);
+      faseSolarActiva = solar.fase;
+    }
+
+    function asegurarEstrellasNoche(w, h) {
+      if (estrellasNoche.length > 0 && Math.abs((estrellasNoche._w || 0) - w) < 40) return;
+      estrellasNoche = [];
+      estrellasNoche._w = w;
+      for (let i = 0; i < 42; i++) {
+        estrellasNoche.push({
+          x: Math.random() * w,
+          y: Math.random() * h * 0.85,
+          r: 0.8 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.025
+        });
+      }
+    }
+
+    function dibujarCicloSolarEnCanvas(ctx, w, h, solar, efectoClima) {
+      if (!solar || solar.fase === "none") return;
+
+      let atenuacion = 1.0;
+      if (efectoClima === "cloudy") atenuacion = 0.55;
+      else if (efectoClima === "fog") atenuacion = 0.45;
+      else if (efectoClima === "drizzle") atenuacion = 0.42;
+      else if (efectoClima === "rain") atenuacion = 0.32;
+      else if (efectoClima === "storm") atenuacion = 0.22;
+
+      if (!solar.esNoche) {
+        // Trayectoria parabólica del sol de izquierda (este) a derecha (oeste)
+        const sunX = w * (0.06 + solar.t * 0.88);
+        const sunY = h * (0.26 - Math.sin(solar.t * Math.PI) * 0.20);
+
+        let haloInner = "rgba(254, 240, 138, 0.55)";
+        let haloMid = "rgba(253, 224, 71, 0.20)";
+        let discColor = "rgba(255, 251, 200, 0.90)";
+        let rayColor = "rgba(254, 240, 138, 0.14)";
+
+        if (solar.fase === "amanecer") {
+          haloInner = "rgba(253, 186, 116, 0.62)";
+          haloMid = "rgba(251, 146, 60, 0.22)";
+          discColor = "rgba(255, 237, 213, 0.92)";
+          rayColor = "rgba(251, 146, 60, 0.18)";
+        } else if (solar.fase === "tarde") {
+          haloInner = "rgba(251, 146, 60, 0.65)";
+          haloMid = "rgba(234, 88, 12, 0.24)";
+          discColor = "rgba(254, 215, 170, 0.92)";
+          rayColor = "rgba(249, 115, 22, 0.20)";
+        }
+
+        ctx.save();
+        ctx.globalAlpha = atenuacion;
+
+        // Conos suaves de rayos solares cruzando las bodegas
+        const raySpread = w * 0.26;
+        const beamGrad = ctx.createLinearGradient(sunX, sunY, sunX, h);
+        beamGrad.addColorStop(0, rayColor);
+        beamGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = beamGrad;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(sunX, sunY);
+          ctx.lineTo(sunX + i * raySpread - 95, h);
+          ctx.lineTo(sunX + i * raySpread + 95, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Halo atmosférico y disco solar
+        const haloR = Math.min(w, h) * 0.30;
+        const halo = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, haloR);
+        halo.addColorStop(0, haloInner);
+        halo.addColorStop(0.32, haloMid);
+        halo.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 13, 0, Math.PI * 2);
+        ctx.fillStyle = discColor;
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // Estrellas tenues parpadeando
+        asegurarEstrellasNoche(w, h);
+        ctx.save();
+        ctx.globalAlpha = atenuacion;
+        for (let i = 0; i < estrellasNoche.length; i++) {
+          const s = estrellasNoche[i];
+          s.phase += s.speed;
+          const alpha = 0.22 + (Math.sin(s.phase) * 0.5 + 0.5) * 0.52;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        // Luna creciente en arco superior
+        const moonX = w * (0.12 + solar.t * 0.76);
+        const moonY = h * (0.20 - Math.sin(solar.t * Math.PI) * 0.12);
+        const moonHalo = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 80);
+        moonHalo.addColorStop(0, "rgba(226, 232, 240, 0.42)");
+        moonHalo.addColorStop(0.4, "rgba(148, 163, 184, 0.14)");
+        moonHalo.addColorStop(1, "rgba(148, 163, 184, 0)");
+        ctx.fillStyle = moonHalo;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 80, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 11, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(241, 245, 249, 0.90)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(moonX + 4.5, moonY - 2, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(30, 41, 59, 0.82)";
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+
+        // Luminarias cálidas industriales a lo largo del patio/techo de la nave
+        const pools = 6;
+        for (let i = 0; i < pools; i++) {
+          const lx = w * ((i + 0.5) / pools);
+          const ly = h * 0.50;
+          const lr = Math.min(w / pools, 180) * 0.75;
+          const lamp = ctx.createRadialGradient(lx, ly, 4, lx, ly, lr);
+          lamp.addColorStop(0, "rgba(254, 240, 138, 0.22)");
+          lamp.addColorStop(0.45, "rgba(253, 224, 71, 0.08)");
+          lamp.addColorStop(1, "rgba(253, 224, 71, 0)");
+          ctx.fillStyle = lamp;
+          ctx.beginPath();
+          ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    window.seleccionarModoSolar = function(modo) {
+      if (!Object.prototype.hasOwnProperty.call(ETIQUETAS_SOLAR, modo)) return;
+      modoSolar = modo;
+      try {
+        localStorage.setItem(STORAGE_SOLAR_KEY, modo);
+      } catch (err) {
+        console.warn("No se pudo guardar ciclo solar:", err);
+      }
+      ultimoMinutoSolar = -1;
+      aplicarEfectoVisualClima();
+    };
+
+    function loopClima() {
+      const canvas = document.getElementById("weatherCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const efecto = obtenerEfectoActual();
+      const solar = calcularEstadoSolar();
+      if ((efecto === "none" || !efecto) && solar.fase === "none") {
+        detenerMotorClima();
+        return;
+      }
+
+      redimensionarCanvasClima();
+      const w = canvasW;
+      const h = canvasH;
+      ctx.clearRect(0, 0, w, h);
+
+      // Primero dibujar ciclo solar / luna / luminarias
+      dibujarCicloSolarEnCanvas(ctx, w, h, solar, efecto);
+
+      if (efecto === "drizzle" || efecto === "rain" || efecto === "storm") {
+        // Sembrar nuevas gotas / ondas de impacto
+        const probOnda = efecto === "drizzle" ? 0.14 : (efecto === "rain" ? 0.34 : 0.55);
+        if (Math.random() < probOnda && ondasLluvia.length < 40) {
+          ondasLluvia.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.5,
+            maxR: efecto === "drizzle" ? 9 + Math.random() * 6 : 13 + Math.random() * 8,
+            alpha: efecto === "drizzle" ? 0.55 : 0.7
+          });
+        }
+
+        // Dibujar ondas de impacto en techos/patio
+        for (let i = ondasLluvia.length - 1; i >= 0; i--) {
+          const o = ondasLluvia[i];
+          ctx.beginPath();
+          ctx.ellipse(o.x, o.y, o.r, o.r * 0.45, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(186, 230, 253, ${o.alpha.toFixed(2)})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          o.r += 0.45;
+          o.alpha -= 0.024;
+          if (o.r >= o.maxR || o.alpha <= 0) {
+            ondasLluvia.splice(i, 1);
+          }
+        }
+
+        // Dibujar rayas de lluvia/llovizna con doble tono para alto contraste en techos claros y bahías oscuras
+        ctx.lineCap = "round";
+        for (let i = 0; i < particulasClima.length; i++) {
+          const p = particulasClima[i];
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + p.vx * 1.4, p.y + p.len);
+          ctx.lineWidth = p.w;
+          if (efecto === "drizzle") {
+            ctx.strokeStyle = p.light ? "rgba(224, 242, 254, 0.80)" : "rgba(37, 99, 175, 0.58)";
+          } else if (efecto === "rain") {
+            ctx.strokeStyle = p.light ? "rgba(224, 242, 254, 0.82)" : "rgba(30, 78, 140, 0.62)";
+          } else {
+            ctx.strokeStyle = p.light ? "rgba(241, 245, 249, 0.88)" : "rgba(15, 23, 42, 0.52)";
+          }
+          ctx.stroke();
+
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y > h + 20) {
+            p.y = -20 - Math.random() * 40;
+            p.x = Math.random() * (w + 120);
+          }
+          if (p.x < -30) {
+            p.x = w + 15;
+          }
+        }
+      } else if (efecto === "snow") {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        ctx.strokeStyle = "rgba(99, 102, 106, 0.35)";
+        ctx.lineWidth = 0.7;
+        for (let i = 0; i < particulasClima.length; i++) {
+          const p = particulasClima[i];
+          p.phase += 0.02;
+          p.x += Math.sin(p.phase) * p.amp;
+          p.y += p.vy;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          if (p.y > h + 8) {
+            p.y = -8;
+            p.x = Math.random() * w;
+          }
+        }
+      } else if (efecto === "fog" || efecto === "cloudy") {
+        for (let i = 0; i < particulasClima.length; i++) {
+          const p = particulasClima[i];
+          const grad = ctx.createRadialGradient(p.x, p.y, p.ry * 0.1, p.x, p.y, p.rx);
+          if (efecto === "fog") {
+            grad.addColorStop(0, `rgba(241, 245, 249, ${p.alpha.toFixed(2)})`);
+            grad.addColorStop(1, "rgba(241, 245, 249, 0)");
+          } else {
+            grad.addColorStop(0, `rgba(71, 85, 105, ${p.alpha.toFixed(2)})`);
+            grad.addColorStop(1, "rgba(71, 85, 105, 0)");
+          }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          p.x += p.vx;
+          if (p.x - p.rx > w) {
+            p.x = -p.rx;
+            p.y = Math.random() * h;
+          }
+        }
+      } else if (efecto === "sunny" && solar.fase === "none") {
+        const sunGrad = ctx.createRadialGradient(w * 0.92, h * 0.08, 12, w * 0.92, h * 0.08, Math.max(w, h) * 0.55);
+        sunGrad.addColorStop(0, "rgba(253, 224, 71, 0.28)");
+        sunGrad.addColorStop(0.35, "rgba(254, 240, 138, 0.12)");
+        sunGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, w, h);
+      } else if (efecto === "night" && solar.fase === "none") {
+        for (let i = 0; i < particulasClima.length; i++) {
+          const p = particulasClima[i];
+          p.phase += p.speed;
+          const alpha = 0.25 + (Math.sin(p.phase) * 0.5 + 0.5) * 0.55;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+      }
+
+      rafClima = requestAnimationFrame(loopClima);
+    }
+
+    function aplicarEfectoVisualClima() {
+      actualizarBotonesEfectoClima();
+      const solar = calcularEstadoSolar();
+      actualizarTintSolar(solar);
+
+      const tint = document.getElementById("weatherTint");
+      const efecto = obtenerEfectoActual();
+
+      if (tint) {
+        let bg = "transparent";
+        if (efecto === "drizzle") bg = "rgba(71, 85, 105, 0.13)";
+        else if (efecto === "rain") bg = "rgba(51, 65, 85, 0.19)";
+        else if (efecto === "storm") bg = "rgba(30, 41, 59, 0.28)";
+        else if (efecto === "fog") bg = "rgba(226, 232, 240, 0.22)";
+        else if (efecto === "cloudy") bg = "rgba(100, 116, 139, 0.08)";
+        else if (efecto === "sunny") bg = "rgba(253, 224, 71, 0.05)";
+        else if (efecto === "night" && solar.fase === "none") bg = "rgba(15, 23, 42, 0.22)";
+        else if (efecto === "snow") bg = "rgba(226, 232, 240, 0.16)";
+        tint.style.backgroundColor = bg;
+      }
+
+      redimensionarCanvasClima();
+
+      if ((!efecto || efecto === "none") && solar.fase === "none") {
+        efectoActivoRender = "none";
+        detenerMotorClima();
+        return;
+      }
+
+      if (efecto !== efectoActivoRender) {
+        detenerMotorClima();
+        efectoActivoRender = efecto || "none";
+        sembrarParticulasClima(efectoActivoRender);
+        if (efectoActivoRender === "storm") programarRelampago();
+        rafClima = requestAnimationFrame(loopClima);
+      } else if (!rafClima) {
+        if (efectoActivoRender === "storm") programarRelampago();
+        rafClima = requestAnimationFrame(loopClima);
+      }
+    }
+
+    window.seleccionarModoEfectoClima = function(modo) {
+      if (!Object.prototype.hasOwnProperty.call(ETIQUETAS_EFECTO, modo)) return;
+      modoEfectoClima = modo;
+      try {
+        localStorage.setItem(STORAGE_EFECTO_KEY, modo);
+      } catch (err) {
+        console.warn("No se pudo guardar modo de efecto:", err);
+      }
+      aplicarEfectoVisualClima();
+    };
+
+    function actualizarRelojEnVivo() {
+      const elFecha = document.getElementById("liveFecha");
+      const elHora = document.getElementById("liveHora");
+      if (!elFecha || !elHora) return;
+
+      const now = new Date();
+      const tz = ubicacionActual.timezone || undefined;
+      try {
+        const fechaStr = now.toLocaleDateString("es-MX", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: tz
+        });
+        const horaStr = now.toLocaleTimeString("es-MX", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+          timeZone: tz
+        });
+        elFecha.textContent = fechaStr.replace(/\./g, "");
+        elHora.textContent = horaStr;
+      } catch (err) {
+        elFecha.textContent = now.toLocaleDateString("es-MX", { weekday: "short", day: "2-digit", month: "short", year: "numeric" }).replace(/\./g, "");
+        elHora.textContent = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      }
+
+      const minutoActual = Math.floor(now.getTime() / 60000);
+      if (minutoActual !== ultimoMinutoSolar) {
+        ultimoMinutoSolar = minutoActual;
+        const solar = calcularEstadoSolar();
+        if (solar.fase !== faseSolarActiva || modoSolar === "auto") {
+          actualizarTintSolar(solar);
+        }
+      }
+    }
+
+    function actualizarUIUbicacion() {
+      const nombre = ubicacionActual.nombre || UBICACION_DEFAULT.nombre;
+      const elCiudad = document.getElementById("climaCiudad");
+      const elModalCiudad = document.getElementById("modalClimaCiudad");
+      const linkGoogle = document.getElementById("linkGoogleClima");
+      const inNombre = document.getElementById("inputManualNombre");
+      const inLat = document.getElementById("inputManualLat");
+      const inLon = document.getElementById("inputManualLon");
+
+      if (elCiudad) elCiudad.textContent = nombre;
+      if (elModalCiudad) elModalCiudad.textContent = nombre;
+      if (linkGoogle) {
+        linkGoogle.href = `https://www.google.com/search?q=clima+${encodeURIComponent(nombre)}`;
+      }
+      if (inNombre) inNombre.value = nombre;
+      if (inLat) inLat.value = ubicacionActual.lat;
+      if (inLon) inLon.value = ubicacionActual.lon;
+    }
+
+    window.cargarClimaActual = async function(forzarMensaje = false) {
+      const elEstado = document.getElementById("modalClimaEstado");
+      if (forzarMensaje && elEstado) elEstado.textContent = "Actualizando clima...";
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(ubicacionActual.lat)}&longitude=${encodeURIComponent(ubicacionActual.lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&timezone=auto`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const cur = data && data.current ? data.current : null;
+        if (!cur) throw new Error("Sin datos de clima");
+
+        if (data.timezone && !ubicacionActual.timezone) {
+          ubicacionActual.timezone = data.timezone;
+          guardarUbicacionStorage(ubicacionActual);
+          actualizarRelojEnVivo();
+        }
+
+        const info = mapearCodigoClimaWMO(cur.weather_code, cur.is_day);
+        efectoClimaReal = info.efecto || "none";
+        aplicarEfectoVisualClima();
+        const tempTxt = `${Math.round(cur.temperature_2m)}°C`;
+        const sensTxt = `${Math.round(cur.apparent_temperature)}°C`;
+        const humTxt = `${Math.round(cur.relative_humidity_2m)}%`;
+        const vientoTxt = `${Math.round(cur.wind_speed_10m)} km/h`;
+
+        document.getElementById("climaIcono").textContent = info.icono;
+        document.getElementById("climaTemp").textContent = tempTxt;
+        document.getElementById("climaDesc").textContent = info.desc;
+
+        document.getElementById("modalClimaIcono").textContent = info.icono;
+        document.getElementById("modalClimaTemp").textContent = tempTxt;
+        document.getElementById("modalClimaDesc").textContent = info.desc;
+        document.getElementById("modalClimaSensacion").textContent = sensTxt;
+        document.getElementById("modalClimaHumedad").textContent = humTxt;
+        document.getElementById("modalClimaViento").textContent = vientoTxt;
+
+        if (elEstado) {
+          const horaAct = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+          elEstado.textContent = `Actualizado ${horaAct} • Open-Meteo`;
+        }
+      } catch (err) {
+        console.warn("Aviso clima:", err);
+        document.getElementById("climaTemp").textContent = "--°C";
+        document.getElementById("climaDesc").textContent = "Sin conexión";
+        document.getElementById("modalClimaTemp").textContent = "--°C";
+        document.getElementById("modalClimaDesc").textContent = "Sin conexión";
+        if (elEstado) elEstado.textContent = "No se pudo obtener el clima";
+      }
+    };
+
+    window.aplicarUbicacion = function(nombre, lat, lon, timezone = "") {
+      const latNum = parseFloat(lat);
+      const lonNum = parseFloat(lon);
+      if (isNaN(latNum) || isNaN(lonNum) || latNum < -90 || latNum > 90 || lonNum < -180 || lonNum > 180) {
+        alert("Coordenadas inválidas. Verifica latitud (-90 a 90) y longitud (-180 a 180).");
+        return;
+      }
+
+      ubicacionActual = {
+        nombre: (nombre || "").trim() || `${latNum.toFixed(4)}, ${lonNum.toFixed(4)}`,
+        lat: latNum,
+        lon: lonNum,
+        timezone: timezone || ""
+      };
+      guardarUbicacionStorage(ubicacionActual);
+      actualizarUIUbicacion();
+      actualizarRelojEnVivo();
+      const resDiv = document.getElementById("resultadosCiudad");
+      if (resDiv) resDiv.innerHTML = "";
+      window.cargarClimaActual(true);
+    };
+
+    window.seleccionarUbicacionPreset = function(nombre, lat, lon, timezone) {
+      window.aplicarUbicacion(nombre, lat, lon, timezone);
+    };
+
+    window.buscarCiudadClima = async function(e) {
+      e.preventDefault();
+      const q = document.getElementById("inputBuscarCiudad").value.trim();
+      const resDiv = document.getElementById("resultadosCiudad");
+      if (!q || !resDiv) return;
+
+      resDiv.innerHTML = `<div class="text-[11px] font-semibold text-[#63666A] py-1">Buscando "${escapeHtml(q)}"...</div>`;
+      try {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=es&format=json`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const lista = (data && Array.isArray(data.results)) ? data.results : [];
+        ultimosResultadosCiudad = lista;
+
+        if (lista.length === 0) {
+          resDiv.innerHTML = `<div class="text-[11px] font-semibold text-[#63666A] py-1">Sin resultados para "${escapeHtml(q)}".</div>`;
+          return;
+        }
+
+        resDiv.innerHTML = lista.map((item, idx) => {
+          const partes = [item.name];
+          if (item.admin1 && item.admin1 !== item.name) partes.push(item.admin1);
+          if (item.country_code) partes.push(item.country_code);
+          const titulo = partes.join(", ");
+          const coords = `${item.latitude.toFixed(3)}, ${item.longitude.toFixed(3)}`;
+          return `
+            <button type="button" onclick="seleccionarResultadoCiudad(${idx})" class="w-full text-left bg-[#F4F5F6] hover:bg-[#EFF5B8] border border-[#E2E4E6] rounded-lg px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition">
+              <span class="text-xs font-bold text-[#3A3C3F] truncate">📍 ${escapeHtml(titulo)}</span>
+              <span class="text-[10px] font-semibold text-[#63666A] shrink-0">${escapeHtml(coords)}</span>
+            </button>
+          `;
+        }).join("");
+      } catch (err) {
+        console.warn("Aviso búsqueda ciudad:", err);
+        resDiv.innerHTML = `<div class="text-[11px] font-semibold text-[#63666A] py-1">Error al buscar ubicación. Intenta de nuevo.</div>`;
+      }
+    };
+
+    window.seleccionarResultadoCiudad = function(idx) {
+      const item = ultimosResultadosCiudad[idx];
+      if (!item) return;
+      const nombre = item.admin1 && item.admin1 !== item.name
+        ? `${item.name}, ${item.admin1}`
+        : item.name;
+      window.aplicarUbicacion(nombre, item.latitude, item.longitude, item.timezone || "");
+    };
+
+    window.usarUbicacionGPS = function() {
+      if (!navigator.geolocation) {
+        alert("Tu navegador no soporta geolocalización GPS.");
+        return;
+      }
+      const elEstado = document.getElementById("modalClimaEstado");
+      if (elEstado) elEstado.textContent = "Obteniendo coordenadas GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          window.aplicarUbicacion(`Mi ubicación (${lat.toFixed(2)}, ${lon.toFixed(2)})`, lat, lon, "");
+        },
+        (err) => {
+          alert("No se pudo obtener tu ubicación GPS: " + err.message);
+          if (elEstado) elEstado.textContent = "GPS no disponible";
+        },
+        { enableHighAccuracy: false, timeout: 10000 }
+      );
+    };
+
+    window.guardarUbicacionManual = function(e) {
+      e.preventDefault();
+      const nombre = document.getElementById("inputManualNombre").value.trim();
+      const lat = document.getElementById("inputManualLat").value;
+      const lon = document.getElementById("inputManualLon").value;
+      window.aplicarUbicacion(nombre, lat, lon, "");
+    };
+
+    window.abrirModalUbicacion = function() {
+      actualizarUIUbicacion();
+      document.getElementById("modalUbicacion").classList.add("active");
+    };
+
+    window.cerrarModalUbicacion = function() {
+      document.getElementById("modalUbicacion").classList.remove("active");
+    };
+
+    function iniciarRelojYClima() {
+      const stage = document.getElementById("patioStage");
+      if (stage && typeof ResizeObserver !== "undefined" && !resizeObserverPatio) {
+        resizeObserverPatio = new ResizeObserver(() => {
+          redimensionarCanvasClima();
+        });
+        resizeObserverPatio.observe(stage);
+      }
+      actualizarUIUbicacion();
+      actualizarRelojEnVivo();
+      aplicarEfectoVisualClima();
+      if (timerReloj) clearInterval(timerReloj);
+      timerReloj = setInterval(actualizarRelojEnVivo, 1000);
+      window.cargarClimaActual();
+      if (timerClima) clearInterval(timerClima);
+      timerClima = setInterval(() => window.cargarClimaActual(), 15 * 60 * 1000);
+    }
+
     // ======================== ARRANQUE ========================
     renderAll();
     window.seleccionarBodega("ROJA");
+    iniciarRelojYClima();
     conectarBodega("NARANJA");
     conectarBodega("ROJA");
   </script>
